@@ -11,25 +11,23 @@ Rather than relying on a single LLM provider and hitting restrictive free-tier r
 ```mermaid
 flowchart TD
     User([User Query]) --> QU[Stage 1: Query Understanding\n⚡ Provider: Groq / openai/gpt-oss-120b]
-    QU --> DR[Stage 2: Difficulty Router\n🧠 Provider: NVIDIA NIM / Nemotron 3 Super]
+    QU --> DR[Stage 2: Difficulty Router\n🧠 Provider: NVIDIA NIM / Nemotron 3.5 Lightning]
     DR -->|direct| DP[Stage 5: Direct Answer\n⚡ Provider: Groq / openai/gpt-oss-120b]
     DR -->|shallow| SP[Stage 5: Shallow Search\n🔎 Engine: Tavily / single track]
     DR -->|deep| PL[Stage 3: Planner & Decomposition\n🎯 Provider: Gemini / gemini-3.6-flash]
     PL --> ST[Stage 4: Parallel Search Tracks\n🔎 Engine: Tavily Search API]
-<<<<<<< HEAD
-    DP --> Out([Aggregated Research State & Evidence])
+    DP --> Out([Aggregated Research State & Ranked Evidence])
     SP --> Out
     ST --> HR[Stage 5: Hybrid Retrieval\n⚖️ IndicSBERT + BM25Okapi]
-    HR --> Out([Aggregated Research State & Ranked Evidence])
+    HR --> Out
 ```
 
 | Pipeline Node | Assigned Provider | Pinned Model | Role & Rationale |
 |---|---|---|---|
 | **Query Understanding** | **Groq** | `openai/gpt-oss-120b` | **Sub-second extraction (0.5s – 0.8s)** of intent, entities, and operational constraints. |
-| **Difficulty Router** | **NVIDIA NIM** | `nvidia/nemotron-3-super-120b-a12b` | **Fast routing (1.0s – 2.5s)** into `shallow`, `direct`, or `deep` with reasoning control (`enable_thinking: False`). |
+| **Difficulty Router** | **NVIDIA NIM** | `nvidia/nemotron-3.5-lightning-30b-a3b` | **Fast routing (1.0s – 2.5s)** into `shallow`, `direct`, or `deep` with reasoning control (`enable_thinking: False`). |
 | **Planner & Decomposition** | **Gemini** | `gemini-3.6-flash` | **Deep decomposition (~28s)** into a research strategy with 2–3 independently searchable sub-queries. Gemini quota is preserved only for deep queries. |
 | **Parallel Search Tracks** | **Tavily** | Search REST API | **Concurrent web search** and evidence collection across sub-queries. |
-<<<<<<< HEAD
 | **Direct Answer** | **Groq** | `openai/gpt-oss-120b` | **No-search answers** from model knowledge for `direct`-tier queries (e.g. math, general facts). |
 | **Shallow Search** | **Tavily** | Search REST API | **Single-track search** for `shallow`-tier queries; keeps all results from one Tavily call. |
 | **Hybrid Retrieval** | **Local (SBERT + BM25)** | `l3cube-pune/indic-sentence-bert-nli` | **Dual-signal ranking & RRF fusion (~176.6ms warm)** with exact URL deduplication across search tracks. |
@@ -97,7 +95,7 @@ python main.py
 ## 🧪 Testing
 
 ### Fast Offline Unit Tests (Mocked LLM, Zero API Quota)
-Runs 40 unit tests covering state validation, conditional graph routing, concurrent retrieval, and retry handling:
+Runs 49 unit tests covering state validation, conditional graph routing, concurrent retrieval, hybrid retrieval, and retry handling:
 ```bash
 pytest -m "not integration" -v
 ```
@@ -149,16 +147,21 @@ Deep-Research-Agent/
 │   │   ├── search_tracks.py        # Stage 4: Concurrent Tavily search tracks
 │   │   ├── direct_answer.py        # Stage 5: Direct-knowledge answers (Groq)
 │   │   ├── shallow_search.py       # Stage 5: Single-track search (Tavily)
+│   │   ├── hybrid_retrieval.py     # Stage 5: BM25 + IndicSBERT RRF ranking
 │   │   └── placeholders.py         # Legacy placeholder handlers (unused, pending cleanup)
 │   └── tests/
 │       ├── test_graph_routing.py   # State graph edge routing unit tests
 │       ├── test_query_understanding.py
 │       ├── test_difficulty_router.py
+│       ├── test_difficulty_router_boundary_cases.py
 │       ├── test_planner.py
 │       ├── test_search_tracks.py
 │       ├── test_direct_answer.py
 │       ├── test_shallow_search.py
+│       ├── test_hybrid_retrieval.py
 │       └── test_live_integration.py# Live multi-provider integration tests
 └── scripts/
+    ├── benchmark_hybrid_retrieval.py
+    ├── probe_embedding_model.py
     └── probe_structured_output.py  # Diagnostic compatibility probe tool
 ```
