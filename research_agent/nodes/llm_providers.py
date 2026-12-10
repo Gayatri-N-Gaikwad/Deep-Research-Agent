@@ -57,10 +57,21 @@ PROVIDER_REGISTRY: Dict[str, ProviderConfig] = {
     #     is_openai_compatible=True,
     #     default_timeout=45.0,
     # ),
+    # "nvidia_nim": ProviderConfig(
+    #     provider_name="nvidia_nim",
+    #     env_var="NVIDIA_API_KEY",
+    #     default_model="nvidia/nemotron-3-super-120b-a12b",
+    #     base_url="https://integrate.api.nvidia.com/v1",
+    #     is_openai_compatible=True,
+    #     default_timeout=45.0,
+    #     extra_body={
+    #         "chat_template_kwargs": {"enable_thinking": False}
+    #     },
+    # ),
     "nvidia_nim": ProviderConfig(
         provider_name="nvidia_nim",
         env_var="NVIDIA_API_KEY",
-        default_model="nvidia/nemotron-3-super-120b-a12b",
+        default_model="nvidia/nemotron-3.5-lightning-30b-a3b",   # was nvidia/nemotron-3-super-120b-a12b
         base_url="https://integrate.api.nvidia.com/v1",
         is_openai_compatible=True,
         default_timeout=45.0,
