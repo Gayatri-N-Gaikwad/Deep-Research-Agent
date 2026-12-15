@@ -1,5 +1,11 @@
 """Nodes package for the research agent pipeline."""
 
+from research_agent.nodes.cross_verification import (
+    Claim,
+    CrossVerificationError,
+    VerificationReport,
+    cross_verification,
+)
 from research_agent.nodes.difficulty_router import (
     DifficultyClassification,
     DifficultyRouterError,
@@ -9,6 +15,20 @@ from research_agent.nodes.direct_answer import (
     DirectAnswer,
     DirectAnswerError,
     direct_answer,
+)
+from research_agent.nodes.evidence_store import (
+    EvidenceInput,
+    EvidenceItem,
+    adapt_deep_results,
+    adapt_shallow_results,
+    add_evidence,
+    deduplicate_evidence,
+    evidence_store_node,
+    extract_domain,
+    get_by_id,
+    get_top_k,
+    normalize_url,
+    select_for_verification,
 )
 from research_agent.nodes.placeholders import (
     deep_placeholder,
@@ -64,4 +84,20 @@ __all__ = [
     "search_tracks",
     "HybridRetrievalError",
     "hybrid_retrieval",
+    "EvidenceInput",
+    "EvidenceItem",
+    "adapt_deep_results",
+    "adapt_shallow_results",
+    "add_evidence",
+    "deduplicate_evidence",
+    "evidence_store_node",
+    "extract_domain",
+    "get_by_id",
+    "get_top_k",
+    "normalize_url",
+    "select_for_verification",
+    "Claim",
+    "CrossVerificationError",
+    "VerificationReport",
+    "cross_verification",
 ]

@@ -1,0 +1,120 @@
+{
+  "set_key": "set2_contradiction",
+  "label": "Set 2: Contradiction",
+  "parse_success": true,
+  "latency_sec": 3.771,
+  "error": null,
+  "sub_queries": [
+    "How many electric cars were sold globally in 2024?",
+    "What was BYD's share of global BEV sales in Q4 2024?",
+    "What was the average lithium carbonate price decline in 2024?"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "title": "Global EV Sales Reach 17.1 Million in 2024",
+      "domain": "iea-analytics.org",
+      "content": "A year-end market synthesis estimates that global electric car sales, combining battery electric and plug-in hybrid passenger vehicles, reached 17.1 million units in 2024, up 25% from 2023. China accounted for roughly 11 million units while Europe experienced flat year-over-year registrations due to subsidy phase-outs."
+    },
+    {
+      "id": "E2",
+      "title": "Worldwide EV Registrations Total 14.2 Million in 2024",
+      "domain": "automarketwatch.com",
+      "content": "According to an independent automotive tracker covering 78 countries, total global electric passenger vehicle registrations reached only 14.2 million units in 2024, significantly below earlier 17-million forecasts. The report attributes the lower figure to stricter European emissions reporting and slower North American fleet adoption."
+    },
+    {
+      "id": "E3",
+      "title": "Q4 2024 Global BEV Market Share Report",
+      "domain": "counterpointresearch.com",
+      "content": "In the fourth quarter of 2024, BYD led global battery-electric vehicle (BEV) deliveries with a 21.4% market share, narrowly ahead of Tesla's 17.9% share during the same period. Strong overseas shipments to Southeast Asia and Latin America lifted BYD's Q4 BEV volume to nearly 595,000 units before year-end."
+    },
+    {
+      "id": "E4",
+      "title": "BYD and Tesla Q4 2024 Delivery Comparison",
+      "domain": "electrek.co",
+      "content": "Industry delivery filings for Q4 2024 confirm BYD captured approximately 21.4% of global pure battery-electric vehicle sales, outpacing Tesla's 17.9% share in the quarter. Both automakers posted record fourth-quarter unit deliveries supported by aggressive year-end financing incentives and dealer promotions across China."
+    },
+    {
+      "id": "E5",
+      "title": "Battery Metals Annual Review 2024",
+      "domain": "benchmarkminerals.com",
+      "content": "Battery-grade lithium carbonate spot prices fell by 38% across calendar year 2024 as new spodumene supply from Australia and brine expansions in South America created a sustained market surplus. Lower cathode input costs enabled cell makers to trim LFP pack prices below USD 75 per kilowatt-hour by December."
+    },
+    {
+      "id": "E6",
+      "title": "Lithium Carbonate Price Index 2024",
+      "domain": "fastmarkets.com",
+      "content": "Spot assessments for battery-grade lithium carbonate declined roughly 38% over 2024, driven by persistent oversupply from African lepidolite and Australian mines outpacing cathode restocking demand. Downstream battery manufacturers passed the lower chemical costs on to EV OEMs in late-year supply contracts."
+    }
+  ],
+  "formatted_evidence": [
+    "[E1] Global EV Sales Reach 17.1 Million in 2024 | iea-analytics.org | A year-end market synthesis estimates that global electric car sales, combining battery electric and plug-in hybrid passenger vehicles, reached 17.1 million units in 2024, up 25% from 2023. China accounted for roughly 11 million units while Europe experienced flat year-over-year registrations due to subsidy phase-outs.",
+    "[E2] Worldwide EV Registrations Total 14.2 Million in 2024 | automarketwatch.com | According to an independent automotive tracker covering 78 countries, total global electric passenger vehicle registrations reached only 14.2 million units in 2024, significantly below earlier 17-million forecasts. The report attributes the lower figure to stricter European emissions reporting and slower North American fleet adoption.",
+    "[E3] Q4 2024 Global BEV Market Share Report | counterpointresearch.com | In the fourth quarter of 2024, BYD led global battery-electric vehicle (BEV) deliveries with a 21.4% market share, narrowly ahead of Tesla's 17.9% share during the same period. Strong overseas shipments to Southeast Asia and Latin America lifted BYD's Q4 BEV volume to nearly 595,000 units before year-end.",
+    "[E4] BYD and Tesla Q4 2024 Delivery Comparison | electrek.co | Industry delivery filings for Q4 2024 confirm BYD captured approximately 21.4% of global pure battery-electric vehicle sales, outpacing Tesla's 17.9% share in the quarter. Both automakers posted record fourth-quarter unit deliveries supported by aggressive year-end financing incentives and dealer promotions across China.",
+    "[E5] Battery Metals Annual Review 2024 | benchmarkminerals.com | Battery-grade lithium carbonate spot prices fell by 38% across calendar year 2024 as new spodumene supply from Australia and brine expansions in South America created a sustained market surplus. Lower cathode input costs enabled cell makers to trim LFP pack prices below USD 75 per kilowatt-hour by December.",
+    "[E6] Lithium Carbonate Price Index 2024 | fastmarkets.com | Spot assessments for battery-grade lithium carbonate declined roughly 38% over 2024, driven by persistent oversupply from African lepidolite and Australian mines outpacing cathode restocking demand. Downstream battery manufacturers passed the lower chemical costs on to EV OEMs in late-year supply contracts."
+  ],
+  "response": {
+    "claims": [
+      {
+        "claim": "Global electric car sales in 2024 were 17.1 million units.",
+        "sub_query": "How many electric cars were sold globally in 2024?",
+        "supporting_ids": [
+          "E1"
+        ],
+        "contradicting_ids": [
+          "E2"
+        ],
+        "status": "contradicted",
+        "note": "E1 reports 17.1 million units, whereas E2 reports 14.2 million units, leading to contradictory figures."
+      },
+      {
+        "claim": "BYD's share of global BEV sales in Q4 2024 was 21.4%.",
+        "sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+        "supporting_ids": [
+          "E3",
+          "E4"
+        ],
+        "contradicting_ids": [],
+        "status": "consistent",
+        "note": "Both sources report BYD's Q4 2024 BEV market share at 21.4%."
+      },
+      {
+        "claim": "Lithium carbonate price declined by approximately 38% in 2024.",
+        "sub_query": "What was the average lithium carbonate price decline in 2024?",
+        "supporting_ids": [
+          "E5",
+          "E6"
+        ],
+        "contradicting_ids": [],
+        "status": "consistent",
+        "note": "Both sources indicate a roughly 38% decline in lithium carbonate prices over 2024."
+      }
+    ],
+    "conflicts": [
+      "E1 reports 17.1 million global electric car sales in 2024, while E2 reports 14.2 million, indicating contradictory figures."
+    ],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "medium",
+    "summary": "The evidence provides consistent data for BYD's Q4 2024 BEV market share (21.4%) and lithium carbonate price decline (~38%). However, global electric car sales figures for 2024 conflict between sources (17.1M vs 14.2M), resulting in a medium overall reliability."
+  },
+  "metrics": {
+    "num_claims": 3,
+    "all_cited_ids_exist": true,
+    "missing_cited_ids": [],
+    "raw_statuses": [
+      "contradicted",
+      "consistent",
+      "consistent"
+    ],
+    "overall_reliability": "medium",
+    "any_consistent_claim_single_domain": false,
+    "consistent_single_domain_claims": [],
+    "conflicts": [
+      "E1 reports 17.1 million global electric car sales in 2024, while E2 reports 14.2 million, indicating contradictory figures."
+    ],
+    "uncovered_sub_queries": [],
+    "contradiction_flagged": true
+  }
+}

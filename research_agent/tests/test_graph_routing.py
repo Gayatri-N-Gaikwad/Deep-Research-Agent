@@ -3,7 +3,8 @@
 from unittest.mock import patch
 import pytest
 
-from research_agent.graph import build_graph, route_by_difficulty
+from research_agent.evidence_models import Claim, EvidenceItem, VerificationReport
+from research_agent.graph import build_graph, route_after_evidence_store, route_by_difficulty
 from research_agent.nodes.difficulty_router import DifficultyClassification
 from research_agent.nodes.direct_answer import DirectAnswer
 from research_agent.nodes.planner import ResearchPlan
@@ -73,15 +74,25 @@ def test_graph_conditional_routing_shallow():
     ), patch(
         "research_agent.nodes.search_tracks.get_tavily_client",
         return_value=mock_tavily,
-    ):
+    ), patch(
+        "research_agent.graph.cross_verification",
+    ) as mock_cv_node:
         app = build_graph()
         initial_state = create_initial_state("Test query for shallow")
         final_state = app.invoke(initial_state)
 
+        mock_cv_node.assert_not_called()
         assert final_state["difficulty"] == "shallow"
         assert "evidence" in final_state
         assert len(final_state["evidence"]) > 0
         assert all(item["track_id"] == 0 for item in final_state["evidence"])
+        assert "evidence_store" in final_state
+        assert len(final_state["evidence_store"]) == len(final_state["evidence"])
+        assert all(isinstance(item, EvidenceItem) for item in final_state["evidence_store"])
+        assert [item.id for item in final_state["evidence_store"]] == ["E1"]
+        assert final_state["evidence_store"][0].track_ids == []
+        assert final_state["evidence_store"][0].matched_sub_queries == []
+        assert final_state.get("verification_report") is None
         assert final_state.get("answer") is None
 
 
@@ -110,15 +121,20 @@ def test_graph_conditional_routing_direct():
     ), patch(
         "research_agent.nodes.direct_answer.get_structured_llm",
         return_value=MockRunnable(mock_direct_output),
-    ):
+    ), patch(
+        "research_agent.graph.cross_verification",
+    ) as mock_cv_node:
         app = build_graph()
         initial_state = create_initial_state("Test query for direct")
         final_state = app.invoke(initial_state)
 
+        mock_cv_node.assert_not_called()
         assert final_state["difficulty"] == "direct"
         assert isinstance(final_state.get("answer"), str)
         assert len(final_state["answer"]) > 0
         assert final_state["evidence"] == []
+        assert final_state["evidence_store"] == []
+        assert final_state.get("verification_report") is None
 
 
 def test_graph_conditional_routing_deep_reaches_search_tracks():
@@ -150,6 +166,39 @@ def test_graph_conditional_routing_deep_reaches_search_tracks():
                 return [1.0, 0.0, 0.0]
             return [[1.0, 0.0, 0.0] for _ in texts]
 
+    mock_verification_output = VerificationReport(
+        claims=[
+            Claim(
+                claim="US policy evidence found.",
+                sub_query=expected_sub_queries[0],
+                supporting_ids=["E1"],
+                contradicting_ids=[],
+                status="single_source",
+                note="Single source.",
+            ),
+            Claim(
+                claim="Japan policy evidence found.",
+                sub_query=expected_sub_queries[1],
+                supporting_ids=["E2"],
+                contradicting_ids=[],
+                status="single_source",
+                note="Single source.",
+            ),
+            Claim(
+                claim="Comparative evidence found.",
+                sub_query=expected_sub_queries[2],
+                supporting_ids=["E3"],
+                contradicting_ids=[],
+                status="single_source",
+                note="Single source.",
+            ),
+        ],
+        conflicts=[],
+        uncovered_sub_queries=[],
+        overall_reliability="medium",
+        summary="Verified 3 single-source claims.",
+    )
+
     with patch(
         "research_agent.nodes.query_understanding.get_structured_llm",
         return_value=MockRunnable(mock_query_output),
@@ -165,6 +214,9 @@ def test_graph_conditional_routing_deep_reaches_search_tracks():
     ), patch(
         "research_agent.nodes.hybrid_retrieval.get_embedding_model",
         return_value=MockEmbeddingModel(),
+    ), patch(
+        "research_agent.nodes.cross_verification.get_structured_llm",
+        return_value=MockRunnable(mock_verification_output),
     ):
         app = build_graph()
         initial_state = create_initial_state("Compare the economic policies of the United States and Japan")
@@ -186,4 +238,37 @@ def test_graph_conditional_routing_deep_reaches_search_tracks():
         assert "ranked_evidence" in final_state
         assert len(final_state["ranked_evidence"]) == 3
         assert final_state["ranked_evidence"][0]["rank"] == 1
+
+        # Assert evidence_store node ran and populated EvidenceItem records
+        assert "evidence_store" in final_state
+        assert len(final_state["evidence_store"]) == 3
+        assert [item.id for item in final_state["evidence_store"]] == ["E1", "E2", "E3"]
+        assert all(isinstance(item, EvidenceItem) for item in final_state["evidence_store"])
+        assert all(len(item.matched_sub_queries) >= 1 for item in final_state["evidence_store"])
+
+        # Assert cross_verification node ran and populated verification_report
+        assert isinstance(final_state.get("verification_report"), VerificationReport)
+        assert len(final_state["verification_report"].claims) == 3
+        assert final_state["verification_report"].overall_reliability == "medium"
         assert final_state.get("answer") is None
+
+
+def test_graph_topology_includes_evidence_store_and_cross_verification_edges():
+    """Verify compiled graph routes deep through cross_verification and shallow/direct to END."""
+    app = build_graph()
+    graph_repr = app.get_graph()
+    edges = {(edge.source, edge.target) for edge in graph_repr.edges}
+
+    assert "evidence_store" in graph_repr.nodes
+    assert "cross_verification" in graph_repr.nodes
+    assert ("shallow_search", "evidence_store") in edges
+    assert ("hybrid_retrieval", "evidence_store") in edges
+    assert ("evidence_store", "cross_verification") in edges
+    assert ("evidence_store", "__end__") in edges
+    assert ("cross_verification", "__end__") in edges
+    assert ("direct_answer", "__end__") in edges
+    assert ("shallow_search", "__end__") not in edges
+    assert ("hybrid_retrieval", "__end__") not in edges
+
+    assert route_after_evidence_store({"difficulty": "deep"}) == "cross_verification"
+    assert route_after_evidence_store({"difficulty": "shallow"}) == "__end__"

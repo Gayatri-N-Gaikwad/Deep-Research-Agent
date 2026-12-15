@@ -2,6 +2,11 @@
 
 from typing import Literal, Optional, TypedDict
 
+from research_agent.evidence_models import (
+    EvidenceItem as StoreEvidenceItem,
+    VerificationReport,
+)
+
 QueryIntent = Literal["factual", "comparative", "exploratory", "procedural"]
 Difficulty = Literal["shallow", "direct", "deep"]
 
@@ -65,6 +70,8 @@ class ResearchState(TypedDict, total=False):
         sub_queries: Concrete decomposed sub-queries for parallel research (Stage 3).
         evidence: Raw evidence items collected from search tracks (Stage 4).
         ranked_evidence: Deduplicated, dual-signal ranked evidence list (Stage 5 Hybrid Retrieval).
+        evidence_store: Normalized, deduplicated EvidenceItem records with stable IDs (Stage 6a).
+        verification_report: Cross-verification report produced on deep path (Stage 6b).
         iteration_count: Multi-hop reasoning iteration counter.
         answer: Final or direct-path answer text. Populated by the direct path (Stage 5); deep and shallow paths leave this None until the Synthesis stage.
     """
@@ -79,6 +86,8 @@ class ResearchState(TypedDict, total=False):
     sub_queries: list[str]
     evidence: list[EvidenceItem]
     ranked_evidence: list[RankedEvidenceItem]
+    evidence_store: list[StoreEvidenceItem]
+    verification_report: Optional[VerificationReport]
     iteration_count: int
     answer: Optional[str]
 
@@ -96,6 +105,8 @@ def create_initial_state(raw_query: str) -> ResearchState:
         "sub_queries": [],
         "evidence": [],
         "ranked_evidence": [],
+        "evidence_store": [],
+        "verification_report": None,
         "iteration_count": 0,
         "answer": None,
     }

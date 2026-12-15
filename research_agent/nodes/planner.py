@@ -1,6 +1,8 @@
 """Planner and Query Decomposition node for the deep-research path."""
 
+import logging
 import os
+import time
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -10,6 +12,8 @@ from research_agent.nodes.llm_providers import get_structured_llm_for_provider
 from research_agent.state import ResearchState
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 
 class PlannerError(RuntimeError):
@@ -117,6 +121,14 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
     max_attempts = 2  # 1 initial attempt + 1 retry
 
     for attempt in range(max_attempts):
+        attempt_num = attempt + 1
+        logger.info(
+            "Planner attempt %d/%d starting for query: %r",
+            attempt_num,
+            max_attempts,
+            raw_query,
+        )
+        attempt_start = time.perf_counter()
         try:
             result = structured_llm.invoke(messages)
             if isinstance(result, dict):
@@ -124,13 +136,30 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
             elif not isinstance(result, ResearchPlan):
                 raise ValueError(f"Unexpected response format from structured LLM: {type(result)}")
 
+            attempt_elapsed = time.perf_counter() - attempt_start
+            logger.info(
+                "Planner attempt %d/%d succeeded in %.3fs (sub_queries=%d).",
+                attempt_num,
+                max_attempts,
+                attempt_elapsed,
+                len(result.sub_queries),
+            )
             return {
                 **state,
                 "plan": result.plan,
                 "sub_queries": result.sub_queries,
             }
         except Exception as exc:
+            attempt_elapsed = time.perf_counter() - attempt_start
             last_error = exc
+            logger.exception(
+                "Planner attempt %d/%d failed after %.3fs (%s): %s",
+                attempt_num,
+                max_attempts,
+                attempt_elapsed,
+                type(exc).__name__,
+                exc,
+            )
 
     raise PlannerError(
         f"Planner failed after 1 retry for query '{raw_query}'. Error: {last_error}"

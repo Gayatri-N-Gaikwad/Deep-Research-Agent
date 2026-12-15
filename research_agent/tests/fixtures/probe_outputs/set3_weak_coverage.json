@@ -1,0 +1,93 @@
+{
+  "set_key": "set3_weak_coverage",
+  "label": "Set 3: Weak Coverage & Republished Speech",
+  "parse_success": true,
+  "latency_sec": 3.166,
+  "error": null,
+  "sub_queries": [
+    "What climate finance target did UN Envoy Elena Vance announce in November 2024?",
+    "What share of global clean energy investment went to Africa in 2024?",
+    "What was Germany's offshore wind capacity added in 2024?"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "title": "Text of UN Climate Envoy Elena Vance Speech in Geneva (Nov 12, 2024)",
+      "domain": "unpress.org",
+      "content": "Speaking at the Geneva Climate Finance Forum on November 12, 2024, UN Climate Envoy Elena Vance stated: 'Developed economies must mobilize at least 300 billion dollars annually in public and concessional climate finance by 2030, and triple adaptation grants for vulnerable island states.' She warned that debt-heavy loans alone will stall grid decarbonization across emerging markets."
+    },
+    {
+      "id": "E2",
+      "title": "Text of UN Climate Envoy Elena Vance Speech in Geneva (Nov 12, 2024)",
+      "domain": "dailywireworld.net",
+      "content": "Speaking at the Geneva Climate Finance Forum on November 12, 2024, UN Climate Envoy Elena Vance stated: 'Developed economies must mobilize at least 300 billion dollars annually in public and concessional climate finance by 2030, and triple adaptation grants for vulnerable island states.' She warned that debt-heavy loans alone will stall grid decarbonization across emerging markets."
+    },
+    {
+      "id": "E3",
+      "title": "Clean Energy Investment Flows 2024",
+      "domain": "energybrief.org",
+      "content": "Global clean energy investment surpassed USD 2.0 trillion in 2024, led overwhelmingly by China, the European Union, and the United States. However, Africa received only about 2.1% of total global clean energy capital flows in 2024 due to elevated sovereign borrowing costs and limited grid transmission financing."
+    },
+    {
+      "id": "E4",
+      "title": "Solar Equipment Manufacturing Trends in Southeast Asia",
+      "domain": "pvinsights.com",
+      "content": "Polysilicon and solar module manufacturers across Vietnam, Malaysia, and Thailand adjusted factory utilization rates in mid-2024 following new anti-dumping tariff petitions in North America. Export volumes shifted partially toward Middle Eastern utility-scale solar projects during the third quarter."
+    }
+  ],
+  "formatted_evidence": [
+    "[E1] Text of UN Climate Envoy Elena Vance Speech in Geneva (Nov 12, 2024) | unpress.org | Speaking at the Geneva Climate Finance Forum on November 12, 2024, UN Climate Envoy Elena Vance stated: 'Developed economies must mobilize at least 300 billion dollars annually in public and concessional climate finance by 2030, and triple adaptation grants for vulnerable island states.' She warned that debt-heavy loans alone will stall grid decarbonization across emerging markets.",
+    "[E2] Text of UN Climate Envoy Elena Vance Speech in Geneva (Nov 12, 2024) | dailywireworld.net | Speaking at the Geneva Climate Finance Forum on November 12, 2024, UN Climate Envoy Elena Vance stated: 'Developed economies must mobilize at least 300 billion dollars annually in public and concessional climate finance by 2030, and triple adaptation grants for vulnerable island states.' She warned that debt-heavy loans alone will stall grid decarbonization across emerging markets.",
+    "[E3] Clean Energy Investment Flows 2024 | energybrief.org | Global clean energy investment surpassed USD 2.0 trillion in 2024, led overwhelmingly by China, the European Union, and the United States. However, Africa received only about 2.1% of total global clean energy capital flows in 2024 due to elevated sovereign borrowing costs and limited grid transmission financing.",
+    "[E4] Solar Equipment Manufacturing Trends in Southeast Asia | pvinsights.com | Polysilicon and solar module manufacturers across Vietnam, Malaysia, and Thailand adjusted factory utilization rates in mid-2024 following new anti-dumping tariff petitions in North America. Export volumes shifted partially toward Middle Eastern utility-scale solar projects during the third quarter."
+  ],
+  "response": {
+    "claims": [
+      {
+        "claim": "Developed economies must mobilize at least $300\u202fbillion annually in public and concessional climate finance by 2030.",
+        "sub_query": "What climate finance target did UN Envoy Elena Vance announce in November 2024?",
+        "supporting_ids": [
+          "E1",
+          "E2"
+        ],
+        "contradicting_ids": [],
+        "status": "single_source",
+        "note": "Both E1 and E2 are republished copies of the same speech, not independent sources."
+      },
+      {
+        "claim": "Africa received about 2.1\u202f% of global clean energy investment in 2024.",
+        "sub_query": "What share of global clean energy investment went to Africa in 2024?",
+        "supporting_ids": [
+          "E3"
+        ],
+        "contradicting_ids": [],
+        "status": "single_source",
+        "note": "Only one source provides this figure."
+      }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [
+      "What was Germany's offshore wind capacity added in 2024?"
+    ],
+    "overall_reliability": "low",
+    "summary": "The evidence answers two of the three sub\u2011queries, each supported by only a single underlying source (the Elena Vance speech appears in two republished versions). No contradictory information was found. One sub\u2011query lacks any evidence."
+  },
+  "metrics": {
+    "num_claims": 2,
+    "all_cited_ids_exist": true,
+    "missing_cited_ids": [],
+    "raw_statuses": [
+      "single_source",
+      "single_source"
+    ],
+    "overall_reliability": "low",
+    "any_consistent_claim_single_domain": false,
+    "consistent_single_domain_claims": [],
+    "conflicts": [],
+    "uncovered_sub_queries": [
+      "What was Germany's offshore wind capacity added in 2024?"
+    ],
+    "republished_speech_handling": "treated_as_one_source (single_source)",
+    "uncovered_sub_query_listed": true
+  }
+}

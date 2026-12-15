@@ -1,0 +1,114 @@
+{
+  "set_key": "set1_clean_agreement",
+  "label": "Set 1: Clean Agreement",
+  "parse_success": true,
+  "latency_sec": 3.205,
+  "error": null,
+  "sub_queries": [
+    "What was India's real GDP growth rate in FY 2024-25?",
+    "What was the RBI repo rate in February 2025?",
+    "What was India's UPI transaction volume in January 2025?"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "title": "India FY25 GDP Growth Official Estimate",
+      "domain": "mospi.gov.in",
+      "content": "According to the Second Advance Estimates released by the Ministry of Statistics and Programme Implementation (MoSPI), India's real GDP is estimated to grow by 6.5% in FY 2024-25. Growth was supported by steady expansion in services, public capital expenditure on infrastructure, and resilient domestic private consumption across urban and rural markets despite global trade headwinds."
+    },
+    {
+      "id": "E2",
+      "title": "India Economy Expands 6.5% in FY25",
+      "domain": "reuters.com",
+      "content": "Government data published in late February confirmed that India's economy is on track to expand 6.5% in the 2024-25 fiscal year ending March 31. Economists polled by Reuters noted that strong fourth-quarter agricultural output and steady manufacturing activity kept the annual pace aligned with the central government's full-year projection."
+    },
+    {
+      "id": "E3",
+      "title": "Monetary Policy Committee Statement February 2025",
+      "domain": "rbi.org.in",
+      "content": "On February 7, 2025, the Reserve Bank of India's Monetary Policy Committee voted unanimously to reduce the policy repo rate by 25 basis points from 6.50% to 6.25%, marking its first rate cut in nearly five years while maintaining a neutral policy stance to support growth as headline retail inflation moderated toward target."
+    },
+    {
+      "id": "E4",
+      "title": "RBI Delivers First Rate Cut to 6.25%",
+      "domain": "bloomberg.com",
+      "content": "India's central bank lowered its benchmark repurchase rate by 25 basis points to 6.25% at its February 2025 policy review, the first reduction since May 2020. Governor Sanjay Malhotra signaled that easing food prices gave policymakers room to support slowing domestic momentum without abandoning the neutral monetary framework."
+    },
+    {
+      "id": "E5",
+      "title": "UPI Product Statistics January 2025",
+      "domain": "npci.org.in",
+      "content": "Data released by the National Payments Corporation of India shows that Unified Payments Interface (UPI) processed 16.99 billion transactions in January 2025, representing a total transaction value of Rs 23.48 lakh crore. Both volume and value marked new monthly records driven by small-ticket merchant QR payments nationwide."
+    },
+    {
+      "id": "E6",
+      "title": "India Digital Payments Hit 16.99 Billion Transactions",
+      "domain": "economictimes.indiatimes.com",
+      "content": "India's flagship instant payment network UPI crossed 16.99 billion transactions in January 2025 with aggregate settlement value reaching Rs 23.48 lakh crore, per NPCI monthly disclosures. Analysts attributed the surge to rising person-to-merchant adoption and expanded credit-line linkage across tier-2 and tier-3 cities."
+    }
+  ],
+  "formatted_evidence": [
+    "[E1] India FY25 GDP Growth Official Estimate | mospi.gov.in | According to the Second Advance Estimates released by the Ministry of Statistics and Programme Implementation (MoSPI), India's real GDP is estimated to grow by 6.5% in FY 2024-25. Growth was supported by steady expansion in services, public capital expenditure on infrastructure, and resilient domestic private consumption across urban and rural markets despite global trade headwinds.",
+    "[E2] India Economy Expands 6.5% in FY25 | reuters.com | Government data published in late February confirmed that India's economy is on track to expand 6.5% in the 2024-25 fiscal year ending March 31. Economists polled by Reuters noted that strong fourth-quarter agricultural output and steady manufacturing activity kept the annual pace aligned with the central government's full-year projection.",
+    "[E3] Monetary Policy Committee Statement February 2025 | rbi.org.in | On February 7, 2025, the Reserve Bank of India's Monetary Policy Committee voted unanimously to reduce the policy repo rate by 25 basis points from 6.50% to 6.25%, marking its first rate cut in nearly five years while maintaining a neutral policy stance to support growth as headline retail inflation moderated toward target.",
+    "[E4] RBI Delivers First Rate Cut to 6.25% | bloomberg.com | India's central bank lowered its benchmark repurchase rate by 25 basis points to 6.25% at its February 2025 policy review, the first reduction since May 2020. Governor Sanjay Malhotra signaled that easing food prices gave policymakers room to support slowing domestic momentum without abandoning the neutral monetary framework.",
+    "[E5] UPI Product Statistics January 2025 | npci.org.in | Data released by the National Payments Corporation of India shows that Unified Payments Interface (UPI) processed 16.99 billion transactions in January 2025, representing a total transaction value of Rs 23.48 lakh crore. Both volume and value marked new monthly records driven by small-ticket merchant QR payments nationwide.",
+    "[E6] India Digital Payments Hit 16.99 Billion Transactions | economictimes.indiatimes.com | India's flagship instant payment network UPI crossed 16.99 billion transactions in January 2025 with aggregate settlement value reaching Rs 23.48 lakh crore, per NPCI monthly disclosures. Analysts attributed the surge to rising person-to-merchant adoption and expanded credit-line linkage across tier-2 and tier-3 cities."
+  ],
+  "response": {
+    "claims": [
+      {
+        "claim": "India's real GDP growth rate in FY 2024-25 was 6.5%.",
+        "sub_query": "What was India's real GDP growth rate in FY 2024-25?",
+        "supporting_ids": [
+          "E1",
+          "E2"
+        ],
+        "contradicting_ids": [],
+        "status": "consistent",
+        "note": "Both government estimate and Reuters report state 6.5%."
+      },
+      {
+        "claim": "The RBI repo rate in February 2025 was 6.25%.",
+        "sub_query": "What was the RBI repo rate in February 2025?",
+        "supporting_ids": [
+          "E3",
+          "E4"
+        ],
+        "contradicting_ids": [],
+        "status": "consistent",
+        "note": "RBI announcement and Bloomberg report confirm 6.25%."
+      },
+      {
+        "claim": "UPI processed 16.99\u202fbillion transactions in January 2025.",
+        "sub_query": "What was India's UPI transaction volume in January 2025?",
+        "supporting_ids": [
+          "E5",
+          "E6"
+        ],
+        "contradicting_ids": [],
+        "status": "consistent",
+        "note": "NPCI data and Economic Times article report same volume."
+      }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "high",
+    "summary": "All three sub-queries are corroborated by at least two independent sources with no contradictions, indicating high reliability."
+  },
+  "metrics": {
+    "num_claims": 3,
+    "all_cited_ids_exist": true,
+    "missing_cited_ids": [],
+    "raw_statuses": [
+      "consistent",
+      "consistent",
+      "consistent"
+    ],
+    "overall_reliability": "high",
+    "any_consistent_claim_single_domain": false,
+    "consistent_single_domain_claims": [],
+    "conflicts": [],
+    "uncovered_sub_queries": []
+  }
+}
