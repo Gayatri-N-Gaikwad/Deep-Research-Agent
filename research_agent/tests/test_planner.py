@@ -3,6 +3,7 @@
 import pytest
 
 from research_agent.nodes.planner import (
+    PLANNER_SYSTEM_PROMPT,
     PlannerError,
     ResearchPlan,
     planner,
@@ -25,6 +26,20 @@ class MockLLMWrapper:
                 return self.response
 
         return MockRunnable(self.response)
+
+
+def test_planner_prompt_has_guarded_source_organization_hints():
+    """Stage 3 prompt asks for limited, category-specific organization search hints only."""
+    prompt = PLANNER_SYSTEM_PROMPT.lower()
+    assert "automotive trackers" in prompt
+    assert "agencies" in prompt and "regulators" in prompt and "think tanks" in prompt
+    assert "up to 3" in prompt
+    assert "well-known real organizations" in prompt
+    assert "if unsure, name none" in prompt
+    assert "search hints only, never evidence" in prompt
+    assert "organization names only, never figures or numeric estimates" in prompt
+    assert "without naming specific organizations within that category" in prompt
+    assert "do not add organization hints" in prompt
 
 
 def test_comparative_query_decomposition_mocked():

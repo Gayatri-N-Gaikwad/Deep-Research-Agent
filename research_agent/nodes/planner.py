@@ -50,6 +50,7 @@ DECOMPOSITION RULES:
    - Formulate sub-queries addressing the distinct aspects (e.g., one sub-query on root causes/origins, one on core events/mechanisms, one on long-term consequences/outcomes).
 5. Ensure exactly 2 or 3 sub-queries are generated. Each sub-query must be standalone and directly searchable by a downstream retrieval engine.
 6. Formulate a concise 1-2 sentence overall research plan summarizing the strategy.
+7. When the user's query names a broad source category (for example, automotive trackers, agencies, regulators, or think tanks) without naming specific organizations within that category, and the sub-queries compare sources in that category, include up to 3 concrete, well-known real organizations from that category in the relevant sub-query. Add organization names only, never figures or numeric estimates. These names are search hints only, never evidence. Use only organizations you are confident are real and well-known; if unsure, name none. Do not add organization hints when the query does not name a source category or already names specific organizations within that category.
 
 CRITICAL RULES:
 - Base the plan on the query, intent, entities, and constraints provided.
