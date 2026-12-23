@@ -81,6 +81,8 @@ class ResearchState(TypedDict, total=False):
         best_report_iteration: Refinement iteration that produced best_report.
         best_report_llm_rating: Raw verifier rating for best_report.
         best_report_tie_break_applied: Whether the later report won an exact tuple tie.
+        discarded_verification_report: Latest report, kept when an earlier best report is restored instead.
+        carried_conflicts: Contradictions carried over from discarded rounds, not in the restored report.
         verification_report_caveat: Explanation when the best report is restored after a stop.
         llm_reliability_rating: Raw rating returned by the most recent verifier call.
         logged_multi_domain_single_source_claims: Claim keys already logged in this query.
@@ -119,6 +121,8 @@ class ResearchState(TypedDict, total=False):
     best_report_iteration: Optional[int]
     best_report_llm_rating: Optional[str]
     best_report_tie_break_applied: bool
+    discarded_verification_report: Optional[VerificationReport]
+    carried_conflicts: list[UnresolvedIssue]
     verification_report_caveat: Optional[str]
     llm_reliability_rating: Optional[str]
     logged_multi_domain_single_source_claims: list[str]
@@ -160,6 +164,8 @@ def create_initial_state(raw_query: str) -> ResearchState:
         "best_report_iteration": None,
         "best_report_llm_rating": None,
         "best_report_tie_break_applied": False,
+        "discarded_verification_report": None,
+        "carried_conflicts": [],
         "verification_report_caveat": None,
         "llm_reliability_rating": None,
         "logged_multi_domain_single_source_claims": [],

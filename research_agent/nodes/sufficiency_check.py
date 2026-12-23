@@ -56,6 +56,17 @@ def _claim_to_issue(claim: Claim) -> UnresolvedIssue:
     )
 
 
+def _dropped_claim_to_issue(claim: dict[str, Any]) -> UnresolvedIssue:
+    """Convert a contradicted claim snapshot that no later round re-verified."""
+    return UnresolvedIssue(
+        type="contradicted",
+        sub_query=str(claim.get("sub_query", "")),
+        target=str(claim.get("claim", "Previously contradicted claim")),
+        detail=NOT_REVERIFIED_DETAIL,
+        evidence_ids=list(claim.get("cited_ids", []) or []),
+    )
+
+
 def _is_valid_primary_single_source(claim: Claim) -> bool:
     """Primary attribution exempts only a single_source claim with a cited ID."""
     return (
@@ -109,16 +120,7 @@ def extract_triggers(
             if claim.status == "single_source" and not _is_valid_primary_single_source(claim):
                 triggers.append(_claim_to_issue(claim))
 
-    for claim in dropped_contradicted_claims:
-        triggers.append(
-            UnresolvedIssue(
-                type="contradicted",
-                sub_query=str(claim.get("sub_query", "")),
-                target=str(claim.get("claim", "Previously contradicted claim")),
-                detail=NOT_REVERIFIED_DETAIL,
-                evidence_ids=list(claim.get("cited_ids", []) or []),
-            )
-        )
+    triggers.extend(_dropped_claim_to_issue(claim) for claim in dropped_contradicted_claims)
 
     return triggers
 
@@ -167,16 +169,7 @@ def build_unresolved_issues(
         if claim.status == "single_source" and not _is_valid_primary_single_source(claim):
             issues.append(_claim_to_issue(claim))
 
-    for claim in dropped_contradicted_claims:
-        issues.append(
-            UnresolvedIssue(
-                type="contradicted",
-                sub_query=str(claim.get("sub_query", "")),
-                target=str(claim.get("claim", "Previously contradicted claim")),
-                detail=NOT_REVERIFIED_DETAIL,
-                evidence_ids=list(claim.get("cited_ids", []) or []),
-            )
-        )
+    issues.extend(_dropped_claim_to_issue(claim) for claim in dropped_contradicted_claims)
 
     return issues
 
@@ -303,6 +296,41 @@ def count_open_issues_with_history(
     return count_open_issues(parsed, original_sub_queries) + len(carried)
 
 
+def latest_report_round(history: Sequence[Any]) -> int:
+    """Return the round that produced the latest report (0 = first pass).
+
+    iteration_count is not used: it also advances on no_new_evidence, which produces
+    no report. Records with a stop_reason are rounds that ended without one.
+    """
+    rounds = [
+        int(_record_value(record, "iteration", 0) or 0)
+        for record in history
+        if _record_value(record, "stop_reason") is None
+    ]
+    return max(rounds, default=0)
+
+
+def _carried_conflicts(
+    discarded_report: VerificationReport,
+    history: Sequence[Any],
+    restored_issues: Sequence[UnresolvedIssue],
+) -> list[UnresolvedIssue]:
+    """Return contradictions from discarded rounds, skipping any the restored report already lists."""
+    note = f"from round {latest_report_round(history)}, not in the restored report"
+    conflicts = [
+        _claim_to_issue(claim).model_copy(update={"detail": note})
+        for claim in discarded_report.claims
+        if claim.status == "contradicted"
+    ]
+    conflicts.extend(_dropped_claim_to_issue(c) for c in dropped_contradicted_claims(history))
+
+    def identity(issue: UnresolvedIssue) -> tuple[str, str]:
+        return normalize_sub_query(issue.sub_query), normalize_sub_query(issue.target)
+
+    listed = {identity(issue) for issue in restored_issues if issue.type == "contradicted"}
+    return [issue for issue in conflicts if identity(issue) not in listed]
+
+
 def finalize_refinement_stop(
     state: ResearchState,
     stop_reason: str,
@@ -313,7 +341,11 @@ def finalize_refinement_stop(
     report = current_report
     best_report = state.get("best_report")
     best_iteration = state.get("best_report_iteration")
-    updates: dict[str, Any] = {"stop_reason": stop_reason}
+    updates: dict[str, Any] = {
+        "stop_reason": stop_reason,
+        "discarded_verification_report": None,
+        "carried_conflicts": [],
+    }
 
     if stop_reason != "sufficient":
         if best_report is not None:
@@ -326,6 +358,13 @@ def finalize_refinement_stop(
             updates["unresolved_issues"] = build_unresolved_issues(
                 report, sub_queries, dropped_contradicted_claims=dropped
             )
+            if current_report is not None and current_report != report:
+                carried = _carried_conflicts(
+                    _coerce_report(current_report), history, updates["unresolved_issues"]
+                )
+                updates["discarded_verification_report"] = current_report
+                updates["carried_conflicts"] = carried
+                updates["unresolved_issues"] = [*updates["unresolved_issues"], *carried]
             updates["verification_warnings"] = verification_warnings_for(report)
             uncovered, single_source_share, negative_consistent = score_report(report, sub_queries)
             caveat = (

@@ -14,7 +14,11 @@ from dotenv import load_dotenv
 from research_agent.graph import build_graph, get_graph_invoke_config
 from research_agent.nodes.evidence_store import normalize_url
 from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
-from research_agent.nodes.sufficiency_check import NOT_REVERIFIED_DETAIL, normalize_sub_query
+from research_agent.nodes.sufficiency_check import (
+    NOT_REVERIFIED_DETAIL,
+    latest_report_round,
+    normalize_sub_query,
+)
 from research_agent.state import create_initial_state
 
 logger = logging.getLogger(__name__)
@@ -154,6 +158,48 @@ def _claim_identity(snapshot: Any) -> tuple[str, str]:
 def _claim_cited_ids(snapshot: Any) -> tuple[str, ...]:
     """Return stable cited-ID identity for pairing likely reworded claims."""
     return tuple(sorted(_store_field(snapshot, "cited_ids", []) or []))
+
+
+def _print_claim(claim: Any, indent: str) -> None:
+    """Print one claim line with its cited IDs, then its note if there is one."""
+    primary_label = " [primary]" if _store_field(claim, "primary_item_id", None) else ""
+    cited = "supporting: " + ",".join(_store_field(claim, "supporting_ids", []) or [])
+    contradicting = _store_field(claim, "contradicting_ids", []) or []
+    if contradicting:
+        cited += " | contradicting: " + ",".join(contradicting)
+    status = _store_field(claim, "status", "unknown")
+    print(f"{indent}[{status}]{primary_label} {_store_field(claim, 'claim', '')} ({cited})")
+    note = str(_store_field(claim, "note", "") or "").strip()
+    if note:
+        print(f"{indent}  note: {note}")
+
+
+def _print_discarded_round(result: dict[str, Any], history: list[Any]) -> None:
+    """Print what restoring an earlier report left behind: carried conflicts and the report."""
+    report = result.get("discarded_verification_report")
+    if report is None:
+        return
+    carried = result.get("carried_conflicts", []) or []
+    print(f"   Carried Conflicts ({len(carried)}):")
+    for issue in carried:
+        print(
+            f"     sub_query={_store_field(issue, 'sub_query', '')} | "
+            f"target={_shorten_text(_store_field(issue, 'target', ''))} | "
+            f"note: {_store_field(issue, 'detail', '')}"
+        )
+    if not carried:
+        print("     (None)")
+
+    claims = _store_field(report, "claims", []) or []
+    uncovered = _store_field(report, "uncovered_sub_queries", []) or []
+    print(f"   Discarded Report (round {latest_report_round(history)}):")
+    print(f"     Overall Reliability: {_store_field(report, 'overall_reliability', 'N/A')}")
+    print(f"     Claims ({len(claims)}):")
+    for claim in claims:
+        _print_claim(claim, "       ")
+    print(f"     Uncovered Sub-queries ({len(uncovered)}):")
+    for sub_query in uncovered:
+        print(f"       - {sub_query}")
 
 
 def _dropped_claim_label(claim: Any, claims_after: list[Any]) -> str:
@@ -437,20 +483,7 @@ def pretty_print_state(
         print(f"   Claims ({len(claims)}):")
         if claims:
             for claim in claims:
-                status = _store_field(claim, "status", "unknown")
-                primary_id = _store_field(claim, "primary_item_id", None)
-                primary_label = " [primary]" if primary_id else ""
-                text = _store_field(claim, "claim", "")
-                supp = ",".join(_store_field(claim, "supporting_ids", []) or [])
-                contra_list = _store_field(claim, "contradicting_ids", []) or []
-                if contra_list:
-                    contra = ",".join(contra_list)
-                    print(f"     [{status}]{primary_label} {text} (supporting: {supp} | contradicting: {contra})")
-                else:
-                    print(f"     [{status}]{primary_label} {text} (supporting: {supp})")
-                note = _store_field(claim, "note", "") or ""
-                if str(note).strip():
-                    print(f"       note: {str(note).strip()}")
+                _print_claim(claim, "     ")
         else:
             print("     (None)")
         verification_warnings = result.get("verification_warnings", []) or []
@@ -571,6 +604,7 @@ def pretty_print_state(
                 print(f"     [{i_type}] sub_query={i_sq} | target={_shorten_text(i_target)}")
         else:
             print("     (None)")
+        _print_discarded_round(result, refinement_history)
 
     print("=" * 60 + "\n")
 

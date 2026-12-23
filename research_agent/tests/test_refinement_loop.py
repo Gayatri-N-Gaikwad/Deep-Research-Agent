@@ -1042,3 +1042,38 @@ def test_recursion_limit_scales_with_max_iterations_6(monkeypatch):
     assert final_state["stop_reason"] == "budget_exhausted"
     assert final_state["iteration_count"] == 6
     assert len(final_state["refinement_history"]) == 6
+
+
+def test_no_new_evidence_advances_iteration_count_but_carried_round_is_the_report_round():
+    """iteration_count advances although no report was produced, so 'round N' must not use it."""
+    restored = VerificationReport(
+        claims=[Claim(claim="Stable", sub_query="sq1", supporting_ids=["E1", "E2"], status="consistent", note="")],
+        conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="round 0",
+    )
+    latest = VerificationReport(
+        claims=[Claim(claim="Conflict", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=["E3"],
+                      status="contradicted", note="n")],
+        conflicts=["c"], uncovered_sub_queries=["sq2"], overall_reliability="low", summary="round 1",
+    )
+    state = {
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "sub_queries": ["sq1", "sq2"],
+        "verification_report": latest,
+        "best_report": restored,
+        "best_report_iteration": 0,
+        "iteration_count": 1,
+        "refinement_history": [RefinementRecord(
+            iteration=1, items_added=1, items_retagged=0, trigger_fingerprint="fp",
+        )],
+        "refinement_plan": [RefinementQuery(
+            query="rq2", trigger="contradicted", target="Conflict", target_sub_query="sq1",
+            strategy="find_primary_source", rationale="r",
+        )],
+    }
+    out = refinement_search(state, client=_ScriptedTavily({}), embedding_model=_MockEmbeddingModel())
+    assert out["stop_reason"] == "no_new_evidence"
+    assert out["iteration_count"] == 2
+    assert out["verification_report"] == restored
+    assert out["discarded_verification_report"] == latest
+    assert [c.detail for c in out["carried_conflicts"]] == ["from round 1, not in the restored report"]

@@ -15,6 +15,7 @@ from research_agent.nodes.sufficiency_check import (
     count_open_issues_with_history,
     dropped_contradicted_claims,
     extract_triggers,
+    finalize_refinement_stop,
     report_regression_components,
     score_report,
     sufficiency_check,
@@ -886,3 +887,65 @@ def test_sufficient_stop_records_current_report_as_best():
     assert second["verification_report"] == after
     assert second["best_report"] == after
     assert second["best_report_iteration"] == 1
+
+
+def _worse_second_round():
+    """Round 0 covers both sub-queries; round 1 loses sq2 and finds a new conflict on sq1."""
+    before = _report([
+        _make_claim("Stable fact", "sq1"),
+        _make_claim("Old conflict", "sq2", "contradicted", ["E1"], ["E2"]),
+    ])
+    after = _report(
+        [_make_claim("New conflict", "sq1", "contradicted", ["E3"], ["E4"], note="3 vs 4")],
+        uncovered=["sq2"],
+    )
+    return before, after
+
+
+def test_restored_report_carries_conflicts_from_discarded_report():
+    before, after = _worse_second_round()
+    _, out = _run_two_gates(before, after)
+    assert out["stop_reason"] == "regressed"
+    assert out["verification_report"] == before
+    assert out["discarded_verification_report"] == after
+    assert [(c.type, c.sub_query, c.target, c.detail, c.evidence_ids) for c in out["carried_conflicts"]] == [
+        ("contradicted", "sq1", "New conflict", "from round 1, not in the restored report", ["E3", "E4"]),
+    ]
+    assert out["carried_conflicts"][0] in out["unresolved_issues"]
+    assert [i.target for i in out["unresolved_issues"]] == ["Old conflict", "New conflict"]
+
+
+def test_conflict_identical_to_restored_report_is_not_carried_twice():
+    before, after = _worse_second_round()
+    after.claims.append(_make_claim("old  CONFLICT", "sq2", "contradicted", ["E1"], ["E2"]))
+    _, out = _run_two_gates(before, after)
+    assert out["verification_report"] == before
+    assert [c.target for c in out["carried_conflicts"]] == ["New conflict"]
+
+
+def test_no_discarded_report_when_latest_report_is_kept():
+    contested = _report([_make_claim("Conflict", "sq1", "contradicted", ["E1"], ["E2"])])
+    _, out = _run_two_gates(contested, contested)
+    assert out["stop_reason"] == "no_progress"
+    assert out["discarded_verification_report"] is None
+    assert out["carried_conflicts"] == []
+
+
+def test_conflict_unverified_in_latest_discarded_round_is_still_carried():
+    """A conflict found in round 1 and not re-verified in round 2 survives restoring round 0."""
+    before, middle = _worse_second_round()
+    _, state = _run_two_gates(before, middle)
+    last = _report([], uncovered=["sq1", "sq2"])
+    history = [*state["refinement_history"], {
+        "iteration": 2,
+        "claims_before": [_snapshot(c) for c in middle.claims],
+        "claims_after": [],
+    }]
+    out = finalize_refinement_stop(
+        {**state, "verification_report": last, "iteration_count": 2, "refinement_history": history},
+        "budget_exhausted",
+    )
+    assert out["discarded_verification_report"] == last
+    assert [(c.target, c.detail) for c in out["carried_conflicts"]] == [
+        ("New conflict", "contradiction not re-verified"),
+    ]
