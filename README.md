@@ -180,4 +180,4 @@ The deep refinement loop exposes these named stop reasons in `ResearchState.stop
 - `planner_failed`: refinement planning failed.
 - `search_failed`: refinement search failed.
 - `reverification_failed`: verification after a refinement round failed.
-- `regressed`: the report became worse than the best report while its open-issue count increased.
+- `regressed`: the report scored worse than the best report and left more sub-queries uncovered. A newly found contradiction is never a regression.

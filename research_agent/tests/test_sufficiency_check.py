@@ -539,7 +539,7 @@ def _snapshot(claim: Claim) -> dict[str, object]:
     }
 
 
-def test_report_score_uses_uncovered_contradictions_consistency_and_single_source_order():
+def test_report_score_is_uncovered_then_single_source_share_then_consistent_count():
     first = VerificationReport(
         claims=[_make_claim("Conflict", "sq1", "contradicted"), _make_claim("Fact", "sq2")],
         conflicts=["Conflict"], uncovered_sub_queries=[], overall_reliability="medium", summary="a",
@@ -548,11 +548,12 @@ def test_report_score_uses_uncovered_contradictions_consistency_and_single_sourc
         claims=[_make_claim("Fact 1", "sq1"), _make_claim("Fact 2", "sq2")],
         conflicts=[], uncovered_sub_queries=["sq3"], overall_reliability="high", summary="b",
     )
-    assert score_report(first, 1, ["sq1", "sq2"]) == (0, 1, -1, 0)
-    assert score_report(tie_break, 2, ["sq1", "sq2", "sq3"]) == (1, 0, -2, 0)
+    # The contradiction in `first` is not part of the key.
+    assert score_report(first, ["sq1", "sq2"]) == (0, 0.0, -1)
+    assert score_report(tie_break, ["sq1", "sq2", "sq3"]) == (1, 0.0, -2)
     # The first tuple is better because uncovered coverage is the primary criterion.
-    assert score_report(first, 1, ["sq1", "sq2"]) < score_report(
-        tie_break, 2, ["sq1", "sq2", "sq3"]
+    assert score_report(first, ["sq1", "sq2"]) < score_report(
+        tie_break, ["sq1", "sq2", "sq3"]
     )
 
 
@@ -566,10 +567,10 @@ def test_score_prefers_fewer_uncovered_even_with_more_single_source_claims():
         claims=[_make_claim(f"S{i}", "sq1", "single_source", ["E1"]) for i in range(6)],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="after",
     )
-    assert score_report(after, 1, ["sq1", "sq2"]) < score_report(before, 0, ["sq1", "sq2"])
+    assert score_report(after, ["sq1", "sq2"]) < score_report(before, ["sq1", "sq2"])
 
 
-def test_score_breaks_remaining_ties_by_consistency_then_nonprimary_single_sources():
+def test_score_breaks_remaining_ties_by_single_source_share_then_consistency():
     one_consistent = VerificationReport(
         claims=[_make_claim("C1", "sq1", "consistent", ["E1", "E2"])],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="low", summary="one",
@@ -590,8 +591,12 @@ def test_score_breaks_remaining_ties_by_consistency_then_nonprimary_single_sourc
         ],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="low", summary="fewer",
     )
-    assert score_report(more_consistent, 1, ["sq1"]) < score_report(one_consistent, 0, ["sq1"])
-    assert score_report(fewer_single, 1, ["sq1"]) < score_report(more_consistent, 2, ["sq1"])
+    two_consistent = one_consistent.model_copy(update={"claims": more_consistent.claims[:2]})
+    # Single-source shares: one_consistent 0, fewer_single 1/3, more_consistent 5/7.
+    assert score_report(one_consistent, ["sq1"]) < score_report(fewer_single, ["sq1"])
+    assert score_report(fewer_single, ["sq1"]) < score_report(more_consistent, ["sq1"])
+    # Equal shares: more consistent claims win.
+    assert score_report(two_consistent, ["sq1"]) < score_report(one_consistent, ["sq1"])
 
 
 def test_equal_report_tuple_keeps_later_report_and_mentions_tie_in_caveat():
@@ -621,7 +626,8 @@ def test_primary_single_source_is_excluded_but_primary_contradiction_is_not():
     )
     assert [issue.type for issue in build_unresolved_issues(report, ["sq1"])] == ["contradicted"]
     assert [issue.type for issue in extract_triggers(report, ["sq1"])] == ["contradicted"]
-    assert score_report(report, 1, ["sq1"])[1] == 1
+    assert report_regression_components(report, ["sq1"]) == (0, 1)
+    assert score_report(report, ["sq1"]) == (0, 0.0, 0)
 
 
 def test_vanished_contradiction_remains_open_across_rounds():
@@ -656,12 +662,9 @@ def test_regressed_gate_restores_best_report_and_keeps_cited_ids_in_store():
         overall_reliability="high", summary="Best so far.",
     )
     candidate = VerificationReport(
-        claims=[
-            _make_claim("Contested metric", "sq1", "contradicted", ["E1"], ["E2"]),
-            _make_claim("Stable fact", "sq2", "consistent", ["E1", "E2"]),
-        ],
-        conflicts=["Contested metric"], uncovered_sub_queries=[],
-        overall_reliability="medium", summary="More issues than before.",
+        claims=[_make_claim("Stable fact", "sq2", "consistent", ["E1", "E2"])],
+        conflicts=[], uncovered_sub_queries=["sq1"],
+        overall_reliability="medium", summary="Less coverage than before.",
     )
     first_state = sufficiency_check(
         _state_with(baseline, evidence_store=[_make_evidence_item("E1"), _make_evidence_item("E2")]),
@@ -672,8 +675,8 @@ def test_regressed_gate_restores_best_report_and_keeps_cited_ids_in_store():
         "open_issues_before": 0,
         "uncovered_count_before": 0,
         "contradicted_count_before": 0,
-        "uncovered_count_after": 0,
-        "contradicted_count_after": 1,
+        "uncovered_count_after": 1,
+        "contradicted_count_after": 0,
         "claims_before": [_snapshot(claim) for claim in baseline.claims],
         "claims_after": [_snapshot(claim) for claim in candidate.claims],
     }]
@@ -692,8 +695,7 @@ def test_regressed_gate_restores_best_report_and_keeps_cited_ids_in_store():
     assert out["best_report"] == baseline
     assert out["best_report_iteration"] == 0
     assert "round 0" in out["verification_report_caveat"]
-    assert "0+0=0" in out["verification_report_caveat"]
-    assert "0+1=1" in out["verification_report_caveat"]
+    assert "uncovered sub-queries rose from 0 to 1" in out["verification_report_caveat"]
     store_ids = {item.id for item in out["evidence_store"]}
     assert all(
         evidence_id in store_ids
@@ -769,8 +771,10 @@ def test_ev_coverage_gain_with_more_single_source_claims_is_not_regression_and_w
     assert out["best_report_iteration"] == 1
 
 
-@pytest.mark.parametrize("new_issue", ["contradicted", "uncovered"])
-def test_new_contradiction_or_uncovered_subquery_is_regression(new_issue):
+@pytest.mark.parametrize(
+    ("new_issue", "expected_stop"), [("contradicted", None), ("uncovered", "regressed")]
+)
+def test_new_uncovered_subquery_is_regression_but_new_contradiction_is_not(new_issue, expected_stop):
     baseline = VerificationReport(
         claims=[_make_claim("Stable", "sq1", "consistent", ["E1", "E2"])],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="high", summary="before",
@@ -797,7 +801,10 @@ def test_new_contradiction_or_uncovered_subquery_is_regression(new_issue):
             "claims_after": [_snapshot(claim) for claim in candidate.claims],
         }],
     }
-    assert sufficiency_check(current, clock=lambda: 11.0)["stop_reason"] == "regressed"
+    out = sufficiency_check(current, clock=lambda: 11.0)
+    assert out["stop_reason"] == expected_stop
+    # The tied report with the new contradiction wins; the less covered report does not.
+    assert out["best_report"] == (candidate if new_issue == "contradicted" else baseline)
 
 
 def _run_two_gates(before, after, sub_queries=None):
@@ -865,3 +872,17 @@ def test_vanished_contradiction_is_labelled_not_reverified():
     after = _report([_make_claim("Other fact", "sq2", "consistent", ["E3", "E4"])])
     _, second = _run_two_gates(before, after)
     assert [i.detail for i in second["unresolved_issues"]] == ["contradiction not re-verified"]
+
+
+def test_sufficient_stop_records_current_report_as_best():
+    """A sufficient report is the one shown, even if an earlier report has a better score."""
+    before = _report([
+        _make_claim("Fact A", "sq1"), _make_claim("Fact B", "sq2"),
+        _make_claim("Contested", "sq2", "contradicted", ["E1"], ["E2"]),
+    ])
+    after = _report([_make_claim("Fact A", "sq2")], reliability="high")
+    _, second = _run_two_gates(before, after)
+    assert second["stop_reason"] == "sufficient"
+    assert second["verification_report"] == after
+    assert second["best_report"] == after
+    assert second["best_report_iteration"] == 1

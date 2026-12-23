@@ -65,6 +65,14 @@ def _is_valid_primary_single_source(claim: Claim) -> bool:
     )
 
 
+def _single_source_share(report: VerificationReport) -> float:
+    """Return the single_source share of claims, leaving out valid primary attributions."""
+    eligible = [c for c in report.claims if not _is_valid_primary_single_source(c)]
+    if not eligible:
+        return 0.0
+    return sum(1 for c in eligible if c.status == "single_source") / len(eligible)
+
+
 def extract_triggers(
     report: VerificationReport | dict,
     original_sub_queries: Sequence[str],
@@ -96,16 +104,10 @@ def extract_triggers(
         if claim.status == "contradicted":
             triggers.append(_claim_to_issue(claim))
 
-    eligible_claims = [c for c in parsed.claims if not _is_valid_primary_single_source(c)]
-    total_claims = len(eligible_claims)
-    single_source_claims = [c for c in eligible_claims if c.status == "single_source"]
-    single_source_share = (
-        (len(single_source_claims) / total_claims) if total_claims > 0 else 0.0
-    )
-
-    if single_source_share > refinement_config.SINGLE_SOURCE_THRESHOLD:
-        for claim in single_source_claims:
-            triggers.append(_claim_to_issue(claim))
+    if _single_source_share(parsed) > refinement_config.SINGLE_SOURCE_THRESHOLD:
+        for claim in parsed.claims:
+            if claim.status == "single_source" and not _is_valid_primary_single_source(claim):
+                triggers.append(_claim_to_issue(claim))
 
     for claim in dropped_contradicted_claims:
         triggers.append(
@@ -275,25 +277,17 @@ def report_regression_components(
 
 def score_report(
     report: VerificationReport | dict,
-    iteration: int,
     original_sub_queries: Sequence[str] = (),
-    history: Sequence[Any] = (),
-) -> tuple[int, int, int, int]:
-    """Return a deterministic lower-is-better report score tuple."""
+) -> tuple[int, float, int]:
+    """Return the lower-is-better key (uncovered count, single_source share, -consistent count).
+
+    Contradictions are deliberately absent: finding a conflict is not a worse report.
+    """
     parsed = _coerce_report(report)
-    uncovered_count, contradicted_count = report_regression_components(
-        parsed, original_sub_queries, history, through_iteration=iteration
-    )
-    consistent_count = sum(1 for claim in parsed.claims if claim.status == "consistent")
-    nonprimary_single_source_count = sum(
-        1 for claim in parsed.claims
-        if claim.status == "single_source" and not _is_valid_primary_single_source(claim)
-    )
     return (
-        uncovered_count,
-        contradicted_count,
-        -consistent_count,
-        nonprimary_single_source_count,
+        len(_effective_uncovered_sub_queries(parsed, original_sub_queries)),
+        _single_source_share(parsed),
+        -sum(1 for claim in parsed.claims if claim.status == "consistent"),
     )
 
 
@@ -333,26 +327,21 @@ def finalize_refinement_stop(
                 report, sub_queries, dropped_contradicted_claims=dropped
             )
             updates["verification_warnings"] = verification_warnings_for(report)
-            source_components = report_regression_components(
-                report, sub_queries, history, through_iteration=iteration
-            )
+            uncovered, single_source_share, negative_consistent = score_report(report, sub_queries)
             caveat = (
                 f"Best verification report from round {iteration} restored after stop: {stop_reason}. "
-                f"Its score components were uncovered={source_components[0]}, "
-                f"contradicted={source_components[1]}."
+                f"Its score components were uncovered={uncovered}, "
+                f"single_source_share={single_source_share:.2f}, "
+                f"consistent={-negative_consistent}."
             )
             if state.get("best_report_tie_break_applied"):
                 caveat += " The later round was selected on an exact score tie."
             if stop_reason == "regressed" and history:
                 last = history[-1]
-                before_u = int(_record_value(last, "uncovered_count_before", 0) or 0)
-                before_c = int(_record_value(last, "contradicted_count_before", 0) or 0)
-                after_u = int(_record_value(last, "uncovered_count_after", 0) or 0)
-                after_c = int(_record_value(last, "contradicted_count_after", 0) or 0)
                 caveat += (
-                    f" Regression check: uncovered+contradicted changed from "
-                    f"{before_u}+{before_c}={before_u + before_c} to "
-                    f"{after_u}+{after_c}={after_u + after_c}."
+                    " Regression check: uncovered sub-queries rose from "
+                    f"{int(_record_value(last, 'uncovered_count_before', 0) or 0)} to "
+                    f"{int(_record_value(last, 'uncovered_count_after', 0) or 0)}."
                 )
             updates["verification_report_caveat"] = caveat
             updates["llm_reliability_rating"] = state.get("best_report_llm_rating")
@@ -413,13 +402,13 @@ def sufficiency_check(
     best_report = state.get("best_report")
     best_iteration = state.get("best_report_iteration")
     had_best_report = best_report is not None and best_iteration is not None
-    candidate_score = score_report(report, iteration_count, sub_queries, history)
+    candidate_score = score_report(report, sub_queries)
     if best_report is None or best_iteration is None:
         best_report = report
         best_iteration = iteration_count
         best_score = candidate_score
     else:
-        best_score = score_report(best_report, best_iteration, sub_queries, history)
+        best_score = score_report(best_report, sub_queries)
     candidate_is_worse = candidate_score > best_score
     is_better = candidate_score < best_score
     is_tie = (
@@ -427,7 +416,8 @@ def sufficiency_check(
         and candidate_score == best_score
         and iteration_count > int(best_iteration or 0)
     )
-    if is_better or is_tie:
+    # A sufficient report is the final report, whatever its score.
+    if is_better or is_tie or not triggers:
         best_report = report
         best_iteration = iteration_count
         best_score = candidate_score
@@ -437,11 +427,11 @@ def sufficiency_check(
         "best_report": best_report,
         "best_report_iteration": best_iteration,
         "best_report_llm_rating": (
-            state.get("llm_reliability_rating") if is_better or is_tie
+            state.get("llm_reliability_rating") if is_better or is_tie or not triggers
             else state.get("best_report_llm_rating")
         ),
         "best_report_tie_break_applied": (
-            bool(is_tie) if is_better or is_tie
+            bool(is_tie) if is_better or is_tie or not triggers
             else bool(state.get("best_report_tie_break_applied"))
         ),
         "loop_started_at": loop_started_at,
@@ -464,18 +454,15 @@ def sufficiency_check(
     current_uncovered, current_contradicted = report_regression_components(
         report, sub_queries, history, through_iteration=iteration_count
     )
-    open_issues_current = current_uncovered + current_contradicted
     before_uncovered = _record_value(latest_record, "uncovered_count_before", None)
-    before_contradicted = _record_value(latest_record, "contradicted_count_before", None)
-    if before_uncovered is None or before_contradicted is None:
-        before_uncovered, before_contradicted = current_uncovered, current_contradicted
-    open_issues_before = int(before_uncovered or 0) + int(before_contradicted or 0)
+    if before_uncovered is None:
+        before_uncovered = current_uncovered
 
     stop_reason: Optional[str] = None
     if (
         iteration_count >= 1
         and candidate_is_worse
-        and open_issues_current > open_issues_before
+        and current_uncovered > int(before_uncovered)
     ):
         stop_reason = "regressed"
     elif iteration_count >= 1 and report.overall_reliability == "unverified":
@@ -504,11 +491,9 @@ def sufficiency_check(
     updated = {**scored_state, "trigger_fingerprints": updated_fps, "stop_reason": stop_reason}
     if stop_reason is not None:
         logger.info(
-            "sufficiency_check stopping with uncovered+contradicted=%d before=%d "
-            "(uncovered=%d, contradicted=%d)",
-            open_issues_current,
-            open_issues_before,
+            "sufficiency_check stopping with uncovered=%d (before=%d), contradicted=%d",
             current_uncovered,
+            int(before_uncovered),
             current_contradicted,
         )
         return finalize_refinement_stop(updated, stop_reason)
