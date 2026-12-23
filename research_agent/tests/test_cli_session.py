@@ -1382,3 +1382,40 @@ def test_cli_summary_print_error_logs_warning_and_returns_to_prompt(caplog):
     assert summary["queries_processed"] == 2
     assert summary["queries_failed"] == 0
     assert "Could not print the query summary (OSError): print broke" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("after_claims", "expected"),
+    [
+        ([], "dropped, not resolved: contradiction not re-verified"),
+        ([{"claim": "New", "sub_query": "SQ1", "status": "consistent", "cited_ids": ["E3", "E4"]}],
+         "dropped, resolved"),
+        ([{"claim": "New", "sub_query": "sq1", "status": "contradicted", "cited_ids": ["E3", "E4"]}],
+         "dropped, sub-query still contradicted"),
+    ],
+)
+def test_cli_dropped_contradiction_label_uses_sub_query_level(capsys, after_claims, expected):
+    """The per-round label follows the gate's rule: resolution is decided per sub-query."""
+    pretty_print_state({
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "stop_reason": "budget_exhausted",
+        "refinement_history": [RefinementRecord(
+            iteration=1, items_added=0, items_retagged=0, trigger_fingerprint="x",
+            claims_before=[{"claim": "Old", "sub_query": "sq1", "status": "contradicted", "cited_ids": ["E1", "E2"]}],
+            claims_after=after_claims,
+        )],
+    })
+    assert f"[{expected}]" in capsys.readouterr().out
+
+
+def test_cli_labels_carried_contradiction_as_not_reverified(capsys):
+    pretty_print_state({
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "stop_reason": "budget_exhausted",
+        "unresolved_issues": [UnresolvedIssue(
+            type="contradicted", sub_query="sq1", target="Old", detail="contradiction not re-verified",
+        )],
+    })
+    assert "[contradiction not re-verified] sub_query=sq1" in capsys.readouterr().out

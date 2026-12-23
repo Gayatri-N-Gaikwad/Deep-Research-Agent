@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from research_agent.graph import build_graph, get_graph_invoke_config
 from research_agent.nodes.evidence_store import normalize_url
 from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
+from research_agent.nodes.sufficiency_check import NOT_REVERIFIED_DETAIL, normalize_sub_query
 from research_agent.state import create_initial_state
 
 logger = logging.getLogger(__name__)
@@ -153,6 +154,23 @@ def _claim_identity(snapshot: Any) -> tuple[str, str]:
 def _claim_cited_ids(snapshot: Any) -> tuple[str, ...]:
     """Return stable cited-ID identity for pairing likely reworded claims."""
     return tuple(sorted(_store_field(snapshot, "cited_ids", []) or []))
+
+
+def _dropped_claim_label(claim: Any, claims_after: list[Any]) -> str:
+    """Label a dropped claim; contradictions are resolved per sub-query, as in the gate."""
+    if _store_field(claim, "status", "") != "contradicted":
+        return "dropped"
+    sub_query = normalize_sub_query(_store_field(claim, "sub_query", ""))
+    later_statuses = {
+        _store_field(later, "status", "")
+        for later in claims_after
+        if normalize_sub_query(_store_field(later, "sub_query", "")) == sub_query
+    }
+    if not later_statuses:
+        return f"dropped, not resolved: {NOT_REVERIFIED_DETAIL}"
+    if "contradicted" in later_statuses:
+        return "dropped, sub-query still contradicted"
+    return "dropped, resolved"
 
 
 def _diff_claim_snapshots(before: list[Any], after: list[Any]) -> dict[str, list[Any]]:
@@ -515,7 +533,7 @@ def pretty_print_state(
                 if dropped_claims:
                     print("       Claims dropped:")
                     for claim in dropped_claims:
-                        dropped_label = "dropped, not resolved" if _store_field(claim, "status", "") == "contradicted" else "dropped"
+                        dropped_label = _dropped_claim_label(claim, claims_after)
                         print(f"         - [{dropped_label}] [{_store_field(claim, 'sub_query', '')}] {_store_field(claim, 'claim', '')}")
                 if reworded_claims:
                     print("       Claims reworded:")
@@ -546,6 +564,8 @@ def pretty_print_state(
         if unresolved_issues:
             for issue in unresolved_issues:
                 i_type = _store_field(issue, "type", "?")
+                if _store_field(issue, "detail", "") == NOT_REVERIFIED_DETAIL:
+                    i_type = NOT_REVERIFIED_DETAIL
                 i_sq = _store_field(issue, "sub_query", "")
                 i_target = _store_field(issue, "target", "")
                 print(f"     [{i_type}] sub_query={i_sq} | target={_shorten_text(i_target)}")

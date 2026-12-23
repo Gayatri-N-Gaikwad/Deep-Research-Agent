@@ -13,6 +13,15 @@ from research_agent.state import ResearchState
 logger = logging.getLogger(__name__)
 
 
+# Detail for a contradiction whose sub-query had no claims at all in the later report.
+NOT_REVERIFIED_DETAIL = "contradiction not re-verified"
+
+
+def normalize_sub_query(value: Any) -> str:
+    """Normalize case and whitespace so sub-queries compare equal across rounds."""
+    return " ".join(str(value or "").split()).casefold()
+
+
 def _coerce_report(report: VerificationReport | dict) -> VerificationReport:
     """Validate or coerce a verification_report dict into a VerificationReport."""
     if isinstance(report, VerificationReport):
@@ -104,7 +113,7 @@ def extract_triggers(
                 type="contradicted",
                 sub_query=str(claim.get("sub_query", "")),
                 target=str(claim.get("claim", "Previously contradicted claim")),
-                detail="Previously contradicted claim disappeared without resolution.",
+                detail=NOT_REVERIFIED_DETAIL,
                 evidence_ids=list(claim.get("cited_ids", []) or []),
             )
         )
@@ -113,15 +122,13 @@ def extract_triggers(
 
 
 def compute_trigger_fingerprint(triggers: Sequence[UnresolvedIssue]) -> str:
-    """Compute a stable fingerprint from (type, canonical sub-query) tuples.
+    """Compute a stable fingerprint from the set of (type, normalized sub-query) pairs.
 
-    Ignores claim wording, notes, and cited IDs so LLM phrasing churn does not
-    prevent no_progress detection. Keeps duplicate tuples so problem counts
-    are preserved, and sorts after lowercasing/trimming for order/case invariance.
+    Ignores claim wording, notes, cited IDs, and how many claims share a sub-query,
+    so LLM phrasing churn does not prevent no_progress detection.
     """
     tuples = sorted(
-        (trigger.type, trigger.sub_query.strip().lower())
-        for trigger in triggers
+        {(trigger.type, normalize_sub_query(trigger.sub_query)) for trigger in triggers}
     )
     return "|".join(f"{t_type}:{sub_q}" for t_type, sub_q in tuples)
 
@@ -164,7 +171,7 @@ def build_unresolved_issues(
                 type="contradicted",
                 sub_query=str(claim.get("sub_query", "")),
                 target=str(claim.get("claim", "Previously contradicted claim")),
-                detail="Contradicted claim disappeared from a later verification report; not resolved.",
+                detail=NOT_REVERIFIED_DETAIL,
                 evidence_ids=list(claim.get("cited_ids", []) or []),
             )
         )
@@ -176,37 +183,20 @@ def count_open_issues(
     report: VerificationReport | dict,
     original_sub_queries: Sequence[str] = (),
 ) -> int:
-    """Count uncovered, contradicted, and non-primary single-source issues."""
+    """Count uncovered and contradicted sub-queries plus non-primary single-source claims."""
     parsed = _coerce_report(report)
     uncovered_count = len(_effective_uncovered_sub_queries(parsed, original_sub_queries))
-    claim_issues = sum(
+    single_source_count = sum(
         1 for claim in parsed.claims
-        if claim.status == "contradicted"
-        or (claim.status == "single_source" and not _is_valid_primary_single_source(claim))
+        if claim.status == "single_source" and not _is_valid_primary_single_source(claim)
     )
-    return uncovered_count + claim_issues
+    return uncovered_count + len(_contradicted_sub_queries(parsed)) + single_source_count
 
 
 def _snapshot_value(snapshot: Any, key: str, default: Any = None) -> Any:
     if isinstance(snapshot, dict):
         return snapshot.get(key, default)
     return getattr(snapshot, key, default)
-
-
-def _snapshot_key(snapshot: Any) -> tuple[str, str]:
-    normalize = lambda value: " ".join(str(value or "").split()).casefold()
-    return (
-        normalize(_snapshot_value(snapshot, "sub_query", "")),
-        normalize(_snapshot_value(snapshot, "claim", "")),
-    )
-
-
-def _snapshot_reword_key(snapshot: Any) -> tuple[str, tuple[str, ...]]:
-    normalize = lambda value: " ".join(str(value or "").split()).casefold()
-    return (
-        normalize(_snapshot_value(snapshot, "sub_query", "")),
-        tuple(sorted(_snapshot_value(snapshot, "cited_ids", []) or [])),
-    )
 
 
 def _record_value(record: Any, key: str, default: Any = None) -> Any:
@@ -217,8 +207,13 @@ def dropped_contradicted_claims(
     history: Sequence[Any],
     through_iteration: Optional[int] = None,
 ) -> list[dict[str, Any]]:
-    """Carry contradicted claims that vanished from reports until a later match resolves them."""
-    ordered_records = sorted(
+    """Return contradicted claims whose sub-query has no claims in the latest report.
+
+    Matching is per sub-query, never by claim text or cited IDs: any later claim for
+    the sub-query replaces its old contradiction (still open if that claim is itself
+    contradicted, resolved otherwise). With no later claim, nothing re-verified it.
+    """
+    records = sorted(
         (
             record for record in history
             if through_iteration is None
@@ -226,63 +221,41 @@ def dropped_contradicted_claims(
         ),
         key=lambda record: int(_record_value(record, "iteration", 0) or 0),
     )
-    if not ordered_records:
+    if not records:
         return []
 
-    first_before = list(_record_value(ordered_records[0], "claims_before", []) or [])
-    tracked: dict[tuple[str, str], dict[str, Any]] = {}
-    for snapshot in first_before:
-        if _snapshot_value(snapshot, "status") == "contradicted":
-            tracked[_snapshot_key(snapshot)] = dict(snapshot) if isinstance(snapshot, dict) else {
-                "claim": _snapshot_value(snapshot, "claim", ""),
-                "sub_query": _snapshot_value(snapshot, "sub_query", ""),
-                "status": _snapshot_value(snapshot, "status", "contradicted"),
-                "cited_ids": list(_snapshot_value(snapshot, "cited_ids", []) or []),
-            }
+    rounds = [_record_value(records[0], "claims_before", [])]
+    rounds.extend(_record_value(record, "claims_after", []) for record in records)
 
-    for record in ordered_records:
-        after = list(_record_value(record, "claims_after", []) or [])
-        after_keys = {_snapshot_key(snapshot): snapshot for snapshot in after}
-        after_reword_groups: dict[tuple[str, tuple[str, ...]], list[Any]] = {}
-        for snapshot in after:
-            after_reword_groups.setdefault(_snapshot_reword_key(snapshot), []).append(snapshot)
+    open_claims: dict[str, list[dict[str, Any]]] = {}
+    latest: dict[str, list[dict[str, Any]]] = {}
+    for claims in rounds:
+        latest = {}
+        for claim in claims or []:
+            latest.setdefault(normalize_sub_query(claim.get("sub_query")), []).append(claim)
+        for sub_query, sub_query_claims in latest.items():
+            open_claims[sub_query] = [
+                claim for claim in sub_query_claims if claim.get("status") == "contradicted"
+            ]
 
-        updated: dict[tuple[str, str], dict[str, Any]] = {}
-        for old_key, old_snapshot in tracked.items():
-            matched = after_keys.get(old_key)
-            if matched is None:
-                reword_group = after_reword_groups.get(_snapshot_reword_key(old_snapshot), [])
-                if len(reword_group) == 1:
-                    matched = reword_group[0]
-            if matched is not None:
-                if _snapshot_value(matched, "status") == "contradicted":
-                    updated[_snapshot_key(matched)] = dict(matched) if isinstance(matched, dict) else {
-                        "claim": _snapshot_value(matched, "claim", ""),
-                        "sub_query": _snapshot_value(matched, "sub_query", ""),
-                        "status": "contradicted",
-                        "cited_ids": list(_snapshot_value(matched, "cited_ids", []) or []),
-                    }
-                # A matching consistent or single-source claim replaces the prior contradiction.
-                continue
-            # Keep absent contradictions as open historical issues.
-            updated[old_key] = old_snapshot
+    return [
+        claim
+        for sub_query, claims in open_claims.items()
+        if sub_query not in latest
+        for claim in claims
+    ]
 
-        for snapshot in after:
-            if _snapshot_value(snapshot, "status") == "contradicted":
-                normalized = dict(snapshot) if isinstance(snapshot, dict) else {
-                    "claim": _snapshot_value(snapshot, "claim", ""),
-                    "sub_query": _snapshot_value(snapshot, "sub_query", ""),
-                    "status": "contradicted",
-                    "cited_ids": list(_snapshot_value(snapshot, "cited_ids", []) or []),
-                }
-                updated[_snapshot_key(normalized)] = normalized
-        tracked = updated
 
-    current_claim_keys = {
-        _snapshot_key(claim)
-        for claim in (_record_value(ordered_records[-1], "claims_after", []) or [])
-    }
-    return [claim for key, claim in tracked.items() if key not in current_claim_keys]
+def _contradicted_sub_queries(
+    report: VerificationReport,
+    dropped: Sequence[dict[str, Any]] = (),
+) -> set[str]:
+    """Return the distinct sub-queries with an open contradiction, current or carried."""
+    return {
+        normalize_sub_query(claim.sub_query)
+        for claim in report.claims
+        if claim.status == "contradicted"
+    } | {normalize_sub_query(claim.get("sub_query")) for claim in dropped}
 
 
 def report_regression_components(
@@ -291,13 +264,12 @@ def report_regression_components(
     history: Sequence[Any] = (),
     through_iteration: Optional[int] = None,
 ) -> tuple[int, int]:
-    """Return (uncovered, contradicted) counts, including carried contradictions."""
+    """Return (uncovered, contradicted) sub-query counts, including carried contradictions."""
     parsed = _coerce_report(report)
     dropped = dropped_contradicted_claims(history, through_iteration=through_iteration)
-    contradicted_count = sum(1 for claim in parsed.claims if claim.status == "contradicted")
     return (
         len(_effective_uncovered_sub_queries(parsed, original_sub_queries)),
-        contradicted_count + len(dropped),
+        len(_contradicted_sub_queries(parsed, dropped)),
     )
 
 
@@ -333,7 +305,8 @@ def count_open_issues_with_history(
 ) -> int:
     parsed = _coerce_report(report)
     dropped = dropped_contradicted_claims(history, through_iteration)
-    return count_open_issues(parsed, original_sub_queries) + len(dropped)
+    carried = _contradicted_sub_queries(parsed, dropped) - _contradicted_sub_queries(parsed)
+    return count_open_issues(parsed, original_sub_queries) + len(carried)
 
 
 def finalize_refinement_stop(

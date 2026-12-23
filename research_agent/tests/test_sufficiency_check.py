@@ -342,7 +342,7 @@ def test_last_changed_count_zero_at_iteration_1_stops_no_new_evidence():
 
 
 def test_fingerprint_stability_and_no_progress_at_max_1_and_max_2(monkeypatch):
-    """12 & 13. Fingerprint ignores wording/notes/IDs, is order/case invariant, sensitive to count/sub_query, compared before append."""
+    """12 & 13. Fingerprint ignores wording/notes/IDs, is order/case invariant, sensitive to type/sub_query, compared before append."""
     r_a = VerificationReport(
         claims=[
             _make_claim("Word A", "SQ1", "contradicted", supporting_ids=["E1"], contradicting_ids=["E2"], note="Note A"),
@@ -402,7 +402,7 @@ def test_fingerprint_stability_and_no_progress_at_max_1_and_max_2(monkeypatch):
     )
     assert compute_trigger_fingerprint(extract_triggers(r_diff_sq, ["sq1", "sq2", "sq3"])) != fp_a
 
-    # Different count of problems on same sub_query changes fingerprint (duplicates kept)
+    # A second problem of the same type on the same sub_query keeps the fingerprint (sub-query sets)
     r_more = VerificationReport(
         claims=[
             _make_claim("W1", "sq1", "contradicted", supporting_ids=["E1"], contradicting_ids=["E2"]),
@@ -413,7 +413,7 @@ def test_fingerprint_stability_and_no_progress_at_max_1_and_max_2(monkeypatch):
         overall_reliability="low",
         summary="s4",
     )
-    assert compute_trigger_fingerprint(extract_triggers(r_more, ["sq1", "sq2"])) != fp_a
+    assert compute_trigger_fingerprint(extract_triggers(r_more, ["sq1", "sq2"])) == fp_a
 
     # Iteration 0 stores fingerprint without self-matching
     out0 = sufficiency_check(_state_with(r_a, sub_queries=["SQ1", "SQ2"], iteration_count=0), clock=lambda: 10.0)
@@ -799,3 +799,69 @@ def test_new_contradiction_or_uncovered_subquery_is_regression(new_issue):
     }
     assert sufficiency_check(current, clock=lambda: 11.0)["stop_reason"] == "regressed"
 
+
+def _run_two_gates(before, after, sub_queries=None):
+    """Evaluate the gate on a first report, then on the report from refinement round 1."""
+    sub_queries = sub_queries or ["sq1", "sq2"]
+    first = sufficiency_check(_state_with(before, sub_queries=sub_queries), clock=lambda: 10.0)
+    history = [{
+        "iteration": 1,
+        "claims_before": [_snapshot(claim) for claim in before.claims],
+        "claims_after": [_snapshot(claim) for claim in after.claims],
+    }]
+    before_counts = report_regression_components(before, sub_queries)
+    after_counts = report_regression_components(after, sub_queries, history, through_iteration=1)
+    history[0].update({
+        "uncovered_count_before": before_counts[0],
+        "contradicted_count_before": before_counts[1],
+        "uncovered_count_after": after_counts[0],
+        "contradicted_count_after": after_counts[1],
+    })
+    second = sufficiency_check(
+        {
+            **first,
+            "verification_report": after,
+            "iteration_count": 1,
+            "last_changed_count": 1,
+            "refinement_history": history,
+        },
+        clock=lambda: 11.0,
+    )
+    return first, second
+
+
+def _report(claims, uncovered=(), reliability="low"):
+    return VerificationReport(
+        claims=claims, conflicts=[], uncovered_sub_queries=list(uncovered),
+        overall_reliability=reliability, summary="s",
+    )
+
+
+def test_reworded_and_resolved_contradiction_is_not_carried():
+    """New wording and new cited IDs: the sub-query has no contradicted claim, so it is resolved."""
+    before = _report([_make_claim("Sales were 14M", "sq1", "contradicted", ["E1"], ["E2"])])
+    after = _report([_make_claim("About 17M units sold", " SQ1 ", "consistent", ["E3", "E4"])], reliability="high")
+    _, second = _run_two_gates(before, after)
+    assert dropped_contradicted_claims(second["refinement_history"], 1) == []
+    assert second["stop_reason"] == "sufficient"
+    assert second["unresolved_issues"] == []
+
+
+def test_reworded_and_still_contradicted_is_counted_once():
+    """New wording and new cited IDs, still contradicted: one open contradiction, not a regression."""
+    before = _report([_make_claim("Sales were 14M", "sq1", "contradicted", ["E1"], ["E2"])])
+    after = _report([_make_claim("About 17M units sold", "sq1", "contradicted", ["E3"], ["E4"])])
+    _, second = _run_two_gates(before, after)
+    history = second["refinement_history"]
+    assert report_regression_components(after, ["sq1", "sq2"], history, 1) == (0, 1)
+    assert count_open_issues_with_history(after, ["sq1", "sq2"], history, 1) == 1
+    assert second["stop_reason"] == "no_progress"
+    assert [i.target for i in second["unresolved_issues"] if i.type == "contradicted"] == ["About 17M units sold"]
+
+
+def test_vanished_contradiction_is_labelled_not_reverified():
+    """No claims at all for the sub-query: keep it open, but do not call it still contradicted."""
+    before = _report([_make_claim("Sales were 14M", "sq1", "contradicted", ["E1"], ["E2"])])
+    after = _report([_make_claim("Other fact", "sq2", "consistent", ["E3", "E4"])])
+    _, second = _run_two_gates(before, after)
+    assert [i.detail for i in second["unresolved_issues"]] == ["contradiction not re-verified"]
