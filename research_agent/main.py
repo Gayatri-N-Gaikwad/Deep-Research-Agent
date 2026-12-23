@@ -4,14 +4,16 @@ from collections import Counter
 import importlib
 import logging
 import os
+import re
 import sys
 import time
 from typing import Any, Callable, Optional
 
 from dotenv import load_dotenv
 
-from research_agent.graph import build_graph
+from research_agent.graph import build_graph, get_graph_invoke_config
 from research_agent.nodes.evidence_store import normalize_url
+from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
 from research_agent.state import create_initial_state
 
 logger = logging.getLogger(__name__)
@@ -128,6 +130,87 @@ def _store_field(item: Any, field: str, default: Any = None) -> Any:
     return getattr(item, field, default)
 
 
+def _provider_label(provider_name: str) -> str:
+    """Format a provider line from the live provider registry configuration."""
+    config = PROVIDER_REGISTRY[provider_name]
+    return f"{provider_name} ({config.default_model})"
+
+
+def _normalize_claim_text(text: Any) -> str:
+    """Normalize claim casing, whitespace, and spaces immediately before percent signs."""
+    normalized = " ".join(str(text or "").split()).casefold()
+    return re.sub(r"\s+%", "%", normalized)
+
+
+def _claim_identity(snapshot: Any) -> tuple[str, str]:
+    """Match claim snapshots by normalized sub-query and claim text."""
+    return (
+        _normalize_claim_text(_store_field(snapshot, "sub_query", "")),
+        _normalize_claim_text(_store_field(snapshot, "claim", "")),
+    )
+
+
+def _claim_cited_ids(snapshot: Any) -> tuple[str, ...]:
+    """Return stable cited-ID identity for pairing likely reworded claims."""
+    return tuple(sorted(_store_field(snapshot, "cited_ids", []) or []))
+
+
+def _diff_claim_snapshots(before: list[Any], after: list[Any]) -> dict[str, list[Any]]:
+    """Diff exact normalized claims, then pair one-to-one rewordings by query and cited IDs."""
+    remaining_after = list(range(len(after)))
+    remaining_before: list[Any] = []
+    for old_claim in before:
+        match = next(
+            (idx for idx in remaining_after if _claim_identity(old_claim) == _claim_identity(after[idx])),
+            None,
+        )
+        if match is None:
+            remaining_before.append(old_claim)
+        else:
+            remaining_after.remove(match)
+
+    before_groups: dict[tuple[str, tuple[str, ...]], list[Any]] = {}
+    after_groups: dict[tuple[str, tuple[str, ...]], list[int]] = {}
+    for claim in remaining_before:
+        key = (
+            _normalize_claim_text(_store_field(claim, "sub_query", "")),
+            _claim_cited_ids(claim),
+        )
+        before_groups.setdefault(key, []).append(claim)
+    for idx in remaining_after:
+        claim = after[idx]
+        key = (
+            _normalize_claim_text(_store_field(claim, "sub_query", "")),
+            _claim_cited_ids(claim),
+        )
+        after_groups.setdefault(key, []).append(idx)
+
+    reworded: list[tuple[Any, Any]] = []
+    paired_before: set[int] = set()
+    paired_after: set[int] = set()
+    for key, old_claims in before_groups.items():
+        new_indexes = after_groups.get(key, [])
+        if len(old_claims) == len(new_indexes):
+            for old_claim, new_idx in zip(old_claims, new_indexes):
+                reworded.append((old_claim, after[new_idx]))
+                paired_before.add(id(old_claim))
+                paired_after.add(new_idx)
+
+    return {
+        "added": [after[idx] for idx in remaining_after if idx not in paired_after],
+        "dropped": [claim for claim in remaining_before if id(claim) not in paired_before],
+        "reworded": reworded,
+    }
+
+
+def _display_url(url: Any, limit: int = 110) -> str:
+    """Truncate a URL for terminal display without changing stored evidence."""
+    value = str(url or "")
+    if len(value) <= limit:
+        return value
+    return value[: limit - 3] + "..."
+
+
 def _build_evidence_id_lookup(
     evidence_store: list[Any],
 ) -> tuple[dict[str, str], dict[str, str]]:
@@ -173,7 +256,7 @@ def pretty_print_state(
     difficulty = result.get("difficulty", "N/A")
     route_label = ROUTE_LABELS.get(difficulty, "N/A")
     if difficulty in ("deep", "shallow"):
-        branch = "evidence_store"
+        branch = "END" if difficulty == "deep" and result.get("verification_report") is not None else "evidence_store"
     elif difficulty == "direct":
         branch = "direct_answer"
     else:
@@ -194,14 +277,18 @@ def pretty_print_state(
         print(f" Embedding Model:{' '}{embedding_status}")
     print("-" * 60)
     print(" Providers Used:")
-    print("   - Query Understanding: groq (openai/gpt-oss-120b)")
-    print("   - Difficulty Router:   nvidia_nim (nvidia/nemotron-3-super-120b-a12b)")
+    print(f"   - Query Understanding: {_provider_label('groq')}")
+    print(f"   - Difficulty Router:   {_provider_label('nvidia_nim')}")
     if result.get("plan"):
-        print("   - Planner:             gemini (gemini-3.6-flash)")
+        print(f"   - Planner:             {_provider_label('gemini')}")
     if result.get("answer"):
-        print("   - Direct Answer:       groq (openai/gpt-oss-120b)")
+        print(f"   - Direct Answer:       {_provider_label('groq')}")
     if result.get("ranked_evidence"):
         print("   - Hybrid Retrieval:    local (IndicSBERT + BM25Okapi RRF)")
+    if result.get("verification_report") is not None:
+        print(f"   - Cross Verification:  {_provider_label('groq')}")
+    if result.get("refinement_history"):
+        print(f"   - Refinement Loop:     {_provider_label('groq')} + Tavily")
     print("-" * 60)
 
     entities = result.get("entities", [])
@@ -245,9 +332,17 @@ def pretty_print_state(
             print(f"   - Track {track_id}: {track_counts[track_id]} items")
 
     evidence_store = result.get("evidence_store", []) or []
-    if difficulty in ("shallow", "deep") and (evidence or evidence_store):
+    if difficulty in ("shallow", "deep") and (difficulty == "deep" or evidence or evidence_store):
         print("-" * 60)
-        print(f" Evidence Store ({len(evidence)} raw -> {len(evidence_store)} unique):")
+        if difficulty == "deep":
+            first_pass_count = sum(1 for item in evidence_store if _store_field(item, "batch_index", 0) == 0)
+            refinement_count = sum(1 for item in evidence_store if _store_field(item, "batch_index", 0) > 0)
+            print(
+                f" Evidence Store ({first_pass_count} first pass + {refinement_count} refinement = "
+                f"{len(evidence_store)}):"
+            )
+        else:
+            print(f" Evidence Store ({len(evidence)} raw -> {len(evidence_store)} unique):")
         if difficulty == "deep":
             matched_set = {
                 sq
@@ -261,7 +356,8 @@ def pretty_print_state(
             domain = _store_field(item, "domain", "") or "-"
             title = _store_field(item, "title", "") or "(No title)"
             url = _store_field(item, "url", "") or "(No URL)"
-            print(f"   {e_id} [{domain}] {title} ({url})")
+            shown_url = _display_url(url) if difficulty == "deep" else url
+            print(f"   {e_id} [{domain}] {title} ({shown_url})")
             if difficulty == "deep":
                 track_ids = _store_field(item, "track_ids", []) or []
                 matched_sqs = _store_field(item, "matched_sub_queries", []) or []
@@ -283,6 +379,7 @@ def pretty_print_state(
 
         print("-" * 60)
         print(f" Ranked Evidence ({len(ranked_evidence)} deduplicated items):")
+        print("   (Note: shows the first pass only)")
         for item, e_id in zip(ranked_evidence[:5], resolved_ids[:5]):
             title = item.get("title") or "(No title)"
             url = item.get("source_url") or "(No URL)"
@@ -292,7 +389,7 @@ def pretty_print_state(
             rank_num = item.get("rank", "-")
             print(
                 f"   #{rank_num} [{e_id}] [RRF={rrf_score:.6f} | BM25 rk={bm25_rank} | "
-                f"Sem rk={semantic_rank}] {title} ({url})"
+                f"Sem rk={semantic_rank}] {title} ({_display_url(url)})"
             )
         if len(ranked_evidence) > 5:
             print(f"   ... and {len(ranked_evidence) - 5} more ranked item(s)")
@@ -309,23 +406,42 @@ def pretty_print_state(
         print("-" * 60)
         print(" Verification Report:")
         print(f"   Overall Reliability: {overall_reliability}")
+        source_round = result.get("best_report_iteration")
+        if source_round is not None:
+            print(f"   Final report source round: {source_round}")
+        print(
+            "   Reliability: "
+            f"{result.get('llm_reliability_rating') or 'N/A'} -> {overall_reliability}"
+        )
+        report_caveat = result.get("verification_report_caveat")
+        if report_caveat:
+            print(f"   Report Caveat: {report_caveat}")
         print(f"   Claims ({len(claims)}):")
         if claims:
             for claim in claims:
                 status = _store_field(claim, "status", "unknown")
+                primary_id = _store_field(claim, "primary_item_id", None)
+                primary_label = " [primary]" if primary_id else ""
                 text = _store_field(claim, "claim", "")
                 supp = ",".join(_store_field(claim, "supporting_ids", []) or [])
                 contra_list = _store_field(claim, "contradicting_ids", []) or []
                 if contra_list:
                     contra = ",".join(contra_list)
-                    print(f"     [{status}] {text} (supporting: {supp} | contradicting: {contra})")
+                    print(f"     [{status}]{primary_label} {text} (supporting: {supp} | contradicting: {contra})")
                 else:
-                    print(f"     [{status}] {text} (supporting: {supp})")
+                    print(f"     [{status}]{primary_label} {text} (supporting: {supp})")
                 note = _store_field(claim, "note", "") or ""
                 if str(note).strip():
                     print(f"       note: {str(note).strip()}")
         else:
             print("     (None)")
+        verification_warnings = result.get("verification_warnings", []) or []
+        if verification_warnings:
+            print(f"   Verification Warnings ({len(verification_warnings)}):")
+            for warning in verification_warnings:
+                print(f"     - {warning}")
+        else:
+            print("   Verification Warnings (0): (None)")
         print(f"   Conflicts ({len(conflicts)}):")
         if conflicts:
             for conflict in conflicts:
@@ -336,6 +452,103 @@ def pretty_print_state(
         if uncovered:
             for sq in uncovered:
                 print(f"     - {sq}")
+        else:
+            print("     (None)")
+
+    stop_reason = result.get("stop_reason")
+    refinement_history = result.get("refinement_history", []) or []
+    unresolved_issues = result.get("unresolved_issues", []) or []
+    if difficulty == "deep" and (stop_reason is not None or refinement_history or unresolved_issues):
+        iteration_count = result.get("iteration_count", 0)
+        print("-" * 60)
+        print(" Refinement:")
+        print(f"   Stop Reason:          {stop_reason or 'N/A'}")
+        print(f"   Completed Iterations: {iteration_count}")
+        first_pass_timings = result.get("first_pass_timings", {}) or {}
+        if first_pass_timings:
+            print(
+                "   First-Pass Timings (s): "
+                f"search={first_pass_timings.get('search', '-')}, "
+                f"verification={first_pass_timings.get('verification', '-')}"
+            )
+        if not refinement_history and iteration_count == 0 and stop_reason == "sufficient":
+            print("   Loop did not run (stopped at first sufficiency gate: sufficient).")
+        elif refinement_history:
+            print(f"   Rounds ({len(refinement_history)}):")
+            for rec in refinement_history:
+                rec_iter = _store_field(rec, "iteration", "?")
+                rec_queries = _store_field(rec, "queries", []) or []
+                rec_added = _store_field(rec, "items_added", 0)
+                rec_retagged = _store_field(rec, "items_retagged", 0)
+                rec_before = _store_field(rec, "status_counts_before", {}) or {}
+                rec_after = _store_field(rec, "status_counts_after", {}) or {}
+                rec_timings = _store_field(rec, "timings", {}) or {}
+                llm_rating = _store_field(rec, "llm_rating", None)
+                final_rating = _store_field(rec, "final_rating", None)
+                rec_stop = _store_field(rec, "stop_reason", None)
+                stop_suffix = f" | stop_reason={rec_stop}" if rec_stop else ""
+                shown_ids = _store_field(rec, "shown_to_verifier_ids", []) or []
+                stability_pins = _store_field(rec, "stability_pinned_ids", []) or []
+                new_pins = _store_field(rec, "new_evidence_pinned_ids", []) or []
+                open_before = _store_field(rec, "open_issues_before", 0)
+                print(
+                    f"     Round {rec_iter}: items_added={rec_added}, items_retagged={rec_retagged}{stop_suffix}"
+                )
+                print(f"       Queries: {rec_queries}")
+                shown_text = ", ".join(shown_ids) if shown_ids else "(none)"
+                print(f"       Shown to verifier: {shown_text}")
+                print(f"       Stability pinned: {', '.join(stability_pins) or '(none)'}")
+                print(f"       New-evidence pinned: {', '.join(new_pins) or '(none)'}")
+                print(f"       Open issues before: {open_before}")
+                if llm_rating or final_rating:
+                    print(f"       Reliability: {llm_rating or 'N/A'} -> {final_rating or 'N/A'}")
+                claims_before = _store_field(rec, "claims_before", []) or []
+                claims_after = _store_field(rec, "claims_after", []) or []
+                claim_diff = _diff_claim_snapshots(claims_before, claims_after)
+                added_claims = claim_diff["added"]
+                dropped_claims = claim_diff["dropped"]
+                reworded_claims = claim_diff["reworded"]
+                if added_claims:
+                    print("       Claims added:")
+                    for claim in added_claims:
+                        print(f"         + [{_store_field(claim, 'sub_query', '')}] {_store_field(claim, 'claim', '')}")
+                if dropped_claims:
+                    print("       Claims dropped:")
+                    for claim in dropped_claims:
+                        dropped_label = "dropped, not resolved" if _store_field(claim, "status", "") == "contradicted" else "dropped"
+                        print(f"         - [{dropped_label}] [{_store_field(claim, 'sub_query', '')}] {_store_field(claim, 'claim', '')}")
+                if reworded_claims:
+                    print("       Claims reworded:")
+                    for old_claim, new_claim in reworded_claims:
+                        print(
+                            f"         ~ [{_store_field(new_claim, 'sub_query', '')}] "
+                            f"{_store_field(old_claim, 'claim', '')} -> {_store_field(new_claim, 'claim', '')}"
+                        )
+                if not (added_claims or dropped_claims or reworded_claims):
+                    print("       Claims added/dropped: none")
+                kept_items = _store_field(rec, "kept_items", []) or []
+                dropped_items = _store_field(rec, "dropped_items", []) or []
+                for disposition, items in (("Kept", kept_items), ("Dropped", dropped_items)):
+                    if items:
+                        details = [
+                            f"{_display_url(_store_field(item, 'url', ''))} (semantic_score={_store_field(item, 'semantic_score', 0.0):.3f})"
+                            for item in items
+                        ]
+                        print(f"       {disposition} items: " + "; ".join(details))
+                print(f"       Status counts: before={rec_before} -> after={rec_after}")
+                print(
+                    "       Durations (s): "
+                    f"planner={rec_timings.get('planner', '-')}, "
+                    f"search={rec_timings.get('search', '-')}, "
+                    f"reverification={rec_timings.get('reverification', '-')}"
+                )
+        print(f"   Unresolved Issues ({len(unresolved_issues)}):")
+        if unresolved_issues:
+            for issue in unresolved_issues:
+                i_type = _store_field(issue, "type", "?")
+                i_sq = _store_field(issue, "sub_query", "")
+                i_target = _store_field(issue, "target", "")
+                print(f"     [{i_type}] sub_query={i_sq} | target={_shorten_text(i_target)}")
         else:
             print("     (None)")
 
@@ -409,7 +622,10 @@ def run_cli_session(
             query_start = time.perf_counter()
 
             try:
-                final_state = compiled_app.invoke(initial_state)
+                final_state = compiled_app.invoke(
+                    initial_state,
+                    config=get_graph_invoke_config(),
+                )
             except KeyboardInterrupt:
                 print("\n\nQuery interrupted. Shutting down Deep Research Agent.\nGoodbye!")
                 break
@@ -442,11 +658,16 @@ def run_cli_session(
                 route_label,
                 embedding_status,
             )
-            pretty_print_state(
-                final_state,
-                elapsed_seconds=query_elapsed,
-                embedding_status=embedding_status,
-            )
+            try:
+                pretty_print_state(
+                    final_state,
+                    elapsed_seconds=query_elapsed,
+                    embedding_status=embedding_status,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "Could not print the query summary (%s): %s", type(exc).__name__, exc
+                )
 
         return {
             "queries_processed": queries_processed,
@@ -455,6 +676,13 @@ def run_cli_session(
             "embedding_cache_hits": tracker.cache_hit_count,
             "initial_model_load_seconds": tracker.initial_load_seconds,
         }
+
+
+def _configure_cli_encoding() -> None:
+    """Print UTF-8 so titles outside the Windows code page (e.g. Hindi) cannot crash the CLI."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def _configure_cli_logging() -> None:
@@ -469,6 +697,7 @@ def _configure_cli_logging() -> None:
 
 def main() -> None:
     """Main CLI entry point."""
+    _configure_cli_encoding()
     load_dotenv()
 
     required_keys = ["GROQ_API_KEY", "NVIDIA_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEY"]

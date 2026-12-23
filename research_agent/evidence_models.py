@@ -34,6 +34,7 @@ class Claim(BaseModel):
     contradicting_ids: list[str] = Field(default_factory=list)
     status: Literal["consistent", "contradicted", "single_source"]
     note: str
+    primary_item_id: Optional[str] = None
 
 
 class VerificationReport(BaseModel):
@@ -74,6 +75,7 @@ class Claim(BaseModel):
     contradicting_ids: list[str] = Field(default_factory=list)
     status: Literal["consistent", "contradicted", "single_source"]
     note: str
+    primary_item_id: Optional[str] = None
 
 
 class VerificationReport(BaseModel):

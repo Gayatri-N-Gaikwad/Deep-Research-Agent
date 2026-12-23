@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 from research_agent.evidence_models import Claim, EvidenceItem, VerificationReport
 from research_agent.nodes.evidence_store import select_for_verification
 from research_agent.nodes.llm_providers import get_structured_llm_for_provider
+from research_agent.organization_config import organization_mentioned_in_text_matches_domain
+from research_agent.source_types import classify_source
 from research_agent.state import ResearchState
 
 load_dotenv()
@@ -46,7 +48,8 @@ Rules:
 9. List sub-queries that have no adequate evidence in `uncovered_sub_queries` by copying the exact sub-query text verbatim as supplied—without numbering, bullets, or quotes. Evidence that covers only one side of a comparison does not adequately cover a comparative sub-query.
 10. Do not force a conclusion when the evidence is thin.
 11. Set `overall_reliability` to "high", "medium", "low", or "unverified" based on corroboration, conflicts, and sub-query coverage.
-12. Output size limits (stay concise so the JSON fits cleanly):
+12. When a claim states what a named organization reports or estimates, and one supporting item is that organization's own publication, set `primary_item_id` to that supporting item's ID. Do not change the claim's status or the report's reliability just because a primary publication is cited. Otherwise set it to null.
+13. Output size limits (stay concise so the JSON fits cleanly):
    - Return at most 8 claims total, with at least 1 claim per sub-query that has evidence.
    - Keep each `claim` to at most 30 words.
    - Keep each `note` to at most 20 words (a short note is required ONLY for `single_source` claims spanning 2 or more domains; leave `note` empty or minimal otherwise).
@@ -212,7 +215,7 @@ def _validate_claims(
     claims: Sequence[Claim],
     items_by_id: dict[str, EvidenceItem],
     supplied_sub_queries: set[str],
-) -> None:
+) -> list[str]:
     """Enforce hard invariants on corrected claims; raise ValueError on any violation."""
     shown_ids = set(items_by_id.keys())
 
@@ -266,11 +269,45 @@ def _validate_claims(
                     "supporting domains and must explain why in a non-empty note."
                 )
 
+    multi_domain_keys: list[str] = []
     for claim in claims:
         if claim.status == "single_source":
             supporting_domains = {items_by_id[eid].domain for eid in claim.supporting_ids}
             if len(supporting_domains) >= 2:
-                logger.info("single_source with multiple domains: %s", claim.note)
+                normalized_query = " ".join(claim.sub_query.split()).casefold()
+                normalized_claim = " ".join(claim.claim.split()).casefold()
+                multi_domain_keys.append(f"{normalized_query}|{normalized_claim}")
+    return multi_domain_keys
+
+
+def _validate_primary_item_ids(
+    claims: Sequence[Claim],
+    items_by_id: dict[str, EvidenceItem],
+) -> list[Claim]:
+    """Keep primary attribution only when deterministic evidence checks pass."""
+    validated: list[Claim] = []
+    for claim in claims:
+        primary_id = claim.primary_item_id
+        item = items_by_id.get(primary_id) if primary_id else None
+        valid = bool(
+            item is not None
+            and primary_id in claim.supporting_ids
+            and classify_source(item.domain) != "user_generated"
+            and organization_mentioned_in_text_matches_domain(claim.claim, item.domain)
+        )
+        validated.append(
+            claim if valid else claim.model_copy(update={"primary_item_id": None})
+        )
+    return validated
+
+
+def _is_valid_primary_single_source(claim: Claim) -> bool:
+    """Recognize only sanitized primary attribution for single_source claims."""
+    return (
+        claim.status == "single_source"
+        and claim.primary_item_id is not None
+        and claim.primary_item_id in claim.supporting_ids
+    )
 
 
 def _merge_uncovered_sub_queries(
@@ -300,10 +337,13 @@ def _apply_reliability_cap(
         cap, reason = "low", "uncovered sub-queries"
     elif not claims:
         cap, reason = "low", "no valid claims"
-    elif sum(1 for claim in claims if claim.status == "single_source") > (len(claims) / 2):
-        cap, reason = "medium", ">50% single_source"
     else:
-        cap, reason = "high", ""
+        rating_claims = [claim for claim in claims if not _is_valid_primary_single_source(claim)]
+        single_source_count = sum(1 for claim in rating_claims if claim.status == "single_source")
+        if rating_claims and single_source_count > (len(rating_claims) / 2):
+            cap, reason = "medium", ">50% single_source"
+        else:
+            cap, reason = "high", ""
 
     final_rating = (
         effective_llm
@@ -320,13 +360,20 @@ def _apply_reliability_cap(
     return final_rating
 
 
-def cross_verification(state: ResearchState, llm=None) -> ResearchState:
+def cross_verification(
+    state: ResearchState,
+    llm=None,
+    selected_items: Optional[Sequence[EvidenceItem]] = None,
+) -> ResearchState:
     """Verify deep-path evidence claims across independent sources and flag conflicts.
 
-    Selects evidence per sub-query via ``select_for_verification``, skips the LLM
-    when no sub-queries or matching evidence exist, otherwise invokes Groq with
-    1 retry on error/validation failure and applies deterministic domain correction,
-    hard validation, coverage union, and reliability capping.
+    Selects evidence per sub-query via ``select_for_verification`` when
+    ``selected_items`` is omitted. When ``selected_items`` is supplied, skips
+    internal selection, computes code-uncovered sub-queries from the whole
+    ``evidence_store``, and validates cited IDs against ``selected_items``.
+    Invokes Groq with 1 retry on error/validation failure and applies
+    deterministic domain correction, hard validation, coverage union, and
+    reliability capping.
     """
     raw_query = state.get("raw_query", "") or ""
     sub_queries = state.get("sub_queries", []) or []
@@ -336,6 +383,7 @@ def cross_verification(state: ResearchState, llm=None) -> ResearchState:
         logger.warning("Cross-verification skipped: no sub-queries were available in state.")
         return {
             **state,
+            "llm_reliability_rating": None,
             "verification_report": VerificationReport(
                 claims=[],
                 conflicts=[],
@@ -345,10 +393,20 @@ def cross_verification(state: ResearchState, llm=None) -> ResearchState:
             ),
         }
 
-    selected_items, code_uncovered = select_for_verification(evidence_store, sub_queries)
-    if not evidence_store or not selected_items:
+    if selected_items is None:
+        selected_list, code_uncovered = select_for_verification(evidence_store, sub_queries)
+    else:
+        selected_list = list(selected_items)
+        code_uncovered = [
+            sq
+            for sq in sub_queries
+            if not any(sq in item.matched_sub_queries for item in evidence_store)
+        ]
+
+    if not evidence_store or not selected_list:
         return {
             **state,
+            "llm_reliability_rating": None,
             "verification_report": VerificationReport(
                 claims=[],
                 conflicts=[],
@@ -358,13 +416,13 @@ def cross_verification(state: ResearchState, llm=None) -> ResearchState:
             ),
         }
 
-    items_by_id = {item.id: item for item in selected_items}
+    items_by_id = {item.id: item for item in selected_list}
     supplied_sub_queries = set(sub_queries)
     structured_llm = get_structured_llm(llm=llm)
 
     base_messages = [
         {"role": "system", "content": CROSS_VERIFICATION_SYSTEM_PROMPT},
-        {"role": "user", "content": _build_user_prompt(raw_query, sub_queries, selected_items)},
+        {"role": "user", "content": _build_user_prompt(raw_query, sub_queries, selected_list)},
     ]
 
     last_error: Optional[Exception] = None
@@ -395,15 +453,32 @@ def cross_verification(state: ResearchState, llm=None) -> ResearchState:
             deduped_claims = _deduplicate_claim_ids(report.claims)
             canonical_claims = _canonicalize_claim_sub_queries(deduped_claims, sub_queries)
             corrected_claims = _apply_domain_correction(canonical_claims, items_by_id)
-            _validate_claims(corrected_claims, items_by_id, supplied_sub_queries)
+            multi_domain_keys = _validate_claims(
+                corrected_claims, items_by_id, supplied_sub_queries
+            )
+            corrected_claims = _validate_primary_item_ids(corrected_claims, items_by_id)
+
+            logged_claims = list(state.get("logged_multi_domain_single_source_claims", []) or [])
+            for claim, key in zip(
+                [
+                    claim for claim in corrected_claims
+                    if claim.status == "single_source"
+                    and len({items_by_id[eid].domain for eid in claim.supporting_ids}) >= 2
+                ],
+                multi_domain_keys,
+            ):
+                if key not in logged_claims:
+                    logger.info("single_source with multiple domains: %s", claim.note)
+                    logged_claims.append(key)
 
             final_uncovered = _merge_uncovered_sub_queries(
                 code_uncovered,
                 report.uncovered_sub_queries,
                 sub_queries,
             )
+            llm_rating = report.overall_reliability
             final_reliability = _apply_reliability_cap(
-                report.overall_reliability,
+                llm_rating,
                 corrected_claims,
                 final_uncovered,
             )
@@ -418,6 +493,8 @@ def cross_verification(state: ResearchState, llm=None) -> ResearchState:
             return {
                 **state,
                 "verification_report": final_report,
+                "llm_reliability_rating": llm_rating,
+                "logged_multi_domain_single_source_claims": logged_claims,
             }
         except _SubQueryValidationError as exc:
             last_error = exc

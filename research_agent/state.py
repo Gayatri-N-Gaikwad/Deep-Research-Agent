@@ -6,6 +6,11 @@ from research_agent.evidence_models import (
     EvidenceItem as StoreEvidenceItem,
     VerificationReport,
 )
+from research_agent.refinement_models import (
+    RefinementQuery,
+    RefinementRecord,
+    UnresolvedIssue,
+)
 
 QueryIntent = Literal["factual", "comparative", "exploratory", "procedural"]
 Difficulty = Literal["shallow", "direct", "deep"]
@@ -72,7 +77,29 @@ class ResearchState(TypedDict, total=False):
         ranked_evidence: Deduplicated, dual-signal ranked evidence list (Stage 5 Hybrid Retrieval).
         evidence_store: Normalized, deduplicated EvidenceItem records with stable IDs (Stage 6a).
         verification_report: Cross-verification report produced on deep path (Stage 6b).
+        best_report: Best-scoring verification report seen on the current deep query (Stage 7).
+        best_report_iteration: Refinement iteration that produced best_report.
+        best_report_llm_rating: Raw verifier rating for best_report.
+        best_report_tie_break_applied: Whether the later report won an exact tuple tie.
+        verification_report_caveat: Explanation when the best report is restored after a stop.
+        llm_reliability_rating: Raw rating returned by the most recent verifier call.
+        logged_multi_domain_single_source_claims: Claim keys already logged in this query.
         iteration_count: Multi-hop reasoning iteration counter.
+        refinement_history: Audit records for completed or stopped refinement rounds (Stage 7).
+        refinement_queries_used: Previously searched refinement query strings for deduplication (Stage 7).
+        refinement_plan: Accepted refinement queries passed from planner to search (Stage 7).
+        last_new_evidence_ids: New or newly tagged E-IDs per refinement query from latest search (Stage 7).
+        last_changed_count: Count of items added or retagged in the latest refinement round (Stage 7).
+        trigger_fingerprints: Trigger fingerprints stored once per sufficiency gate evaluation (Stage 7).
+        loop_started_at: Monotonic timestamp set at the first sufficiency gate evaluation (Stage 7).
+        round_timings: Per-node duration seconds accumulated during the active refinement round (Stage 7).
+        first_pass_timings: Duration seconds for first-pass search and verification nodes.
+        verification_warnings: Diagnostic warnings for Stage 8 and CLI display.
+        last_refinement_kept_items: Scored results retained in the latest refinement batch.
+        last_refinement_dropped_items: Scored results dropped in the latest refinement batch.
+        last_claims_before: Claim snapshot captured before the latest refinement round.
+        stop_reason: Explicit exit reason when stopping, or None to continue refinement (Stage 7).
+        unresolved_issues: Open verification issues handed off to Stage 8 Synthesis (Stage 7).
         answer: Final or direct-path answer text. Populated by the direct path (Stage 5); deep and shallow paths leave this None until the Synthesis stage.
     """
 
@@ -88,7 +115,29 @@ class ResearchState(TypedDict, total=False):
     ranked_evidence: list[RankedEvidenceItem]
     evidence_store: list[StoreEvidenceItem]
     verification_report: Optional[VerificationReport]
+    best_report: Optional[VerificationReport]
+    best_report_iteration: Optional[int]
+    best_report_llm_rating: Optional[str]
+    best_report_tie_break_applied: bool
+    verification_report_caveat: Optional[str]
+    llm_reliability_rating: Optional[str]
+    logged_multi_domain_single_source_claims: list[str]
     iteration_count: int
+    refinement_history: list[RefinementRecord]
+    refinement_queries_used: list[str]
+    refinement_plan: list[RefinementQuery]
+    last_new_evidence_ids: dict[str, list[str]]
+    last_changed_count: Optional[int]
+    trigger_fingerprints: list[str]
+    loop_started_at: Optional[float]
+    round_timings: dict[str, float]
+    first_pass_timings: dict[str, float]
+    verification_warnings: list[str]
+    last_refinement_kept_items: list[dict[str, object]]
+    last_refinement_dropped_items: list[dict[str, object]]
+    last_claims_before: list[dict[str, object]]
+    stop_reason: Optional[str]
+    unresolved_issues: list[UnresolvedIssue]
     answer: Optional[str]
 
 
@@ -107,6 +156,28 @@ def create_initial_state(raw_query: str) -> ResearchState:
         "ranked_evidence": [],
         "evidence_store": [],
         "verification_report": None,
+        "best_report": None,
+        "best_report_iteration": None,
+        "best_report_llm_rating": None,
+        "best_report_tie_break_applied": False,
+        "verification_report_caveat": None,
+        "llm_reliability_rating": None,
+        "logged_multi_domain_single_source_claims": [],
         "iteration_count": 0,
+        "refinement_history": [],
+        "refinement_queries_used": [],
+        "refinement_plan": [],
+        "last_new_evidence_ids": {},
+        "last_changed_count": None,
+        "trigger_fingerprints": [],
+        "loop_started_at": None,
+        "round_timings": {},
+        "first_pass_timings": {},
+        "verification_warnings": [],
+        "last_refinement_kept_items": [],
+        "last_refinement_dropped_items": [],
+        "last_claims_before": [],
+        "stop_reason": None,
+        "unresolved_issues": [],
         "answer": None,
     }

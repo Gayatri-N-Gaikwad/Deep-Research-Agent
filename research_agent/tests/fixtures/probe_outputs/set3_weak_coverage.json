@@ -52,6 +52,7 @@
         ],
         "contradicting_ids": [],
         "status": "single_source",
+        "primary_item_id": null,
         "note": "Both E1 and E2 are republished copies of the same speech, not independent sources."
       },
       {
@@ -62,6 +63,7 @@
         ],
         "contradicting_ids": [],
         "status": "single_source",
+        "primary_item_id": null,
         "note": "Only one source provides this figure."
       }
     ],

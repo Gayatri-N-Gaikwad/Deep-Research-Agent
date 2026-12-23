@@ -67,6 +67,7 @@
           "E2"
         ],
         "status": "contradicted",
+        "primary_item_id": null,
         "note": "E1 reports 17.1 million units, whereas E2 reports 14.2 million units, leading to contradictory figures."
       },
       {
@@ -78,6 +79,7 @@
         ],
         "contradicting_ids": [],
         "status": "consistent",
+        "primary_item_id": null,
         "note": "Both sources report BYD's Q4 2024 BEV market share at 21.4%."
       },
       {
@@ -89,6 +91,7 @@
         ],
         "contradicting_ids": [],
         "status": "consistent",
+        "primary_item_id": null,
         "note": "Both sources indicate a roughly 38% decline in lithium carbonate prices over 2024."
       }
     ],

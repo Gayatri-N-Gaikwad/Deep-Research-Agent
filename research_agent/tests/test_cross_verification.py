@@ -16,6 +16,8 @@ from research_agent.nodes.cross_verification import (
     VERIFICATION_REASONING_EFFORT,
     CrossVerificationError,
     _build_user_prompt,
+    _apply_reliability_cap,
+    _validate_primary_item_ids,
     cross_verification,
     get_structured_llm,
 )
@@ -120,9 +122,102 @@ def test_fixture1_two_domains_agree_consistent():
     assert isinstance(report, VerificationReport)
     assert len(report.claims) == 3
     assert all(c.status == "consistent" for c in report.claims)
+    assert report.claims[1].primary_item_id == "E3"
     assert report.overall_reliability == "high"
     assert report.uncovered_sub_queries == []
     assert len(mock_llm.calls) == 1
+    assert out["llm_reliability_rating"] == "high"
+
+
+def test_primary_item_id_is_kept_for_named_organization_publication():
+    claim = Claim(
+        claim="IEA estimates that capacity will grow.", sub_query="sq",
+        supporting_ids=["E1"], status="single_source", note="One publisher",
+        primary_item_id="E1",
+    )
+    checked = _validate_primary_item_ids([claim], {"E1": _make_item("E1", "iea.org", ["sq"], 1)})
+    assert checked[0].primary_item_id == "E1"
+    assert checked[0].status == "single_source"
+
+
+@pytest.mark.parametrize(
+    "claim_text,domain,primary_id,supporting,expected",
+    [
+        ("IEA estimates growth.", "unrelated.org", "E1", ["E1"], None),
+        ("IEA estimates growth.", "medium.com", "E1", ["E1"], None),
+        ("IEA estimates growth.", "iea.org", "E2", ["E1"], None),
+        ("IEA estimates growth.", "iea.org", "E1", [], None),
+    ],
+)
+def test_invalid_primary_item_id_is_removed(claim_text, domain, primary_id, supporting, expected):
+    claim = Claim(
+        claim=claim_text, sub_query="sq", supporting_ids=supporting,
+        status="single_source", note="One source", primary_item_id=primary_id,
+    )
+    item = _make_item("E1", domain, ["sq"], 1)
+    checked = _validate_primary_item_ids([claim], {"E1": item})
+    assert checked[0].primary_item_id == expected
+
+
+def test_valid_primary_single_source_is_excluded_from_reliability_share():
+    claims = [
+        Claim(
+            claim="IEA reports a value.", sub_query="sq", supporting_ids=["E1"],
+            status="single_source", note="", primary_item_id="E1",
+        ),
+        Claim(
+            claim="IEA reports another value.", sub_query="sq", supporting_ids=["E1"],
+            status="single_source", note="", primary_item_id="E1",
+        ),
+        Claim(
+            claim="Another report.", sub_query="sq", supporting_ids=["E2"],
+            status="single_source", note="",
+        ),
+        Claim(
+            claim="Corroborated one.", sub_query="sq", supporting_ids=["E1", "E2"],
+            status="consistent", note="",
+        ),
+        Claim(
+            claim="Corroborated two.", sub_query="sq", supporting_ids=["E1", "E2"],
+            status="consistent", note="",
+        ),
+    ]
+    assert _apply_reliability_cap("high", claims, []) == "high"
+
+
+def test_primary_attribution_does_not_exempt_contradicted_claim():
+    contradicted = Claim(
+        claim="IEA reports a disputed value.", sub_query="sq",
+        supporting_ids=["E1"], contradicting_ids=["E2"],
+        status="contradicted", note="Conflict", primary_item_id="E1",
+    )
+    assert _apply_reliability_cap("high", [contradicted], []) == "low"
+
+
+def test_multi_domain_single_source_logs_once_across_verification_passes(caplog):
+    sub_queries = ["What did the report state?"]
+    store = [
+        _make_item("E1", "publisher-one.org", sub_queries, 1),
+        _make_item("E2", "publisher-two.org", sub_queries, 2),
+    ]
+    report = VerificationReport(
+        claims=[Claim(
+            claim="A report stated a value.", sub_query=sub_queries[0],
+            supporting_ids=["E1", "E2"], status="single_source",
+            note="The items republish the same report.",
+        )],
+        conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="One source.",
+    )
+    llm = _SequenceStructuredLLM([report, report])
+    state = {
+        **create_initial_state("report value"), "sub_queries": sub_queries,
+        "evidence_store": store,
+    }
+    with caplog.at_level(logging.INFO):
+        first = cross_verification(state, llm=llm)
+        cross_verification(first, llm=llm)
+    messages = [record.message for record in caplog.records if "single_source with multiple domains" in record.message]
+    assert len(messages) == 1
 
 
 def test_same_domain_supporters_downgraded_and_pass_validation():

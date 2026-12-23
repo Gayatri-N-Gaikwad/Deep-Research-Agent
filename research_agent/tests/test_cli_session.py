@@ -1,6 +1,7 @@
 """Unit tests for the persistent interactive CLI session and model caching."""
 
 import importlib
+import io
 import logging
 import sys
 import types
@@ -9,8 +10,20 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from research_agent.evidence_models import Claim, EvidenceItem, VerificationReport
-from research_agent.graph import build_graph
-from research_agent.main import _configure_cli_logging, main, pretty_print_state, run_cli_session
+from research_agent.refinement_models import (
+    RefinementQuery,
+    RefinementRecord,
+    UnresolvedIssue,
+)
+from research_agent.graph import build_graph, get_graph_invoke_config
+from research_agent.main import (
+    _configure_cli_logging,
+    _diff_claim_snapshots,
+    _display_url,
+    main,
+    pretty_print_state,
+    run_cli_session,
+)
 
 hybrid_retrieval_module = importlib.import_module("research_agent.nodes.hybrid_retrieval")
 from research_agent.nodes.difficulty_router import DifficultyClassification
@@ -50,7 +63,7 @@ class _MockTavilyClient:
                     "content": f"Detailed evidence 1 about {query}.",
                 },
                 {
-                    "url": f"https://example.com/{abs(hash(query))}/2",
+                    "url": f"https://example.org/{abs(hash(query))}/2",
                     "title": f"Source 2 for {query}",
                     "content": f"Detailed evidence 2 about {query}.",
                 },
@@ -148,17 +161,17 @@ def _build_mocked_pipeline_patches(tavily_client: _MockTavilyClient):
                 Claim(
                     claim="Verified finding from retrieved sources.",
                     sub_query=sub_queries[0],
-                    supporting_ids=["E1"],
+                    supporting_ids=["E1", "E2"],
                     contradicting_ids=[],
-                    status="single_source",
-                    note="Single domain in mock.",
+                    status="consistent",
+                    note="",
                 )
             )
         return VerificationReport(
             claims=claims,
             conflicts=[],
             uncovered_sub_queries=[],
-            overall_reliability="medium",
+            overall_reliability="high",
             summary="Mocked verification report.",
         )
 
@@ -209,21 +222,105 @@ def test_create_initial_state_initializes_all_query_fields_independently():
     assert state_a["ranked_evidence"] == []
     assert state_a["evidence_store"] == []
     assert state_a["verification_report"] is None
+    assert state_a["best_report"] is None
+    assert state_a["best_report_iteration"] is None
+    assert state_a["best_report_llm_rating"] is None
+    assert state_a["best_report_tie_break_applied"] is False
+    assert state_a["llm_reliability_rating"] is None
+    assert state_a["logged_multi_domain_single_source_claims"] == []
+    assert state_a["verification_report_caveat"] is None
     assert state_a["iteration_count"] == 0
+    assert state_a["refinement_history"] == []
+    assert state_a["refinement_queries_used"] == []
+    assert state_a["refinement_plan"] == []
+    assert state_a["last_new_evidence_ids"] == {}
+    assert state_a["last_changed_count"] is None
+    assert state_a["trigger_fingerprints"] == []
+    assert state_a["loop_started_at"] is None
+    assert state_a["round_timings"] == {}
+    assert state_a["first_pass_timings"] == {}
+    assert state_a["verification_warnings"] == []
+    assert state_a["last_refinement_kept_items"] == []
+    assert state_a["last_refinement_dropped_items"] == []
+    assert state_a["last_claims_before"] == []
+    assert state_a["stop_reason"] is None
+    assert state_a["unresolved_issues"] == []
     assert state_a["answer"] is None
 
-    # Mutating list fields in state_a must not leak into state_b
+    # Mutating list/dict fields in state_a must not leak into state_b
     state_a["entities"].append("leaked")
     state_a["constraints"].append("leaked")
     state_a["sub_queries"].append("leaked")
     state_a["evidence"].append({"sub_query": "x", "source_url": "u", "title": "t", "content": "c", "track_id": 0})
     state_a["ranked_evidence"].append({"sub_query": "x", "source_url": "u", "title": "t", "content": "c", "track_id": 0, "bm25_score": 0.0, "bm25_rank": 1, "semantic_score": 0.0, "semantic_rank": 1, "rrf_score": 0.0, "rank": 1})
+    state_a["refinement_history"].append(
+        RefinementRecord(
+            iteration=1,
+            queries=["q"],
+            triggers_addressed=["sq"],
+            new_evidence_ids=["E1"],
+            items_added=1,
+            items_retagged=0,
+            trigger_fingerprint="fp",
+        )
+    )
+    state_a["refinement_queries_used"].append("leaked")
+    state_a["refinement_plan"].append(
+        RefinementQuery(
+            query="q",
+            trigger="uncovered",
+            target="sq",
+            target_sub_query="sq",
+            strategy="reformulate",
+            rationale="Fill gap.",
+        )
+    )
+    state_a["last_new_evidence_ids"]["q"] = ["E1"]
+    state_a["trigger_fingerprints"].append("fp")
+    state_a["round_timings"]["planner"] = 1.23
+    state_a["first_pass_timings"]["search"] = 0.12
+    state_a["verification_warnings"].append("warning")
+    state_a["last_refinement_kept_items"].append({"semantic_score": 0.8})
+    state_a["last_refinement_dropped_items"].append({"semantic_score": 0.2})
+    state_a["last_claims_before"].append({"claim": "snapshot"})
+    state_a["best_report"] = VerificationReport(
+        claims=[], conflicts=[], uncovered_sub_queries=[],
+        overall_reliability="high", summary="Best for first query.",
+    )
+    state_a["best_report_iteration"] = 2
+    state_a["best_report_llm_rating"] = "medium"
+    state_a["best_report_tie_break_applied"] = True
+    state_a["llm_reliability_rating"] = "high"
+    state_a["logged_multi_domain_single_source_claims"].append("sq|claim")
+    state_a["verification_report_caveat"] = "Round 2 restored."
+    state_a["unresolved_issues"].append(
+        UnresolvedIssue(type="uncovered", sub_query="sq", target="sq", detail="Gap")
+    )
 
     assert state_b["entities"] == []
     assert state_b["constraints"] == []
     assert state_b["sub_queries"] == []
     assert state_b["evidence"] == []
     assert state_b["ranked_evidence"] == []
+    assert state_b["refinement_history"] == []
+    assert state_b["refinement_queries_used"] == []
+    assert state_b["refinement_plan"] == []
+    assert state_b["last_new_evidence_ids"] == {}
+    assert state_b["trigger_fingerprints"] == []
+    assert state_b["round_timings"] == {}
+    assert state_b["first_pass_timings"] == {}
+    assert state_b["verification_warnings"] == []
+    assert state_b["last_refinement_kept_items"] == []
+    assert state_b["last_refinement_dropped_items"] == []
+    assert state_b["last_claims_before"] == []
+    assert state_b["best_report"] is None
+    assert state_b["best_report_iteration"] is None
+    assert state_b["best_report_llm_rating"] is None
+    assert state_b["best_report_tie_break_applied"] is False
+    assert state_b["llm_reliability_rating"] is None
+    assert state_b["logged_multi_domain_single_source_claims"] == []
+    assert state_b["verification_report_caveat"] is None
+    assert state_b["unresolved_issues"] == []
 
 
 def test_cli_multiple_queries_separate_graph_invocations_and_exit(capsys):
@@ -270,6 +367,8 @@ def test_cli_multiple_queries_separate_graph_invocations_and_exit(capsys):
     assert mock_app.invoke.call_count == 2
     assert mock_app.invoke.call_args_list[0].args[0]["raw_query"] == "What is 2+2?"
     assert mock_app.invoke.call_args_list[1].args[0]["raw_query"] == "Explain LangGraph architecture"
+    assert mock_app.invoke.call_args_list[0].kwargs["config"] == get_graph_invoke_config()
+    assert mock_app.invoke.call_args_list[1].kwargs["config"] == get_graph_invoke_config()
     assert summary["queries_processed"] == 2
     assert summary["queries_failed"] == 0
     assert "DEEP RESEARCH AGENT" in out
@@ -446,8 +545,8 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
             compiled = build_graph()
 
             class _SpyApp:
-                def invoke(self, state):
-                    result = compiled.invoke(state)
+                def invoke(self, state, config=None):
+                    result = compiled.invoke(state, config=config or get_graph_invoke_config())
                     observed_states.append(result)
                     return result
 
@@ -485,6 +584,17 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert direct_state["ranked_evidence"] == []
         assert direct_state["evidence_store"] == []
         assert direct_state["verification_report"] is None
+        assert direct_state["iteration_count"] == 0
+        assert direct_state["refinement_history"] == []
+        assert direct_state["refinement_queries_used"] == []
+        assert direct_state["refinement_plan"] == []
+        assert direct_state["last_new_evidence_ids"] == {}
+        assert direct_state["last_changed_count"] is None
+        assert direct_state["trigger_fingerprints"] == []
+        assert direct_state["loop_started_at"] is None
+        assert direct_state["round_timings"] == {}
+        assert direct_state["stop_reason"] is None
+        assert direct_state["unresolved_issues"] == []
 
         # Shallow state must NOT inherit direct's answer or deep's plan/sub_queries/ranked_evidence
         assert shallow_state["raw_query"] == "shallow: What is the capital of France?"
@@ -498,6 +608,17 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert len(shallow_state["evidence_store"]) == 2
         assert all(item.matched_sub_queries == [] for item in shallow_state["evidence_store"])
         assert shallow_state["verification_report"] is None
+        assert shallow_state["iteration_count"] == 0
+        assert shallow_state["refinement_history"] == []
+        assert shallow_state["refinement_queries_used"] == []
+        assert shallow_state["refinement_plan"] == []
+        assert shallow_state["last_new_evidence_ids"] == {}
+        assert shallow_state["last_changed_count"] is None
+        assert shallow_state["trigger_fingerprints"] == []
+        assert shallow_state["loop_started_at"] is None
+        assert shallow_state["round_timings"] == {}
+        assert shallow_state["stop_reason"] is None
+        assert shallow_state["unresolved_issues"] == []
     finally:
         hybrid_retrieval_module._CACHED_EMBEDDING_MODEL = orig_model
         hybrid_retrieval_module._CACHED_MODEL_NAME = orig_name
@@ -553,7 +674,7 @@ def test_pretty_print_state_preserves_existing_sections_and_backward_compatibili
     assert "Research Plan:" in out
     assert "Sub-queries (2):" in out
     assert "Evidence Collected (1 total items):" in out
-    assert "Evidence Store (1 raw -> 0 unique):" in out
+    assert "Evidence Store (0 first pass + 0 refinement = 0):" in out
     assert "Sub-queries matched: 0 of 2" in out
     assert "Ranked Evidence (1 deduplicated items):" in out
     assert "#1 [-]" in out
@@ -643,7 +764,7 @@ def test_pretty_print_state_deep_displays_evidence_store_provenance_and_ranked_i
 
     assert "STAGE 5" not in out
     assert "Branch Reached: evidence_store" in out
-    assert "Evidence Store (3 raw -> 2 unique):" in out
+    assert "Evidence Store (2 first pass + 0 refinement = 2):" in out
     assert "Sub-queries matched: 2 of 3" in out
     assert "E1 [imf.org] IMF Report (https://imf.org/report)" in out
     assert "E2 [boj.or.jp] BOJ Notes (https://boj.or.jp/notes)" in out
@@ -933,3 +1054,331 @@ def test_configure_cli_logging_sets_package_logger_without_touching_root():
         pkg_logger.setLevel(orig_level)
         pkg_logger.handlers = orig_handlers
         pkg_logger.propagate = orig_propagate
+
+
+def test_pretty_print_state_deep_refinement_loop_ran(capsys):
+    """Task F display: loop ran shows first-pass note and full Refinement block after Verification Report."""
+    state = {
+        **create_initial_state("Compare EV policies"),
+        "intent": "comparative",
+        "difficulty": "deep",
+        "sub_queries": ["US EV policy", "EU EV policy"],
+        "evidence": [
+            {"sub_query": "US EV policy", "source_url": "https://a.com/1", "title": "A", "content": "c", "track_id": 0},
+        ],
+        "ranked_evidence": [
+            {
+                "sub_query": "US EV policy",
+                "source_url": "https://a.com/1",
+                "title": "A",
+                "content": "c",
+                "track_id": 0,
+                "bm25_score": 1.0,
+                "bm25_rank": 1,
+                "semantic_score": 0.9,
+                "semantic_rank": 1,
+                "rrf_score": 0.032,
+                "rank": 1,
+            }
+        ],
+        "evidence_store": [
+            EvidenceItem(
+                id="E1",
+                url="https://a.com/1",
+                normalized_url="https://a.com/1",
+                domain="a.com",
+                title="A",
+                content="c",
+                track_ids=[0],
+                matched_sub_queries=["US EV policy"],
+                batch_index=0,
+                rank=1,
+                retrieved_at="2026-01-01T00:00:00Z",
+            )
+        ],
+        "verification_report": VerificationReport(
+            claims=[
+                Claim(
+                    claim="US EV subsidy is $7,500.",
+                    sub_query="US EV policy",
+                    supporting_ids=["E1"],
+                    contradicting_ids=[],
+                    status="single_source",
+                    note="Only 1 source.",
+                )
+            ],
+            conflicts=[],
+            uncovered_sub_queries=[],
+            overall_reliability="medium",
+            summary="Verified.",
+        ),
+        "iteration_count": 1,
+        "stop_reason": "budget_exhausted",
+        "refinement_history": [
+            RefinementRecord(
+                iteration=1,
+                queries=["EU EV subsidy 2026 official report"],
+                triggers_addressed=["EU EV policy"],
+                new_evidence_ids=["E2", "E3"],
+                items_added=2,
+                items_retagged=1,
+                trigger_fingerprint="uncovered:eu ev policy",
+                status_counts_before={"consistent": 0, "contradicted": 0, "single_source": 1},
+                status_counts_after={"consistent": 1, "contradicted": 0, "single_source": 1},
+                timings={"planner": 1.25, "search": 2.1, "reverification": 1.8},
+                claims_before=[{"claim": "Old wording", "sub_query": "US EV policy", "status": "single_source", "cited_ids": ["E1"]}],
+                claims_after=[
+                    {"claim": "Reworded same claim", "sub_query": "US EV policy", "status": "consistent", "cited_ids": ["E1"]},
+                    {"claim": "EU claim", "sub_query": "EU EV policy", "status": "single_source", "cited_ids": ["E2"]},
+                ],
+                shown_to_verifier_ids=["E1", "E2"],
+                stability_pinned_ids=["E1"],
+                new_evidence_pinned_ids=["E2"],
+                open_issues_before=3,
+                kept_items=[{"url": "https://b.com/" + "x" * 140, "semantic_score": 0.51}],
+                dropped_items=[{"url": "https://c.com/1", "semantic_score": 0.22}],
+                stop_reason=None,
+            )
+        ],
+        "unresolved_issues": [
+            UnresolvedIssue(
+                type="single_source",
+                sub_query="US EV policy",
+                target="US EV subsidy is $7,500 in federal tax credits for qualifying North American assembled vehicles.",
+                detail="Only 1 source.",
+                evidence_ids=["E1"],
+            )
+        ],
+    }
+
+    pretty_print_state(state)
+    out = capsys.readouterr().out
+
+    assert "(Note: shows the first pass only)" in out
+    assert out.index("Verification Report:") < out.index("Refinement:")
+    assert "Stop Reason:          budget_exhausted" in out
+    assert "Completed Iterations: 1" in out
+    assert "Round 1: items_added=2, items_retagged=1" in out
+    assert "EU EV subsidy 2026 official report" in out
+    assert "before={'consistent': 0, 'contradicted': 0, 'single_source': 1} -> after={'consistent': 1, 'contradicted': 0, 'single_source': 1}" in out
+    assert "planner=1.25, search=2.1, reverification=1.8" in out
+    assert "Shown to verifier: E1, E2" in out
+    assert "Stability pinned: E1" in out
+    assert "New-evidence pinned: E2" in out
+    assert "Open issues before: 3" in out
+    assert "Claims added:" in out and "+ [EU EV policy] EU claim" in out
+    assert "Claims reworded:" in out
+    assert "Old wording -> Reworded same claim" in out
+    assert "Claims dropped:" not in out
+    kept_line = next(line for line in out.splitlines() if "Kept items:" in line)
+    displayed_url = kept_line.split("Kept items: ", 1)[1].split(" (semantic_score", 1)[0]
+    assert len(displayed_url) == 110
+    assert "Dropped items: https://c.com/1 (semantic_score=0.220)" in out
+    assert "Unresolved Issues (1):" in out
+    assert "[single_source] sub_query=US EV policy | target=US EV subsidy is $7,500 in federal tax cre..." in out
+
+
+def test_claim_diff_normalizes_whitespace_case_and_percent_spacing_and_pairs_rewording():
+    exact = _diff_claim_snapshots(
+        [{"claim": "EV adoption is 17 % higher", "sub_query": " US EV  policy ", "cited_ids": ["E2", "E1"]}],
+        [{"claim": "ev adoption IS 17% HIGHER", "sub_query": "us ev policy", "cited_ids": ["E1", "E2"]}],
+    )
+    assert exact == {"added": [], "dropped": [], "reworded": []}
+
+    reworded = _diff_claim_snapshots(
+        [{"claim": "Old phrasing", "sub_query": "sq1", "cited_ids": ["E2", "E1"]}],
+        [{"claim": "New phrasing", "sub_query": "SQ1", "cited_ids": ["E1", "E2"]}],
+    )
+    assert reworded["added"] == [] and reworded["dropped"] == []
+    assert reworded["reworded"] == [(
+        {"claim": "Old phrasing", "sub_query": "sq1", "cited_ids": ["E2", "E1"]},
+        {"claim": "New phrasing", "sub_query": "SQ1", "cited_ids": ["E1", "E2"]},
+    )]
+    assert len(_display_url("https://example.com/" + "a" * 140)) == 110
+
+
+def test_pretty_print_marks_dropped_contradicted_claim_as_unresolved(capsys):
+    state = {
+        **create_initial_state("Deep question"),
+        "difficulty": "deep",
+        "sub_queries": ["sq1"],
+        "verification_report": VerificationReport(
+            claims=[], conflicts=[], uncovered_sub_queries=["sq1"],
+            overall_reliability="low", summary="Open.",
+        ),
+        "stop_reason": "no_progress",
+        "iteration_count": 1,
+        "refinement_history": [RefinementRecord(
+            iteration=1, items_added=0, items_retagged=0, trigger_fingerprint="x",
+            claims_before=[{"claim": "Contested", "sub_query": "sq1", "status": "contradicted", "cited_ids": ["E1", "E2"]}],
+            claims_after=[],
+        )],
+    }
+    pretty_print_state(state)
+    assert "dropped, not resolved" in capsys.readouterr().out
+
+
+def test_pretty_print_state_deep_refinement_loop_never_ran(capsys):
+    """Task F display: stopped at first gate with 'sufficient' prints one line stating loop did not run."""
+    state = {
+        **create_initial_state("Compare US and Japan"),
+        "intent": "comparative",
+        "difficulty": "deep",
+        "sub_queries": ["US policy", "Japan policy"],
+        "verification_report": VerificationReport(
+            claims=[],
+            conflicts=[],
+            uncovered_sub_queries=[],
+            overall_reliability="high",
+            summary="Clean.",
+        ),
+        "iteration_count": 0,
+        "stop_reason": "sufficient",
+        "refinement_history": [],
+        "unresolved_issues": [],
+    }
+
+    pretty_print_state(state)
+    out = capsys.readouterr().out
+
+    assert "Refinement:" in out
+    assert "Stop Reason:          sufficient" in out
+    assert "Completed Iterations: 0" in out
+    assert "Loop did not run (stopped at first sufficiency gate: sufficient)." in out
+    assert "Unresolved Issues (0):" in out
+
+
+def test_pretty_print_state_deep_refinement_failure_stop_and_direct_unchanged(capsys):
+    """Task F display: failure stop prints failure reason & issues; direct path prints no Refinement block."""
+    failed_state = {
+        **create_initial_state("Compare X and Y"),
+        "intent": "comparative",
+        "difficulty": "deep",
+        "sub_queries": ["X", "Y"],
+        "verification_report": VerificationReport(
+            claims=[],
+            conflicts=[],
+            uncovered_sub_queries=["Y"],
+            overall_reliability="low",
+            summary="Gap.",
+        ),
+        "iteration_count": 0,
+        "stop_reason": "planner_failed",
+        "refinement_history": [],
+        "unresolved_issues": [
+            UnresolvedIssue(type="uncovered", sub_query="Y", target="Y", detail="Uncovered sub-query.", evidence_ids=[])
+        ],
+    }
+
+    pretty_print_state(failed_state)
+    out_failed = capsys.readouterr().out
+    assert "Stop Reason:          planner_failed" in out_failed
+    assert "Loop did not run" not in out_failed
+    assert "[uncovered] sub_query=Y | target=Y" in out_failed
+
+    direct_state = {
+        **create_initial_state("What is 2+2?"),
+        "intent": "factual",
+        "difficulty": "direct",
+        "answer": "4",
+    }
+    pretty_print_state(direct_state)
+    out_direct = capsys.readouterr().out
+    assert "Refinement:" not in out_direct
+    assert "first pass only" not in out_direct
+
+
+def test_shallow_and_direct_output_omit_deep_only_sections_and_provider_uses_config(capsys):
+    """Shallow/direct output keeps its sections while configured provider models are shown dynamically."""
+    from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
+
+    for state in (
+        {**create_initial_state("Paris?"), "difficulty": "shallow"},
+        {**create_initial_state("2+2?"), "difficulty": "direct", "answer": "4"},
+    ):
+        pretty_print_state(state)
+        output = capsys.readouterr().out
+        assert "First-Pass Timings" not in output
+        assert "Evidence Store (0 first pass +" not in output
+        assert "Refinement:" not in output
+        assert f"Difficulty Router:   nvidia_nim ({PROVIDER_REGISTRY['nvidia_nim'].default_model})" in output
+
+
+def test_deep_cli_shows_first_pass_timings_warnings_and_terminal_branch(capsys):
+    """Deep output identifies END, reports timings, and surfaces verifier diagnostic codes."""
+    state = {
+        **create_initial_state("Compare A and B"),
+        "difficulty": "deep",
+        "verification_report": VerificationReport(
+            claims=[Claim(
+                claim="IEA estimates a value.", sub_query="IEA estimate",
+                supporting_ids=["E1"], status="single_source", note="",
+                primary_item_id="E1",
+            )], conflicts=["Source figures differ"], uncovered_sub_queries=[],
+            overall_reliability="low", summary="Mixed.",
+        ),
+        "best_report_iteration": 1,
+        "llm_reliability_rating": "high",
+        "stop_reason": "regressed",
+        "refinement_history": [RefinementRecord(
+            iteration=1, queries=["check IEA"], triggers_addressed=["IEA estimate"],
+            new_evidence_ids=["E2"], items_added=1, items_retagged=0,
+            trigger_fingerprint="fp", llm_rating="medium", final_rating="low",
+        )],
+        "first_pass_timings": {"search": 1.2, "verification": 2.3},
+        "verification_warnings": ["conflicts_without_contradicted_claims"],
+        "verification_report_caveat": "Best verification report from round 1 restored after stop: regressed.",
+    }
+    pretty_print_state(state)
+    output = capsys.readouterr().out
+    assert "Branch Reached: END" in output
+    assert "First-Pass Timings (s): search=1.2, verification=2.3" in output
+    assert "conflicts_without_contradicted_claims" in output
+    assert "Report Caveat: Best verification report from round 1 restored after stop: regressed." in output
+    assert "Final report source round: 1" in output
+    assert "Reliability: high -> low" in output
+    assert "[single_source] [primary] IEA estimates a value." in output
+    assert "Reliability: medium -> low" in output
+
+
+def test_main_prints_non_cp1252_titles_after_configuring_utf8(monkeypatch):
+    """A Hindi title crashes cp1252 output, but prints intact once main() configures UTF-8."""
+    title = "\u092d\u093e\u0930\u0924"
+    state = {
+        **create_initial_state("India"),
+        "difficulty": "shallow",
+        "evidence_store": [{"id": "E1", "title": title, "url": "https://a.com", "domain": "a.com"}],
+    }
+    stdout_bytes = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(stdout_bytes, encoding="cp1252"))
+    monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
+    with pytest.raises(UnicodeEncodeError):
+        pretty_print_state(state)
+
+    for key in ("GROQ_API_KEY", "NVIDIA_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEY"):
+        monkeypatch.setenv(key, "dummy-key")
+    with patch("research_agent.main.load_dotenv"), patch(
+        "research_agent.main._configure_cli_logging"
+    ), patch("research_agent.main.run_cli_session", side_effect=lambda: pretty_print_state(state)):
+        main()
+
+    sys.stdout.flush()
+    assert title in stdout_bytes.getvalue().decode("utf-8")
+    assert sys.stderr.encoding == "utf-8"
+    assert sys.stdout.errors == sys.stderr.errors == "replace"
+
+
+def test_cli_summary_print_error_logs_warning_and_returns_to_prompt(caplog):
+    """A summary printing failure is logged and the session still accepts the next query."""
+    app = MagicMock()
+    app.invoke.return_value = {**create_initial_state("q"), "difficulty": "direct", "answer": "a"}
+
+    with patch(
+        "research_agent.main.pretty_print_state", side_effect=[OSError("print broke"), None]
+    ) as printer, caplog.at_level(logging.WARNING, logger="research_agent.main"):
+        summary = run_cli_session(app=app, input_fn=_make_mock_inputs(["first", "second", "exit"]))
+
+    assert printer.call_count == 2
+    assert summary["queries_processed"] == 2
+    assert summary["queries_failed"] == 0
+    assert "Could not print the query summary (OSError): print broke" in caplog.text
