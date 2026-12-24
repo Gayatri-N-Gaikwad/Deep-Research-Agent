@@ -13,6 +13,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from research_agent.evidence_models import EvidenceInput, EvidenceItem
 from research_agent.state import ResearchState
+from research_agent.url_rules import unwrap_redirect
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def _normalize_url_internal(url: str, *, warn_on_invalid: bool) -> str:
             logger.warning("Skipping evidence item with empty or non-string URL: %r", url)
         return ""
 
-    raw = url.strip()
+    raw = unwrap_redirect(url.strip())
     try:
         parts = urlsplit(raw)
     except ValueError as exc:
@@ -98,6 +99,7 @@ def normalize_url(url: str) -> str:
     """Conservatively normalize a URL for deduplication.
 
     Rules:
+    - Replaces known redirect links (such as protect.checkpoint.com) with their target.
     - Lowercases scheme and hostname.
     - Strips tracking parameters (``utm_*``, ``fbclid``, ``gclid``) while
       preserving meaningful query parameters.
@@ -143,6 +145,7 @@ def _to_evidence_input(item: EvidenceInput | EvidenceItem) -> EvidenceInput:
         batch_index=item.batch_index,
         rank=item.rank,
         retrieved_at=item.retrieved_at,
+        published_date=item.published_date,
     )
 
 
@@ -173,6 +176,7 @@ def adapt_shallow_results(
                 batch_index=0,
                 rank=idx,
                 retrieved_at=retrieved_at,
+                published_date=raw_item.get("published_date") or "",
             )
         )
     return adapted
@@ -237,6 +241,7 @@ def adapt_deep_results(
                 batch_index=0,
                 rank=int(item.get("rank", idx)),
                 retrieved_at=retrieved_at,
+                published_date=item.get("published_date") or "",
             )
         )
     return adapted
@@ -360,6 +365,7 @@ def add_evidence(
             batch_index=batch_index,
             rank=candidate.rank,
             retrieved_at=candidate.retrieved_at or clock_fn(),
+            published_date=candidate.published_date,
         )
         index_by_norm[norm] = len(updated_store)
         updated_store.append(new_record)

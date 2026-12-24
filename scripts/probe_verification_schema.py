@@ -40,6 +40,7 @@ class Claim(BaseModel):
     contradicting_ids: list[str]
     status: Literal["consistent", "contradicted", "single_source"]
     note: str
+    primary_item_id: Optional[str] = None
 
 
 class VerificationReport(BaseModel):
@@ -62,6 +63,7 @@ Rules:
    - "single_source": supported by only 1 independent source, OR supported only by republished copies of the same underlying speech/article across multiple domains.
 3. List any sub-query that lacks relevant supporting evidence in `uncovered_sub_queries` using its exact sub-query text.
 4. Set `overall_reliability` to "high", "medium", "low", or "unverified" based on corroboration, conflicts, and sub-query coverage.
+5. When a claim says what a named organization reports or estimates and a supporting item is that organization's own publication, set `primary_item_id` to that item's ID. Do not change status or reliability because of primary attribution; otherwise use null.
 """
 
 

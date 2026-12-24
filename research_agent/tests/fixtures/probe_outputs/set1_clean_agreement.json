@@ -66,6 +66,7 @@
         ],
         "contradicting_ids": [],
         "status": "consistent",
+        "primary_item_id": null,
         "note": "Both government estimate and Reuters report state 6.5%."
       },
       {
@@ -77,6 +78,7 @@
         ],
         "contradicting_ids": [],
         "status": "consistent",
+        "primary_item_id": "E3",
         "note": "RBI announcement and Bloomberg report confirm 6.25%."
       },
       {
@@ -88,6 +90,7 @@
         ],
         "contradicting_ids": [],
         "status": "consistent",
+        "primary_item_id": null,
         "note": "NPCI data and Economic Times article report same volume."
       }
     ],

@@ -8,6 +8,7 @@ from typing import Optional
 from dotenv import load_dotenv
 from tavily import TavilyClient
 
+from research_agent import run_cache
 from research_agent.state import EvidenceItem, ResearchState
 
 load_dotenv()
@@ -67,20 +68,25 @@ def search_single_track(
     if not sub_query or not str(sub_query).strip():
         raise ValueError("Sub-query must be a non-empty string.")
 
-    tavily_client = get_tavily_client(client=client)
-    response = tavily_client.search(query=sub_query, max_results=5)
-
-    results = response.get("results", []) if isinstance(response, dict) else []
+    results = run_cache.load("search", sub_query)
+    if results is None:
+        tavily_client = get_tavily_client(client=client)
+        response = tavily_client.search(query=sub_query, max_results=5)
+        results = response.get("results", []) if isinstance(response, dict) else []
+        run_cache.save("search", sub_query, results)
     evidence_items: list[EvidenceItem] = []
 
     for item in results:
-        evidence_items.append({
+        evidence: EvidenceItem = {
             "sub_query": sub_query,
             "source_url": item.get("url", ""),
             "title": item.get("title", ""),
             "content": item.get("content", ""),
             "track_id": track_id,
-        })
+        }
+        if item.get("published_date"):
+            evidence["published_date"] = item["published_date"]
+        evidence_items.append(evidence)
 
     return evidence_items
 

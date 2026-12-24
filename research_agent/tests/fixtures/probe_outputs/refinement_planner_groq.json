@@ -1,0 +1,203 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 2000,
+    "reasoning_effort": "low",
+    "timeout": 45.0,
+    "max_attempts_per_run": 2
+  },
+  "input": {
+    "raw_query": "Compare global electric vehicle sales, BYD market share, and Europe public fast-charging growth in 2024",
+    "sub_queries": [
+      "How many electric cars were sold globally in 2024?",
+      "What was BYD's share of global BEV sales in Q4 2024?",
+      "What was Europe's public fast-charging station growth rate in 2024?"
+    ],
+    "verification_report": {
+      "claims": [
+        {
+          "claim": "Global electric car sales reached 17.1 million units in 2024.",
+          "sub_query": "How many electric cars were sold globally in 2024?",
+          "supporting_ids": [
+            "E1"
+          ],
+          "contradicting_ids": [
+            "E2"
+          ],
+          "status": "contradicted",
+          "note": "E1 reports 17.1 million units while E2 reports 14.2 million units."
+        },
+        {
+          "claim": "BYD captured 21.4% of global BEV sales in Q4 2024.",
+          "sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+          "supporting_ids": [
+            "E3"
+          ],
+          "contradicting_ids": [],
+          "status": "single_source",
+          "note": "Only one market tracker (counterpointresearch.com) cited."
+        }
+      ],
+      "conflicts": [
+        "E1 reports 17.1 million global EV sales in 2024 whereas E2 reports 14.2 million."
+      ],
+      "uncovered_sub_queries": [
+        "What was Europe's public fast-charging station growth rate in 2024?"
+      ],
+      "overall_reliability": "low",
+      "summary": "Global EV sales figures conflict, BYD Q4 share has single-source support, and Europe public fast-charging growth has no evidence."
+    },
+    "user_prompt": "Original Research Query: Compare global electric vehicle sales, BYD market share, and Europe public fast-charging growth in 2024\n\nPreviously Searched Queries:\n- \"How many electric cars were sold globally in 2024?\"\n- \"What was BYD's share of global BEV sales in Q4 2024?\"\n- \"What was Europe's public fast-charging station growth rate in 2024?\"\n\nOpen Verification Triggers (prioritized):\n- [UNCOVERED] target_sub_query=\"What was Europe's public fast-charging station growth rate in 2024?\" | target=\"What was Europe's public fast-charging station growth rate in 2024?\"\n- [CONTRADICTED] target_sub_query=\"How many electric cars were sold globally in 2024?\" | claim=\"Global electric car sales reached 17.1 million units in 2024.\" | note=\"E1 reports 17.1 million units while E2 reports 14.2 million units.\"\n- [SINGLE_SOURCE] target_sub_query=\"What was BYD's share of global BEV sales in Q4 2024?\" | claim=\"BYD captured 21.4% of global BEV sales in Q4 2024.\" | note=\"Only one market tracker (counterpointresearch.com) cited.\"\n\nReturn a RefinementPlan with up to 3 targeted follow-up search queries."
+  },
+  "passed": true,
+  "latencies_sec": [
+    1.504,
+    1.327,
+    1.407
+  ],
+  "avg_latency_sec": 1.413,
+  "runs": [
+    {
+      "run": 1,
+      "parse_success": true,
+      "attempts_used": 1,
+      "latency_sec": 1.504,
+      "error": null,
+      "metrics": {
+        "num_queries": 3,
+        "within_max_3": true,
+        "all_target_sub_queries_verbatim": true,
+        "non_verbatim_target_sub_queries": [],
+        "rationale_word_counts": [
+          10,
+          8,
+          9
+        ],
+        "all_rationales_lte_15_words": true
+      },
+      "response": {
+        "queries": [
+          {
+            "query": "Europe public fast\u2011charging stations added 2024 growth percentage",
+            "trigger": "uncovered",
+            "target": "What was Europe's public fast-charging station growth rate in 2024?",
+            "target_sub_query": "What was Europe's public fast-charging station growth rate in 2024?",
+            "strategy": "reformulate",
+            "rationale": "Find precise growth metric for European public fast\u2011charging in 2024."
+          },
+          {
+            "query": "global electric vehicle sales total units 2024 report",
+            "trigger": "contradicted",
+            "target": "How many electric cars were sold globally in 2024?",
+            "target_sub_query": "How many electric cars were sold globally in 2024?",
+            "strategy": "find_primary_source",
+            "rationale": "Locate authoritative source to resolve conflicting sales figures."
+          },
+          {
+            "query": "BYD share of global BEV sales Q4 2024 multiple market trackers",
+            "trigger": "single_source",
+            "target": "What was BYD's share of global BEV sales in Q4 2024?",
+            "target_sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+            "strategy": "find_corroboration",
+            "rationale": "Obtain additional sources confirming BYD's Q4 2024 market share."
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "parse_success": true,
+      "attempts_used": 1,
+      "latency_sec": 1.327,
+      "error": null,
+      "metrics": {
+        "num_queries": 3,
+        "within_max_3": true,
+        "all_target_sub_queries_verbatim": true,
+        "non_verbatim_target_sub_queries": [],
+        "rationale_word_counts": [
+          10,
+          10,
+          9
+        ],
+        "all_rationales_lte_15_words": true
+      },
+      "response": {
+        "queries": [
+          {
+            "query": "Europe public fast\u2011charging stations added 2024 growth percentage",
+            "trigger": "uncovered",
+            "target": "What was Europe's public fast-charging station growth rate in 2024?",
+            "target_sub_query": "What was Europe's public fast-charging station growth rate in 2024?",
+            "strategy": "reformulate",
+            "rationale": "Find precise growth metric for European public fast\u2011charging in 2024."
+          },
+          {
+            "query": "global electric vehicle sales total units 2024 reported figures",
+            "trigger": "contradicted",
+            "target": "How many electric cars were sold globally in 2024?",
+            "target_sub_query": "How many electric cars were sold globally in 2024?",
+            "strategy": "find_primary_source",
+            "rationale": "Locate authoritative source to resolve conflicting global EV sales numbers."
+          },
+          {
+            "query": "BYD share of global BEV sales Q4 2024 multiple market trackers",
+            "trigger": "single_source",
+            "target": "What was BYD's share of global BEV sales in Q4 2024?",
+            "target_sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+            "strategy": "find_corroboration",
+            "rationale": "Obtain additional sources confirming BYD's Q4 2024 market share."
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "parse_success": true,
+      "attempts_used": 1,
+      "latency_sec": 1.407,
+      "error": null,
+      "metrics": {
+        "num_queries": 3,
+        "within_max_3": true,
+        "all_target_sub_queries_verbatim": true,
+        "non_verbatim_target_sub_queries": [],
+        "rationale_word_counts": [
+          8,
+          8,
+          9
+        ],
+        "all_rationales_lte_15_words": true
+      },
+      "response": {
+        "queries": [
+          {
+            "query": "Europe public fast-charging stations growth rate 2024 percentage increase",
+            "trigger": "uncovered",
+            "target": "What was Europe's public fast-charging station growth rate in 2024?",
+            "target_sub_query": "What was Europe's public fast-charging station growth rate in 2024?",
+            "strategy": "reformulate",
+            "rationale": "Seeks precise growth metric to fill missing data."
+          },
+          {
+            "query": "global electric vehicle sales total units 2024 reported figures",
+            "trigger": "contradicted",
+            "target": "How many electric cars were sold globally in 2024?",
+            "target_sub_query": "How many electric cars were sold globally in 2024?",
+            "strategy": "find_primary_source",
+            "rationale": "Find authoritative source to resolve conflicting sales numbers."
+          },
+          {
+            "query": "BYD share of global BEV sales Q4 2024 multiple market trackers",
+            "trigger": "single_source",
+            "target": "What was BYD's share of global BEV sales in Q4 2024?",
+            "target_sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+            "strategy": "find_corroboration",
+            "rationale": "Locate additional sources to corroborate BYD market share claim."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -45,6 +45,26 @@ from research_agent.nodes.query_understanding import (
     QueryUnderstandingError,
     query_understanding,
 )
+from research_agent.nodes.refinement_planner import (
+    REFINEMENT_PLANNER_MAX_TOKENS,
+    REFINEMENT_PLANNER_REASONING_EFFORT,
+    REFINEMENT_PLANNER_TIMEOUT,
+    refinement_planner,
+    validate_and_filter_plan,
+)
+from research_agent.nodes.refinement_search import (
+    count_claim_statuses,
+    detect_evidence_changes,
+    merge_new_evidence,
+    rank_new_batch,
+    refinement_search,
+    run_refinement_searches,
+    tag_target_sub_query,
+)
+from research_agent.nodes.refinement_verification import (
+    refinement_verification,
+    select_for_reverification,
+)
 from research_agent.nodes.hybrid_retrieval import (
     HybridRetrievalError,
     hybrid_retrieval,
@@ -59,11 +79,31 @@ from research_agent.nodes.shallow_search import (
     ShallowSearchError,
     shallow_search,
 )
+from research_agent.nodes.sufficiency_check import (
+    build_unresolved_issues,
+    compute_trigger_fingerprint,
+    extract_triggers,
+    sufficiency_check,
+)
 
 __all__ = [
     "QueryAnalysis",
     "QueryUnderstandingError",
     "query_understanding",
+    "REFINEMENT_PLANNER_MAX_TOKENS",
+    "REFINEMENT_PLANNER_REASONING_EFFORT",
+    "REFINEMENT_PLANNER_TIMEOUT",
+    "refinement_planner",
+    "validate_and_filter_plan",
+    "count_claim_statuses",
+    "detect_evidence_changes",
+    "merge_new_evidence",
+    "rank_new_batch",
+    "refinement_search",
+    "run_refinement_searches",
+    "tag_target_sub_query",
+    "refinement_verification",
+    "select_for_reverification",
     "DifficultyClassification",
     "DifficultyRouterError",
     "difficulty_router",
@@ -100,4 +140,8 @@ __all__ = [
     "CrossVerificationError",
     "VerificationReport",
     "cross_verification",
+    "build_unresolved_issues",
+    "compute_trigger_fingerprint",
+    "extract_triggers",
+    "sufficiency_check",
 ]

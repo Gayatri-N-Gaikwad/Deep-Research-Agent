@@ -1,0 +1,214 @@
+{
+ "raw_query": "Compare global electric vehicle sales estimates in 2024 from IEA and automotive trackers and explain why the numbers and European market share differ",
+ "sub_queries": [
+  "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+  "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+  "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers"
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "url": "https://www.elektrikliotomobil.org/global-electric-car-sales-2026-iea-outlook-explained",
+   "domain": "elektrikliotomobil.org",
+   "title": "Global EV Sales 2026: IEA Forecast and Q1 Decline",
+   "content": "# Three different figures, three different questions\nAdvertisement\n\n## What counts as an ‘electric car’ in these IEA numbers?\n\nThe IEA’s chart notes define electric cars here to include both battery-electric vehicles (BEVs) and plug-in hybrid electric vehicles (PHEVs). Therefore, the frequently cited 25% worldwide new-car sales share is not a claim that 25% of all new cars sold globally in 2025 were fully battery-electric. [...] Definitions matter for long-term data as well. Sales share is the share of new sales in a year; vehicle stock is the cars already in use. A country can have a high EV share among new sales while most of its current fleet still consists of older combustion-engine vehicles.\n\nFor the separate calculation of annual sales share and the share of vehicles already in use, see our EV sales-versus-fleet worksheet. [...] \n\n# Where did EV sales grow in 2025?\n| Selected geographic findings from IEA Global EV Outlook 2026, referring to 2025 unless otherwise stated |  |  |\n|---|---|---|\n| Market | Reported outcome | A common mistaken reading |\n| China | Nearly 55% of new car sales were electric | This is not 55% of the entire car fleet |\n| Europe | Electric car sales rose by more than 30% to a 28% share of new cars | Growth rate and sales share are different metrics |",
+   "matched_sub_queries": [
+    "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers"
+   ],
+   "rank": 1
+  },
+  {
+   "id": "E2",
+   "url": "https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2#reference-4",
+   "domain": "iea.org",
+   "title": "Trends in electric car markets - Global EV Outlook 2025 - IEA",
+   "content": "# Trends in electric car markets\n## Electric car sales\n### Global electric car sales exceeded 17 million in 2024\nChina maintained its lead among major markets, with electric car sales exceeding 11 million – more than were sold worldwide just 2 years earlier. Global sales were slightly tempered by stagnating growth in Europe, as subsidies were phased out or reduced in several major markets, and as the EU CO2 targets for cars remained the same between 2023 and 2024. Electric car sales continued to increase in the United States although growth was about one-quarter that of the previous year. [...] \n### Global electric car sales, 2014-2024\nAbout one in five new cars sold on the European market was electric in 2024, maintaining the sales share of the previous year. The electric sales share increased in 2024 in 14 out of 27 EU member states, while it either stalled or decreased in the rest, including in several larger markets, such as Germany and France, largely as a result of subsidies being phased out or reduced. In Germany, subsidies ceased at the end of 2023, while France has progressively reduced its subsidy over the years. [...] In the United Kingdom – the second-largest car market in Europe – electric car sales reached a share of nearly 30%, up from 24% in 2023. The year 2024 was the first under the Vehicle Emissions Trading Scheme, which required 22% of all new registrations to be BEV or fuel cell electric vehicle (FCEV). When accounting for the scheme’s flexibilities, which allows OEMs to borrow credits from future years, they were able to comply with a battery electric car sales share of close to 20%.",
+   "matched_sub_queries": [
+    "Global electric vehicle sales estimates and European market share for 2024 published by the IEA"
+   ],
+   "rank": 2
+  },
+  {
+   "id": "E3",
+   "url": "https://www.iea.org/reports/global-ev-outlook-2024/executive-summary",
+   "domain": "iea.org",
+   "title": "Executive summary – Global EV Outlook 2024 – Analysis - IEA",
+   "content": "# Executive summary\n## Growth in electric car sales remains robust as major markets progress and emerging economies ramp up\nIn 2024, the market share of electric cars could reach up to 45% in China, 25% in Europe and over 11% in the United States, underpinned by competition among manufacturers, falling battery and car prices, and ongoing policy support.\n\n### Quarterly electric car sales by region, 2021-2024\n\n  Open\n\n####\n\nIEA analysis based on data from on EV Volumes, China Passenger Car Association and the European Automobile Manufacturers’ Association. [...] Growth expectations for 2024 build on a record year: in 2023, global sales of electric cars neared 14 million, reaching 18% of all cars sold. This is up from 14% in 2022.Electric car sales in 2023 were 3.5 million higher than in 2022, a 35% year-on-year increase. This indicates robust growth even as many major markets enter a new phase, with uptake shifting from early adopters to the mass market. [...] The vast majority of electric car sales in 2023 were in China (60%), Europe (25%) and the United States (10%). By comparison, these regions accounted for around 65% of total car sales worldwide, showing that sales of electric models remain more geographically concentrated than those of conventional ones.",
+   "matched_sub_queries": [
+    "Global electric vehicle sales estimates and European market share for 2024 published by the IEA"
+   ],
+   "rank": 3
+  },
+  {
+   "id": "E4",
+   "url": "https://www.actowizsolutions.com/electric-vehicle-dealership-customer-lead-generation.php",
+   "domain": "actowizsolutions.com",
+   "title": "EV Dealership Lead Generation 2026",
+   "content": "At the broader EV level, India's annual sales reached 2.3 million vehicles in 2025, according to the IEA. IEA\n| Metric | Verified figure | Year |\n|---|---|---|\n| India's registered EVs | 16.81 lakh | FY 2023-24 |\n| India's registered EVs | 19.68 lakh | FY 2024-25 |\n| Electric car sales | ~100,000 | 2024 |\n| Electric car sales | 165,000 | 2025 |\n| All EV sales | 2.3 million | 2025 | [...] \nSources: Ministry of Heavy Industries/Vahan and IEA. The definitions and reporting periods differ, so these figures should not be directly combined into one series. Press Information Bureau\n\nFor dealerships, the practical workflow is: discover permitted public sources, extract relevant fields, normalize records, remove duplicates, validate key fields, attach source references, and refresh the dataset at a defined frequency.",
+   "matched_sub_queries": [
+    "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers"
+   ],
+   "rank": 4
+  },
+  {
+   "id": "E5",
+   "url": "https://www.midapower.com/news/navigating-2026-ev-sales-iea-projections-solid-state-batteries-and-infrastructure-models",
+   "domain": "midapower.com",
+   "title": "News - Navigating 2026 EV Sales: IEA Projections, Solid-State Batteries, and",
+   "content": "# 2. Interpreting the IEA Global EV Outlook 2026: Data and Discrepancies\n## 2.1 Sales Volume vs. Stock Penetration\nWhile sales are surging, the total vehicle stock on the road remains dominated by ICE vehicles. In 2026, even with a 30% sales share, EVs will likely only represent 5-7% of the total global passenger vehicle fleet. This discrepancy highlights the “lag effect” in decarbonization; the turnover of the global fleet is a process that takes 15 to 20 years. Therefore, the 2026 sales milestone is a leading indicator, not a lagging one. [...] \n## 2.4 Data Collection Methodologies and Reporting Variances\nThe data provided in the 2026 Outlook is synthesized from multiple sources, including national vehicle registries, manufacturer production reports, and third-party market intelligence. However, technical discrepancies often arise due to differing definitions of “Electric Vehicle.” In some jurisdictions, traditional hybrids (HEVs) are erroneously grouped with plug-in models, leading to inflated adoption figures. [...] The IEA maintains a strict taxonomy, excluding non-plug-in hybrids, which ensures the 23 million figure represents vehicles that can actually displace petroleum through grid charging. Furthermore, the 2026 reporting marks a shift toward “Connected Vehicle Data,” where anonymized telemetry from OEMs provides real-time insights into charging habits and actual electric-mode utilization for PHEVs—a critical metric for verifying environmental claims.",
+   "matched_sub_queries": [
+    "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers"
+   ],
+   "rank": 5
+  },
+  {
+   "id": "E8",
+   "url": "https://www.iea.org/reports/global-ev-outlook-2024/outlook-for-electric-mobility#abstract",
+   "domain": "iea.org",
+   "title": "Outlook for electric mobility - Global EV Outlook 2024 - IEA",
+   "content": "# Outlook for electric mobility\n## Vehicle outlook by mode\n### Electric vehicle sales by region and scenario, 2030 and 2035\nThere are, however, differences by region. China, Europe and the United States, -- the largest vehicle and EV markets today – all have both ambitious targets and ambitious policies to achieve those targets. This is well illustrated by the extremely small gap between electric car sales in the STEPS and in the APS in 2030. [...] Of these, 525 million are electric PLDVs, with only 7% being LCVs.\n\nChina is set to remain the leading region for electric LDV sales in the STEPS, though its share in global sales is expected to shrink from almost 60% in 2023 to around 40% in 2030 and 2035. [...] The relative decline in China’s global share is due in part to the United States nearly doubling its share of global electric LDV sales to around one-fifth in both 2030 and 2035, thanks to a combination of policy efforts and industry ramp-up (see below). Despite strong growth in electric LDV sales in the STEPS, Europe’s share of global sales remains broadly stable through 2035, at around 25%.",
+   "matched_sub_queries": [
+    "Global electric vehicle sales estimates and European market share for 2024 published by the IEA"
+   ],
+   "rank": 8
+  },
+  {
+   "id": "E9",
+   "url": "https://rhomotion.com/news/over-17-million-evs-sold-in-2024-record-year",
+   "domain": "rhomotion.com",
+   "title": "Over 17 million EVs sold in 2024 - Record Year  - Rho Motion",
+   "content": "# Over 17 million EVs sold in 2024 - Record Year\nSnapshot electric vehicle sales in 2024 vs 2023\n* Global: 17.1 million, +25%\n* China: 11 million, +40%\n* EU & EFTA & UK: 3.0 million, -3%\n* USA & Canada: 1.8 million, +9%\n* Rest of World: 1.3 million, +27% [...] \nRho Motion Data Manager, Charles Lester, commented: “After the record-breaking year in 2023 for EV sales we entered 2024 with some optimism about the market despite headwinds. While overall the global market has boomed, growing by a quarter over the year, the regional disparities have also grown. Europe’s market has shrunk 3% and China’s grown by 40%.” [...] EU & EFTA & UK\n\nThe EU & EFTA & UK market finished 2024 down by 3% after selling over 300,000 EV units in December 2024. Despite being down overall in 2024, the European market increased by 12% month-on-month and by 1% year-on-year. The UK market had the most battery electric vehicle (BEV) sales with over 400,000 units sold, surpassing Germany’s YTD sales towards the end of the year.",
+   "matched_sub_queries": [
+    "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion"
+   ],
+   "rank": 9
+  },
+  {
+   "id": "E11",
+   "url": "https://ev-volumes.com/news/ev/is-europes-ev-decline-impacting-market-forecasts",
+   "domain": "ev-volumes.com",
+   "title": "Is Europe’s EV decline impacting market forecasts?",
+   "content": "# Is Europe’s EV decline impacting market forecasts?\n## About the author\nEV Volumes has reduced its forecast for Europe’s light-vehicle market in 2024. It now expects growth of 2.4% across the continent by the end of the year, down from the 2.6% forecast in June 2024.\n\nAt almost 15.1 million units, this falls far short of the 18 million light vehicles registered in Europe in 2019. Moreover, EV Volumes does not see the European market returning to this level during the current forecast horizon, up to 2035. [...] \n## EV declines ahead\nConsidering these market trends and tariffs, EV Volumes forecasts that European EV sales will fall 2.5% year on year in 2024. This equates to 3.07 million unit deliveries.\n\nThis equates to only 20.4% of all light-vehicle sales. This is lower than the 21.4% share achieved in 2023, and even the 20.7% gained in 2022. [...] \n## Tough times for electric LCVs\nEV Volumes now forecasts that the EV share of the LCV market will decrease from 7.5% in 2023 to 6.6% in 2024. This will be followed by an increase to 9.8% in 2025, and 51.6% in 2030. Long term, the 2035 ZEV mandate will further accelerate the transition to pure-electric LCVs.",
+   "matched_sub_queries": [
+    "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion"
+   ],
+   "rank": 11
+  },
+  {
+   "id": "E12",
+   "url": "https://ev-volumes.com/news/ev/growth-forecast-for-european-ev-market-despite-incentive-impact",
+   "domain": "ev-volumes.com",
+   "title": "https://ev-volumes.com/news/ev/growth-forecast-for-european-ev-market-despite-incentive-impact/",
+   "content": "# Growth forecast for European EV market despite incentive impact\n## EV growth expected\nFor 2024, EV Volumes expects European EV deliveries to grow by 18% year on year. This equates to 3.7 million new models. This is despite the anticipated lacklustre growth of the wider light-vehicle market. EVs will account for around a quarter of all light-vehicle sales. [...] PHEVs are also forecast to improve in 2024, with 5.9% growth. The technology offers a stepping-stone between ICE and BEV technologies, something that may be attractive to buyers. In addition, the removal of incentives for all-electric models in Germany means they have lost their price advantage over PHEVs. This could benefit the plug-in hybrid powertrain in the coming months. [...] \n\n## Market momentum slows\nCompared to the previous EV Volumes forecast, the 2024 EV volume and share expectations for Europe have been slightly reduced. Although the outlook for total European light-vehicle deliveries has increased, the net effect is not positive enough to balance out the negative influences.",
+   "matched_sub_queries": [
+    "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion"
+   ],
+   "rank": 12
+  }
+ ],
+ "response": {
+  "claims": [
+   {
+    "claim": "IEA reported global electric vehicle sales exceeded 17 million in 2024.",
+    "sub_query": "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+    "supporting_ids": [
+     "E2"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "IEA reported European market share of electric cars was about one in five of new car sales in 2024.",
+    "sub_query": "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+    "supporting_ids": [
+     "E2"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "Rho Motion reported global EV sales of 17.1 million in 2024, a 25% increase year‑on‑year.",
+    "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+    "supporting_ids": [
+     "E9"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "Rho Motion reported EU, EFTA and UK EV sales of 3.0 million in 2024, a 3% decline year‑on‑year.",
+    "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+    "supporting_ids": [
+     "E9"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "EV‑Volumes forecast European EV deliveries of 3.07 million in 2024, representing 20.4% of light‑vehicle sales.",
+    "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+    "supporting_ids": [
+     "E11"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "forecast",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "EV‑Volumes forecast European EV share around a quarter (≈25%) of light‑vehicle sales for 2024.",
+    "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+    "supporting_ids": [
+     "E12"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "forecast",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "Methodological differences such as inclusion of PHEVs and varying definitions cause discrepancies between IEA and tracker EV sales numbers.",
+    "sub_query": "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+    "supporting_ids": [
+     "E5",
+     "E1"
+    ],
+    "contradicting_ids": [],
+    "status": "consistent",
+    "note": "",
+    "data_basis": "unknown",
+    "answer_type": "explanation"
+   },
+   {
+    "claim": "IEA defines electric cars to include both battery‑electric and plug‑in hybrid vehicles, affecting share calculations.",
+    "sub_query": "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+    "supporting_ids": [
+     "E1"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "unknown",
+    "answer_type": "explanation"
+   }
+  ],
+  "conflicts": [],
+  "uncovered_sub_queries": [],
+  "overall_reliability": "high",
+  "summary": "s"
+ }
+}

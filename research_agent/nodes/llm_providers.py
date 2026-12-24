@@ -35,7 +35,7 @@ PROVIDER_REGISTRY: Dict[str, ProviderConfig] = {
     "gemini": ProviderConfig(
         provider_name="gemini",
         env_var="GOOGLE_API_KEY",
-        default_model="gemini-3.6-flash",
+        default_model="gemini-3.5-flash-lite",
         base_url=None,
         is_openai_compatible=False,
         default_timeout=45.0,
