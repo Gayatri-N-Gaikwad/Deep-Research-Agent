@@ -15,7 +15,6 @@ from research_agent.nodes.sufficiency_check import (
     count_open_issues_with_history,
     dropped_contradicted_claims,
     extract_triggers,
-    finalize_refinement_stop,
     report_regression_components,
     score_report,
     sufficiency_check,
@@ -421,18 +420,11 @@ def test_fingerprint_stability_and_no_progress_at_max_1_and_max_2(monkeypatch):
     assert out0["stop_reason"] is None
     assert out0["trigger_fingerprints"] == [fp_a]
 
-    # Iteration 1 with same fingerprint stops as no_progress under MAX_ITERATIONS=2 and MAX_ITERATIONS=1
+    # A reworded report that improves no sub-query stops as no_progress under MAX_ITERATIONS=2 and MAX_ITERATIONS=1
     for max_it in (2, 1):
         monkeypatch.setattr(refinement_config, "MAX_ITERATIONS", max_it)
         out1 = sufficiency_check(
-            _state_with(
-                r_b,
-                sub_queries=["sq1", "sq2"],
-                iteration_count=1,
-                last_changed_count=2,
-                trigger_fingerprints=out0["trigger_fingerprints"],
-                loop_started_at=10.0,
-            ),
+            {**out0, "verification_report": r_b, "iteration_count": 1, "last_changed_count": 2},
             clock=lambda: 15.0,
         )
         assert out1["stop_reason"] == "no_progress"
@@ -440,7 +432,7 @@ def test_fingerprint_stability_and_no_progress_at_max_1_and_max_2(monkeypatch):
         assert len(out1["unresolved_issues"]) == 2
 
 
-def test_wall_clock_budget_and_loop_started_at_set_once():
+def test_wall_clock_budget_and_loop_started_at_set_once(monkeypatch):
     """14. Injected clock past budget stops with time_budget_exhausted; under budget continues; loop_started_at set once."""
     report = VerificationReport(
         claims=[_make_claim("Conflict", "sq1", "contradicted", supporting_ids=["E1"], contradicting_ids=["E2"])],
@@ -449,6 +441,7 @@ def test_wall_clock_budget_and_loop_started_at_set_once():
         overall_reliability="low",
         summary="Conflict.",
     )
+    monkeypatch.setattr(refinement_config, "MAX_ITERATIONS", 2)
     # First call sets loop_started_at = 1000.0
     out0 = sufficiency_check(_state_with(report, iteration_count=0), clock=lambda: 1000.0)
     assert out0["loop_started_at"] == 1000.0
@@ -540,7 +533,7 @@ def _snapshot(claim: Claim) -> dict[str, object]:
     }
 
 
-def test_report_score_is_uncovered_then_single_source_share_then_consistent_count():
+def test_report_score_is_uncovered_then_sum_of_best_claim_ranks():
     first = VerificationReport(
         claims=[_make_claim("Conflict", "sq1", "contradicted"), _make_claim("Fact", "sq2")],
         conflicts=["Conflict"], uncovered_sub_queries=[], overall_reliability="medium", summary="a",
@@ -549,9 +542,8 @@ def test_report_score_is_uncovered_then_single_source_share_then_consistent_coun
         claims=[_make_claim("Fact 1", "sq1"), _make_claim("Fact 2", "sq2")],
         conflicts=[], uncovered_sub_queries=["sq3"], overall_reliability="high", summary="b",
     )
-    # The contradiction in `first` is not part of the key.
-    assert score_report(first, ["sq1", "sq2"]) == (0, 0.0, -1)
-    assert score_report(tie_break, ["sq1", "sq2", "sq3"]) == (1, 0.0, -2)
+    assert score_report(first, ["sq1", "sq2"]) == (0, -5)
+    assert score_report(tie_break, ["sq1", "sq2", "sq3"]) == (1, -8)
     # The first tuple is better because uncovered coverage is the primary criterion.
     assert score_report(first, ["sq1", "sq2"]) < score_report(
         tie_break, ["sq1", "sq2", "sq3"]
@@ -565,42 +557,34 @@ def test_score_prefers_fewer_uncovered_even_with_more_single_source_claims():
         conflicts=[], uncovered_sub_queries=["sq2"], overall_reliability="low", summary="before",
     )
     after = VerificationReport(
-        claims=[_make_claim(f"S{i}", "sq1", "single_source", ["E1"]) for i in range(6)],
+        claims=[_make_claim(f"S{i}", f"sq{i % 2 + 1}", "single_source", ["E1"]) for i in range(6)],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="after",
     )
     assert score_report(after, ["sq1", "sq2"]) < score_report(before, ["sq1", "sq2"])
 
 
-def test_score_breaks_remaining_ties_by_single_source_share_then_consistency():
-    one_consistent = VerificationReport(
-        claims=[_make_claim("C1", "sq1", "consistent", ["E1", "E2"])],
-        conflicts=[], uncovered_sub_queries=[], overall_reliability="low", summary="one",
-    )
-    more_consistent = VerificationReport(
-        claims=[
-            _make_claim("C1", "sq1", "consistent", ["E1", "E2"]),
-            _make_claim("C2", "sq1", "consistent", ["E1", "E2"]),
-            *[_make_claim(f"S{i}", "sq1", "single_source", ["E1"]) for i in range(5)],
-        ],
-        conflicts=[], uncovered_sub_queries=[], overall_reliability="low", summary="more",
-    )
-    fewer_single = VerificationReport(
-        claims=[
-            _make_claim("C1", "sq1", "consistent", ["E1", "E2"]),
-            _make_claim("C2", "sq1", "consistent", ["E1", "E2"]),
-            _make_claim("S1", "sq1", "single_source", ["E1"]),
-        ],
-        conflicts=[], uncovered_sub_queries=[], overall_reliability="low", summary="fewer",
-    )
-    two_consistent = one_consistent.model_copy(update={"claims": more_consistent.claims[:2]})
-    # Single-source shares: one_consistent 0, fewer_single 1/3, more_consistent 5/7.
-    assert score_report(one_consistent, ["sq1"]) < score_report(fewer_single, ["sq1"])
-    assert score_report(fewer_single, ["sq1"]) < score_report(more_consistent, ["sq1"])
-    # Equal shares: more consistent claims win.
-    assert score_report(two_consistent, ["sq1"]) < score_report(one_consistent, ["sq1"])
+@pytest.mark.parametrize(
+    ("claims", "rank"),
+    [
+        ([("consistent", "none")], 4),
+        ([("single_source", "primary")], 3),
+        ([("single_source", "secondary")], 2),
+        ([("contradicted", "none")], 1),
+        ([], 0),
+        # Only the best claim counts, so splitting a sub-query into finer claims changes nothing.
+        ([("consistent", "none"), *[("single_source", "none")] * 6], 4),
+        ([("single_source", "none")] * 7, 2),
+    ],
+)
+def test_score_ranks_a_sub_query_by_its_best_claim(claims, rank):
+    report = _report([
+        _make_claim(f"C{i}", "sq1", status, ["E1"]).model_copy(update={"source_kind": kind})
+        for i, (status, kind) in enumerate(claims)
+    ])
+    assert score_report(report, ["sq1"]) == (int(rank == 0), -rank)
 
 
-def test_equal_report_tuple_keeps_later_report_and_mentions_tie_in_caveat():
+def test_equal_report_tuple_keeps_the_later_rounds_claims():
     report = VerificationReport(
         claims=[_make_claim("Consistent fact", "sq1", "consistent", ["E1", "E2"])],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="high", summary="same score",
@@ -610,17 +594,17 @@ def test_equal_report_tuple_keeps_later_report_and_mentions_tie_in_caveat():
         {**first, "verification_report": report, "iteration_count": 1},
         clock=lambda: 11.0,
     )
-    assert later["best_report"] == report
-    assert later["best_report_iteration"] == 1
-    assert later["best_report_tie_break_applied"] is True
-    assert "later report from round 1" in later["verification_report_caveat"]
+    assert later["verification_report"] == report
+    assert later["report_source_rounds"] == {"sq1": 1}
+    assert later["discarded_verification_report"] is None
+    assert later["verification_report_caveat"] is None
 
 
 def test_primary_single_source_is_excluded_but_primary_contradiction_is_not():
     primary_single = _make_claim("IEA reports value", "sq1", "single_source", ["E1"])
-    primary_single = primary_single.model_copy(update={"primary_item_id": "E1"})
+    primary_single = primary_single.model_copy(update={"source_kind": "primary"})
     primary_contradiction = _make_claim("IEA reports contested value", "sq1", "contradicted", ["E1"], ["E2"])
-    primary_contradiction = primary_contradiction.model_copy(update={"primary_item_id": "E1"})
+    primary_contradiction = primary_contradiction.model_copy(update={"source_kind": "primary"})
     report = VerificationReport(
         claims=[primary_single, primary_contradiction], conflicts=["disagreement"],
         uncovered_sub_queries=[], overall_reliability="low", summary="mixed",
@@ -628,7 +612,7 @@ def test_primary_single_source_is_excluded_but_primary_contradiction_is_not():
     assert [issue.type for issue in build_unresolved_issues(report, ["sq1"])] == ["contradicted"]
     assert [issue.type for issue in extract_triggers(report, ["sq1"])] == ["contradicted"]
     assert report_regression_components(report, ["sq1"]) == (0, 1)
-    assert score_report(report, ["sq1"]) == (0, 0.0, 0)
+    assert score_report(report, ["sq1"]) == (0, -3)
 
 
 def test_vanished_contradiction_remains_open_across_rounds():
@@ -656,57 +640,25 @@ def test_vanished_contradiction_remains_open_across_rounds():
     assert len(extract_triggers(report, ["sq1", "sq2"], dropped)) == 1
 
 
-def test_regressed_gate_restores_best_report_and_keeps_cited_ids_in_store():
-    baseline = VerificationReport(
-        claims=[_make_claim("Stable fact", "sq2", "consistent", ["E1", "E2"])],
-        conflicts=[], uncovered_sub_queries=[],
-        overall_reliability="high", summary="Best so far.",
-    )
-    candidate = VerificationReport(
-        claims=[_make_claim("Stable fact", "sq2", "consistent", ["E1", "E2"])],
-        conflicts=[], uncovered_sub_queries=["sq1"],
-        overall_reliability="medium", summary="Less coverage than before.",
-    )
-    first_state = sufficiency_check(
-        _state_with(baseline, evidence_store=[_make_evidence_item("E1"), _make_evidence_item("E2")]),
-        clock=lambda: 10.0,
-    )
-    history = [{
-        "iteration": 1,
-        "open_issues_before": 0,
-        "uncovered_count_before": 0,
-        "contradicted_count_before": 0,
-        "uncovered_count_after": 1,
-        "contradicted_count_after": 0,
-        "claims_before": [_snapshot(claim) for claim in baseline.claims],
-        "claims_after": [_snapshot(claim) for claim in candidate.claims],
-    }]
-    state = {
-        **first_state,
-        "verification_report": candidate,
-        "iteration_count": 1,
-        "last_changed_count": 1,
-        "trigger_fingerprints": ["uncovered:other"],
-        "refinement_history": history,
-    }
-
-    out = sufficiency_check(state, clock=lambda: 11.0)
-    assert out["stop_reason"] == "regressed"
-    assert out["verification_report"] == baseline
-    assert out["best_report"] == baseline
-    assert out["best_report_iteration"] == 0
-    assert "round 0" in out["verification_report_caveat"]
-    assert "uncovered sub-queries rose from 0 to 1" in out["verification_report_caveat"]
-    store_ids = {item.id for item in out["evidence_store"]}
-    assert all(
-        evidence_id in store_ids
-        for claim in out["verification_report"].claims
-        for evidence_id in [*claim.supporting_ids, *claim.contradicting_ids]
-    )
-    assert out["unresolved_issues"] == []
+def test_round_that_loses_a_sub_query_keeps_its_claims_and_cited_ids_in_store():
+    baseline = _report([
+        _make_claim("Fact one", "sq1", "single_source", ["E1"]),
+        _make_claim("Fact two", "sq2", "single_source", ["E2"]),
+    ])
+    candidate = _report([_make_claim("Fact two again", "sq2", "single_source", ["E2"])], uncovered=["sq1"])
+    _, out = _run_two_gates(baseline, candidate, store=[_make_evidence_item("E1"), _make_evidence_item("E2")])
+    assert out["stop_reason"] == "no_progress"
+    assert [c.claim for c in out["verification_report"].claims] == ["Fact one", "Fact two again"]
+    assert out["verification_report"].uncovered_sub_queries == []
+    assert out["report_source_rounds"] == {"sq1": 0, "sq2": 1}
+    assert "rounds 0, 1" in out["verification_report_caveat"]
+    _assert_cited_ids_in_store(out)
+    assert [i.type for i in out["unresolved_issues"]] == ["single_source", "single_source"]
 
 
-def test_improving_report_updates_best_without_regression():
+@pytest.mark.parametrize(("max_iterations", "expected_stop"), [(2, None), (1, "budget_exhausted")])
+def test_improving_report_continues_until_the_iteration_budget(monkeypatch, max_iterations, expected_stop):
+    monkeypatch.setattr(refinement_config, "MAX_ITERATIONS", max_iterations)
     baseline = VerificationReport(
         claims=[_make_claim("Contested", "sq1", "contradicted", ["E1"], ["E2"])],
         conflicts=["Contested"], uncovered_sub_queries=[], overall_reliability="low", summary="Before.",
@@ -734,19 +686,18 @@ def test_improving_report_updates_best_without_regression():
         }],
     }
     out = sufficiency_check(current, clock=lambda: 11.0)
-    assert out["stop_reason"] is None
+    assert out["stop_reason"] == expected_stop
     assert out["verification_report"] == improved
-    assert out["best_report"] == improved
-    assert out["best_report_iteration"] == 1
+    assert out["report_source_rounds"] == {"sq1": 1, "sq2": 1}
 
 
 def test_ev_coverage_gain_with_more_single_source_claims_is_not_regression_and_wins():
     before = VerificationReport(
         claims=[_make_claim(f"Old {i}", "sq1", "single_source", ["E1"]) for i in range(2)],
-        conflicts=[], uncovered_sub_queries=["sq1"], overall_reliability="low", summary="before",
+        conflicts=[], uncovered_sub_queries=["sq2"], overall_reliability="low", summary="before",
     )
     after = VerificationReport(
-        claims=[_make_claim(f"New {i}", "sq1", "single_source", ["E1"]) for i in range(6)],
+        claims=[_make_claim(f"New {i}", f"sq{i % 2 + 1}", "single_source", ["E1"]) for i in range(6)],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="after",
     )
     first = sufficiency_check(_state_with(before), clock=lambda: 10.0)
@@ -755,7 +706,7 @@ def test_ev_coverage_gain_with_more_single_source_claims_is_not_regression_and_w
         "verification_report": after,
         "iteration_count": 1,
         "last_changed_count": 1,
-        "trigger_fingerprints": ["uncovered:sq1"],
+        "trigger_fingerprints": ["uncovered:sq2"],
         "refinement_history": [{
             "iteration": 1,
             "uncovered_count_before": 1,
@@ -767,15 +718,16 @@ def test_ev_coverage_gain_with_more_single_source_claims_is_not_regression_and_w
         }],
     }
     out = sufficiency_check(current, clock=lambda: 11.0)
-    assert out["stop_reason"] != "regressed"
-    assert out["best_report"] == after
-    assert out["best_report_iteration"] == 1
+    assert out["stop_reason"] == "budget_exhausted"
+    assert out["verification_report"] == after
+    assert out["report_source_rounds"] == {"sq1": 1, "sq2": 1}
 
 
 @pytest.mark.parametrize(
-    ("new_issue", "expected_stop"), [("contradicted", None), ("uncovered", "regressed")]
+    ("new_issue", "expected_stop"), [("contradicted", None), ("uncovered", "no_progress")]
 )
-def test_new_uncovered_subquery_is_regression_but_new_contradiction_is_not(new_issue, expected_stop):
+def test_new_contradiction_is_progress_but_no_new_coverage_is_not(monkeypatch, new_issue, expected_stop):
+    monkeypatch.setattr(refinement_config, "MAX_ITERATIONS", 2)
     baseline = VerificationReport(
         claims=[_make_claim("Stable", "sq1", "consistent", ["E1", "E2"])],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="high", summary="before",
@@ -804,14 +756,28 @@ def test_new_uncovered_subquery_is_regression_but_new_contradiction_is_not(new_i
     }
     out = sufficiency_check(current, clock=lambda: 11.0)
     assert out["stop_reason"] == expected_stop
-    # The tied report with the new contradiction wins; the less covered report does not.
-    assert out["best_report"] == (candidate if new_issue == "contradicted" else baseline)
+    assert out["verification_report"] == candidate
 
 
-def _run_two_gates(before, after, sub_queries=None):
+def _assert_cited_ids_in_store(state):
+    store_ids = {item.id for item in state["evidence_store"]}
+    cited = {
+        eid for claim in state["verification_report"].claims
+        for eid in [*claim.supporting_ids, *claim.contradicting_ids]
+    }
+    assert cited and cited <= store_ids
+
+
+def _run_two_gates(before, after, sub_queries=None, store=None, ratings=(None, None)):
     """Evaluate the gate on a first report, then on the report from refinement round 1."""
     sub_queries = sub_queries or ["sq1", "sq2"]
-    first = sufficiency_check(_state_with(before, sub_queries=sub_queries), clock=lambda: 10.0)
+    first = sufficiency_check(
+        {
+            **_state_with(before, sub_queries=sub_queries, evidence_store=store),
+            "llm_reliability_rating": ratings[0],
+        },
+        clock=lambda: 10.0,
+    )
     history = [{
         "iteration": 1,
         "claims_before": [_snapshot(claim) for claim in before.claims],
@@ -832,6 +798,7 @@ def _run_two_gates(before, after, sub_queries=None):
             "iteration_count": 1,
             "last_changed_count": 1,
             "refinement_history": history,
+            "llm_reliability_rating": ratings[1],
         },
         clock=lambda: 11.0,
     )
@@ -852,7 +819,7 @@ def test_reworded_and_resolved_contradiction_is_not_carried():
     _, second = _run_two_gates(before, after)
     assert dropped_contradicted_claims(second["refinement_history"], 1) == []
     assert second["stop_reason"] == "sufficient"
-    assert second["unresolved_issues"] == []
+    assert second["unresolved_issues"] == second["carried_conflicts"] == []
 
 
 def test_reworded_and_still_contradicted_is_counted_once():
@@ -875,18 +842,17 @@ def test_vanished_contradiction_is_labelled_not_reverified():
     assert [i.detail for i in second["unresolved_issues"]] == ["contradiction not re-verified"]
 
 
-def test_sufficient_stop_records_current_report_as_best():
-    """A sufficient report is the one shown, even if an earlier report has a better score."""
+def test_sufficient_stop_merges_claims_from_both_rounds():
+    """Round 1 resolves sq2 and does not mention sq1, whose round 0 claim is kept."""
     before = _report([
         _make_claim("Fact A", "sq1"), _make_claim("Fact B", "sq2"),
         _make_claim("Contested", "sq2", "contradicted", ["E1"], ["E2"]),
     ])
-    after = _report([_make_claim("Fact A", "sq2")], reliability="high")
+    after = _report([_make_claim("Fact B again", "sq2")], reliability="high")
     _, second = _run_two_gates(before, after)
     assert second["stop_reason"] == "sufficient"
-    assert second["verification_report"] == after
-    assert second["best_report"] == after
-    assert second["best_report_iteration"] == 1
+    assert [c.claim for c in second["verification_report"].claims] == ["Fact A", "Fact B again"]
+    assert second["report_source_rounds"] == {"sq1": 0, "sq2": 1}
 
 
 def _worse_second_round():
@@ -902,37 +868,39 @@ def _worse_second_round():
     return before, after
 
 
-def test_restored_report_carries_conflicts_from_discarded_report():
+def test_merged_report_carries_conflicts_from_the_unused_round():
     before, after = _worse_second_round()
     _, out = _run_two_gates(before, after)
-    assert out["stop_reason"] == "regressed"
-    assert out["verification_report"] == before
+    assert out["stop_reason"] == "no_progress"
+    assert out["verification_report"].claims == before.claims
     assert out["discarded_verification_report"] == after
     assert [(c.type, c.sub_query, c.target, c.detail, c.evidence_ids) for c in out["carried_conflicts"]] == [
-        ("contradicted", "sq1", "New conflict", "from round 1, not in the restored report", ["E3", "E4"]),
+        ("contradicted", "sq1", "New conflict", "from round 1, not in the final report", ["E3", "E4"]),
     ]
+    assert out["verification_report"].overall_reliability == "low"
     assert out["carried_conflicts"][0] in out["unresolved_issues"]
     assert [i.target for i in out["unresolved_issues"]] == ["Old conflict", "New conflict"]
 
 
-def test_conflict_identical_to_restored_report_is_not_carried_twice():
+def test_conflict_in_both_rounds_is_not_carried_twice():
     before, after = _worse_second_round()
     after.claims.append(_make_claim("old  CONFLICT", "sq2", "contradicted", ["E1"], ["E2"]))
     _, out = _run_two_gates(before, after)
-    assert out["verification_report"] == before
+    assert [c.claim for c in out["verification_report"].claims] == ["Stable fact", "old  CONFLICT"]
     assert [c.target for c in out["carried_conflicts"]] == ["New conflict"]
 
 
 def test_no_discarded_report_when_latest_report_is_kept():
     contested = _report([_make_claim("Conflict", "sq1", "contradicted", ["E1"], ["E2"])])
     _, out = _run_two_gates(contested, contested)
+    assert out["verification_report"] == contested
     assert out["stop_reason"] == "no_progress"
     assert out["discarded_verification_report"] is None
     assert out["carried_conflicts"] == []
 
 
 def test_conflict_unverified_in_latest_discarded_round_is_still_carried():
-    """A conflict found in round 1 and not re-verified in round 2 survives restoring round 0."""
+    """A conflict found in round 1 and not re-verified in round 2 is still open."""
     before, middle = _worse_second_round()
     _, state = _run_two_gates(before, middle)
     last = _report([], uncovered=["sq1", "sq2"])
@@ -941,11 +909,141 @@ def test_conflict_unverified_in_latest_discarded_round_is_still_carried():
         "claims_before": [_snapshot(c) for c in middle.claims],
         "claims_after": [],
     }]
-    out = finalize_refinement_stop(
+    out = sufficiency_check(
         {**state, "verification_report": last, "iteration_count": 2, "refinement_history": history},
-        "budget_exhausted",
+        clock=lambda: 12.0,
     )
+    assert out["stop_reason"] == "no_progress"
     assert out["discarded_verification_report"] == last
     assert [(c.target, c.detail) for c in out["carried_conflicts"]] == [
         ("New conflict", "contradiction not re-verified"),
     ]
+
+
+@pytest.mark.parametrize("sub_queries", [[], ["", "  "]])
+def test_empty_plan_never_stops_as_sufficient(sub_queries):
+    out = sufficiency_check(
+        _state_with(_report([], reliability="unverified"), sub_queries=sub_queries),
+        clock=lambda: 10.0,
+    )
+    assert out["stop_reason"] == "empty_plan"
+
+
+def test_first_report_rating_is_saved_and_shown_when_its_claims_are_kept():
+    before, after = _worse_second_round()
+    first = sufficiency_check(
+        {**_state_with(before), "llm_reliability_rating": "medium"}, clock=lambda: 10.0
+    )
+    assert first["stop_reason"] is None
+    assert first["llm_ratings_by_round"] == {0: "medium"}
+
+    second = sufficiency_check(
+        {
+            **first,
+            "verification_report": after,
+            "llm_reliability_rating": "high",
+            "iteration_count": 1,
+            "last_changed_count": 1,
+            "refinement_history": [{
+                "iteration": 1, "uncovered_count_before": 0, "uncovered_count_after": 1,
+                "claims_before": [_snapshot(c) for c in before.claims],
+                "claims_after": [_snapshot(c) for c in after.claims],
+            }],
+        },
+        clock=lambda: 11.0,
+    )
+    assert second["stop_reason"] == "no_progress"
+    assert second["verification_report"].claims == before.claims
+    assert second["llm_ratings_by_round"] == {0: "medium", 1: "high"}
+    assert second["llm_reliability_rating"] == "medium"
+
+
+def test_claims_from_a_middle_round_use_that_rounds_rating():
+    report = _report([_make_claim("Conflict", "sq1", "contradicted", ["E1"], ["E2"])])
+    empty = _report([], uncovered=["sq1", "sq2"])
+    out = sufficiency_check(
+        {
+            **_state_with(empty, iteration_count=2),
+            "reports_by_round": {0: empty, 1: report},
+            "llm_ratings_by_round": {0: "low", 1: "medium"},
+            "llm_reliability_rating": "high",
+        },
+        clock=lambda: 10.0,
+    )
+    assert out["verification_report"] == report
+    assert out["llm_ratings_by_round"] == {0: "low", 1: "medium", 2: "high"}
+    assert out["llm_reliability_rating"] == "medium"
+
+
+@pytest.mark.parametrize("kind", ["none", "secondary"])
+def test_unverified_primary_is_not_exempt_from_the_gate(kind):
+    claim = _make_claim("IEA reports value", "sq1", "single_source", ["E1"]).model_copy(
+        update={"primary_item_id": "E1", "source_kind": kind}
+    )
+    report = _report([claim], reliability="medium")
+    assert [t.type for t in extract_triggers(report, ["sq1"])] == ["single_source"]
+    assert score_report(report, ["sq1"]) == (0, -2)
+
+
+def test_verifier_warnings_follow_the_rounds_used():
+    before, after = _worse_second_round()
+    before.warnings.append("warning from round 0")
+    after.warnings.append("warning from round 1")
+    _, out = _run_two_gates(before, after)
+    assert out["verification_warnings"] == [
+        "warning from round 0", "contradicted by round 1 evidence: Stable fact",
+    ]
+
+
+def test_new_contradiction_blocks_sufficient_and_warns_on_the_kept_claim():
+    before = _report([_make_claim("Sales were 14M", "sq1"), _make_claim("Gap", "sq2", "single_source", ["E1"])])
+    after = _report([
+        _make_claim("Sales were 17M", "sq1", "contradicted", ["E3"], ["E4"]), _make_claim("Filled", "sq2"),
+    ])
+    store = [_make_evidence_item(f"E{i}") for i in range(1, 5)]
+    _, out = _run_two_gates(before, after, store=store)
+    assert out["stop_reason"] == "budget_exhausted"
+    assert [c.claim for c in out["verification_report"].claims] == ["Sales were 14M", "Filled"]
+    assert [(i.type, i.target, i.detail) for i in out["unresolved_issues"]] == [
+        ("contradicted", "Sales were 17M", "from round 1, not in the final report"),
+    ]
+    assert "contradicted by round 1 evidence: Sales were 14M" in out["verification_warnings"]
+    assert out["verification_report"].overall_reliability == "low"
+    assert out["discarded_verification_report"] == after
+    _assert_cited_ids_in_store(out)
+    # The refinement planner derives its triggers from the same history.
+    dropped = dropped_contradicted_claims(out["refinement_history"])
+    assert [t.target for t in extract_triggers(out["verification_report"], ["sq1", "sq2"], dropped)] == [
+        "Sales were 17M"
+    ]
+
+
+def test_contradiction_resolved_by_a_weaker_later_claim_is_removed_with_a_warning():
+    """Round 0's better claim is kept, but not the conflict beside it that round 1 no longer finds."""
+    before = _report([_make_claim("Fact", "sq1"), _make_claim("Contested", "sq1", "contradicted", ["E1"], ["E2"])])
+    after = _report([_make_claim("Fact again", "sq1", "single_source", ["E1"])])
+    _, out = _run_two_gates(before, after, sub_queries=["sq1"], ratings=("high", "high"))
+    assert out["stop_reason"] == "sufficient"
+    assert [c.claim for c in out["verification_report"].claims] == ["Fact"]
+    assert out["carried_conflicts"] == []
+    assert out["verification_warnings"] == ["contradiction from round 0 was not found again in round 1: Contested"]
+    assert out["verification_report"].overall_reliability == "high"
+
+
+def test_merged_reliability_starts_from_the_lowest_rating_of_the_rounds_used():
+    before = _report([_make_claim("Fact one", "sq1")], uncovered=["sq2"])
+    after = _report([_make_claim("Fact two", "sq2")], uncovered=["sq1"])
+    before.conflicts.append("round 0 conflict")
+    after.warnings.append("round 1 warning")
+    _, out = _run_two_gates(before, after, ratings=("high", "medium"))
+    merged = out["verification_report"]
+    assert out["stop_reason"] == "sufficient"
+    assert merged.uncovered_sub_queries == []
+    # Each round alone was capped at low for its missing sub-query.
+    assert merged.overall_reliability == out["llm_reliability_rating"] == "medium"
+    assert merged.conflicts == ["round 0 conflict"]
+    assert merged.warnings == ["round 1 warning"]
+
+
+def test_one_refinement_round_by_default():
+    assert refinement_config.MAX_ITERATIONS == 1

@@ -170,14 +170,14 @@ Deep-Research-Agent/
 
 The deep refinement loop exposes these named stop reasons in `ResearchState.stop_reason` and the CLI:
 
-- `sufficient`: no refinement triggers remain.
+- `sufficient`: no refinement triggers remain, including the requirements below.
+- `empty_plan`: the gate received no sub-queries, so nothing was researched.
 - `unverified_after_retry`: verification remained unverified after another pass.
 - `no_new_evidence`: a refinement search added no usable evidence.
-- `no_progress`: the same unresolved trigger set remains without evidence changes.
+- `no_progress`: the round did not improve the merged report's score.
 - `budget_exhausted`: the refinement iteration cap was reached.
 - `time_budget_exhausted`: the wall-clock budget was reached.
 - `no_new_queries`: the planner returned no usable new queries.
 - `planner_failed`: refinement planning failed.
 - `search_failed`: refinement search failed.
 - `reverification_failed`: verification after a refinement round failed.
-- `regressed`: the report scored worse than the best report and left more sub-queries uncovered. A newly found contradiction is never a regression.

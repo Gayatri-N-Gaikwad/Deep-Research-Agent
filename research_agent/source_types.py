@@ -12,28 +12,31 @@ USER_GENERATED_DOMAINS = (
     "quora.com",
     "reddit.com",
     "x.com",
+    "twitter.com",
     "tiktok.com",
 )
 
 
-def _host(domain: str) -> str:
+def normalize_host(domain: str) -> str:
+    """Return the lowercase host of a domain or URL, without a leading 'www.'."""
     value = str(domain or "").strip().lower().rstrip(".")
     if "://" in value:
         value = urlsplit(value).hostname or ""
     return value.removeprefix("www.")
 
 
-def _matches_domain_or_subdomain(host: str, root: str) -> bool:
+def host_matches_domain(host: str, root: str) -> bool:
+    """Match the whole host or one of its subdomains, never a substring."""
     return host == root or host.endswith(f".{root}")
 
 
 def classify_source(domain: str) -> str:
     """Classify a hostname as government/academic, user generated, or other."""
-    host = _host(domain)
+    host = normalize_host(domain)
     if not host:
         return "other"
 
-    if any(_matches_domain_or_subdomain(host, root) for root in USER_GENERATED_DOMAINS):
+    if any(host_matches_domain(host, root) for root in USER_GENERATED_DOMAINS):
         return "user_generated"
 
     labels = host.split(".")

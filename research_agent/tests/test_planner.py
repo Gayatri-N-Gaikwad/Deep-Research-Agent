@@ -152,3 +152,54 @@ def test_retry_once_and_raise_planner_error():
 
     assert runnable.call_count == 2
     assert "Planner failed after 1 retry" in str(exc_info.value)
+
+
+class _SequencePlannerLLM:
+    """Return each plan in turn and record the messages of every call."""
+
+    def __init__(self, *sub_query_lists):
+        self.plans = [ResearchPlan(plan="Plan.", sub_queries=sqs) for sqs in sub_query_lists]
+        self.calls = []
+
+    def with_structured_output(self, schema):
+        return self
+
+    def invoke(self, messages):
+        self.calls.append(messages)
+        return self.plans.pop(0)
+
+
+INVALID_SUB_QUERY_LISTS = [
+    pytest.param([], id="empty"),
+    pytest.param(["only one"], id="one"),
+    pytest.param(["a", "b", "c", "d"], id="four"),
+    pytest.param(["Same query", "  same   QUERY "], id="duplicates"),
+    pytest.param(["a", "", "   "], id="blanks"),
+]
+
+
+@pytest.mark.parametrize("invalid", INVALID_SUB_QUERY_LISTS)
+def test_invalid_sub_query_count_retries_once_with_correction(invalid):
+    llm = _SequencePlannerLLM(invalid, [" first ", "second"])
+    result = planner({"raw_query": "Q"}, llm=llm)
+    assert result["sub_queries"] == ["first", "second"]
+    assert len(llm.calls) == 2
+    assert "2 to 3 distinct, non-empty sub-queries" in llm.calls[1][-1]["content"]
+    assert len(llm.calls[1]) == len(llm.calls[0]) + 1
+
+
+@pytest.mark.parametrize("invalid", INVALID_SUB_QUERY_LISTS)
+def test_invalid_sub_query_count_twice_raises_planner_error(invalid):
+    llm = _SequencePlannerLLM(invalid, invalid)
+    with pytest.raises(PlannerError, match="2 to 3 distinct"):
+        planner({"raw_query": "Q"}, llm=llm)
+    assert len(llm.calls) == 2
+
+
+def test_sub_query_bounds_are_config_constants(monkeypatch):
+    from research_agent import refinement_config
+
+    assert (refinement_config.MIN_SUB_QUERIES, refinement_config.MAX_SUB_QUERIES) == (2, 3)
+    monkeypatch.setattr(refinement_config, "MAX_SUB_QUERIES", 4)
+    llm = _SequencePlannerLLM(["a", "b", "c", "d"])
+    assert len(planner({"raw_query": "Q"}, llm=llm)["sub_queries"]) == 4

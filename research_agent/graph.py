@@ -7,10 +7,10 @@ from typing import Any, Optional
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from research_agent.nodes.cross_verification import cross_verification
+from research_agent.nodes.cross_verification import cross_verification, select_first_pass
 from research_agent.nodes.difficulty_router import difficulty_router
 from research_agent.nodes.direct_answer import direct_answer
-from research_agent.nodes.evidence_store import evidence_store_node, select_for_verification
+from research_agent.nodes.evidence_store import evidence_store_node
 from research_agent.nodes.hybrid_retrieval import hybrid_retrieval
 from research_agent.nodes.planner import planner
 from research_agent.nodes.query_understanding import query_understanding
@@ -47,14 +47,17 @@ def timed_search_tracks(state: ResearchState) -> ResearchState:
 
 def timed_cross_verification(state: ResearchState) -> ResearchState:
     """Log the deterministic first-pass selection, then let the verifier select as usual."""
-    selected, _uncovered = select_for_verification(
+    selected, organization_pins = select_first_pass(
         state.get("evidence_store", []) or [],
         state.get("sub_queries", []) or [],
+        state.get("raw_query", "") or "",
     )
     shown_ids = [item.id for item in selected]
     logger.info(
-        "cross_verification first pass shown_to_verifier=%s stability_pinned=[] new_evidence_pinned=[]",
+        "cross_verification first pass shown_to_verifier=%s stability_pinned=[] new_evidence_pinned=[] "
+        "organization_pinned=%s",
         shown_ids,
+        organization_pins,
     )
     return _timed_first_pass_node("verification", cross_verification, state)
 

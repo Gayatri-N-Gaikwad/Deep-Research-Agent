@@ -11,6 +11,8 @@ from research_agent.nodes.evidence_store import (
     _merge_unique,
     adapt_deep_results,
     add_evidence,
+    extract_domain,
+    normalize_url,
 )
 from research_agent.nodes.hybrid_retrieval import hybrid_retrieval
 from research_agent.nodes.search_tracks import (
@@ -19,8 +21,10 @@ from research_agent.nodes.search_tracks import (
     search_single_track,
 )
 from research_agent.nodes.sufficiency_check import finalize_refinement_stop
+from research_agent.organization_config import organization_owns_domain, organizations_named_in
 from research_agent.refinement_models import RefinementQuery, RefinementRecord
 from research_agent.state import EvidenceItem, RankedEvidenceItem, ResearchState
+from research_agent.url_rules import is_listing_page
 
 logger = logging.getLogger(__name__)
 
@@ -108,11 +112,38 @@ def run_refinement_searches(
     return merged
 
 
+def _order_for_cap(
+    items: Sequence[RankedEvidenceItem],
+    organizations: Sequence[str],
+) -> tuple[list[RankedEvidenceItem], list[RankedEvidenceItem]]:
+    """Order one query's items for its cap: named organizations first, then by semantic score.
+
+    Returns the ordered items and those beyond REFINEMENT_MAX_PER_ORGANIZATION.
+    """
+    by_score = sorted(items, key=lambda item: -float(item.get("semantic_score", 0.0)))
+    owned: list[RankedEvidenceItem] = []
+    others: list[RankedEvidenceItem] = []
+    over_cap: list[RankedEvidenceItem] = []
+    counts = dict.fromkeys(organizations, 0)
+    for item in by_score:
+        domain = extract_domain(normalize_url(item.get("source_url", "")))
+        owner = next((org for org in organizations if organization_owns_domain(org, domain)), None)
+        if owner is None:
+            others.append(item)
+        elif counts[owner] < refinement_config.REFINEMENT_MAX_PER_ORGANIZATION:
+            counts[owner] += 1
+            owned.append(item)
+        else:
+            over_cap.append(item)
+    return [*owned, *others], over_cap
+
+
 def _rank_new_batch_with_diagnostics(
     results: Sequence[EvidenceItem],
     refinement_plan: Sequence[RefinementQuery],
     embedding_model=None,
     bm25_cls=None,
+    organizations: Sequence[str] = (),
 ) -> tuple[list[RankedEvidenceItem], list[dict[str, object]]]:
     """Rank, threshold, cap, and interleave new results with per-item diagnostics.
 
@@ -148,6 +179,10 @@ def _rank_new_batch_with_diagnostics(
                 dropped_items.append(_item_score_record(rq.query, item, "below_semantic_threshold"))
             else:
                 eligible.append(item)
+        eligible, over_organization_cap = _order_for_cap(eligible, organizations)
+        dropped_items.extend(
+            _item_score_record(rq.query, item, "over_organization_cap") for item in over_organization_cap
+        )
         kept = eligible[: refinement_config.REFINEMENT_TOP_N_PER_QUERY]
         for item in eligible[refinement_config.REFINEMENT_TOP_N_PER_QUERY :]:
             dropped_items.append(_item_score_record(rq.query, item, "over_per_query_cap"))
@@ -172,12 +207,13 @@ def _rank_new_batch_with_diagnostics(
 
 
 def _item_score_record(query: str, item: dict, disposition: str) -> dict[str, object]:
-    """Return a concise, serializable score record for CLI/audit history."""
+    """Return a concise, serializable record for CLI/audit history (score None if never scored)."""
+    score = item.get("semantic_score")
     return {
         "query": query,
         "url": item.get("source_url", ""),
         "title": item.get("title", ""),
-        "semantic_score": float(item.get("semantic_score", 0.0)),
+        "semantic_score": None if score is None else float(score),
         "disposition": disposition,
     }
 
@@ -312,21 +348,29 @@ def refinement_search(
             "round_timings": {**prior_timings, "search": elapsed_s},
         }, "search_failed")
 
+    listing_pages = [item for item in raw_results if is_listing_page(item.get("source_url", ""))]
+    results = [item for item in raw_results if item not in listing_pages]
     ranked_batch, item_diagnostics = _rank_new_batch_with_diagnostics(
-        raw_results,
+        results,
         refinement_plan,
         embedding_model=embedding_model,
         bm25_cls=bm25_cls,
+        organizations=organizations_named_in(
+            "\n".join([state.get("raw_query", "") or "", *sub_queries, *(rq.query for rq in refinement_plan)])
+        ),
     )
     adapted_items = adapt_deep_results(
         ranked_batch,
-        raw_evidence=raw_results,
+        raw_evidence=results,
         clock=clock,
     )
     query_to_target = {rq.query: rq.target_sub_query for rq in refinement_plan}
     tagged_items = tag_target_sub_query(adapted_items, query_to_target)
     kept_items = [item for item in item_diagnostics if item["disposition"] == "kept"]
-    dropped_items = [item for item in item_diagnostics if item["disposition"] != "kept"]
+    dropped_items = [
+        *(_item_score_record(item.get("sub_query", ""), item, "listing_page") for item in listing_pages),
+        *(item for item in item_diagnostics if item["disposition"] != "kept"),
+    ]
 
     batch_index = iteration_count + 1
     updated_store = merge_new_evidence(

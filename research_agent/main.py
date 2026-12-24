@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from research_agent.graph import build_graph, get_graph_invoke_config
 from research_agent.nodes.evidence_store import normalize_url
 from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
+from research_agent.nodes.planner import PlannerError
 from research_agent.nodes.sufficiency_check import (
     NOT_REVERIFIED_DETAIL,
     latest_report_round,
@@ -162,24 +163,39 @@ def _claim_cited_ids(snapshot: Any) -> tuple[str, ...]:
 
 def _print_claim(claim: Any, indent: str) -> None:
     """Print one claim line with its cited IDs, then its note if there is one."""
-    primary_label = " [primary]" if _store_field(claim, "primary_item_id", None) else ""
+    source_kind = _store_field(claim, "source_kind", "none")
+    kind_label = "" if source_kind == "none" else f" [{source_kind}]"
     cited = "supporting: " + ",".join(_store_field(claim, "supporting_ids", []) or [])
     contradicting = _store_field(claim, "contradicting_ids", []) or []
     if contradicting:
         cited += " | contradicting: " + ",".join(contradicting)
     status = _store_field(claim, "status", "unknown")
-    print(f"{indent}[{status}]{primary_label} {_store_field(claim, 'claim', '')} ({cited})")
+    basis = _store_field(claim, "data_basis", "unknown")
+    if basis != "unknown":
+        kind_label += f" [{basis}]"
+    for organization, support in (_store_field(claim, "organization_support", {}) or {}).items():
+        if support != "primary":
+            kind_label += f" [{support}: {organization}]"
+    print(f"{indent}[{status}]{kind_label} {_store_field(claim, 'claim', '')} ({cited})")
     note = str(_store_field(claim, "note", "") or "").strip()
     if note:
         print(f"{indent}  note: {note}")
 
 
+def _item_disposition(item: Any) -> str:
+    """Describe a kept or dropped search result by its score, or by its reason if never scored."""
+    score = _store_field(item, "semantic_score", None)
+    if score is None:
+        return str(_store_field(item, "disposition", "not scored"))
+    return f"semantic_score={score:.3f}"
+
+
 def _print_discarded_round(result: dict[str, Any], history: list[Any]) -> None:
-    """Print what restoring an earlier report left behind: carried conflicts and the report."""
+    """Print what the merged report leaves out: carried conflicts and a partly unused latest round."""
     report = result.get("discarded_verification_report")
-    if report is None:
-        return
     carried = result.get("carried_conflicts", []) or []
+    if report is None and not carried:
+        return
     print(f"   Carried Conflicts ({len(carried)}):")
     for issue in carried:
         print(
@@ -189,11 +205,17 @@ def _print_discarded_round(result: dict[str, Any], history: list[Any]) -> None:
         )
     if not carried:
         print("     (None)")
+    if report is None:
+        return
 
     claims = _store_field(report, "claims", []) or []
     uncovered = _store_field(report, "uncovered_sub_queries", []) or []
-    print(f"   Discarded Report (round {latest_report_round(history)}):")
-    print(f"     Overall Reliability: {_store_field(report, 'overall_reliability', 'N/A')}")
+    report_round = latest_report_round(history)
+    llm_rating = (result.get("llm_ratings_by_round") or {}).get(report_round)
+    reliability = _store_field(report, "overall_reliability", "N/A")
+    print(f"   Discarded Report (round {report_round}):")
+    print(f"     Overall Reliability: {reliability}")
+    print(f"     Reliability: {llm_rating or 'N/A'} -> {reliability}")
     print(f"     Claims ({len(claims)}):")
     for claim in claims:
         _print_claim(claim, "       ")
@@ -470,9 +492,8 @@ def pretty_print_state(
         print("-" * 60)
         print(" Verification Report:")
         print(f"   Overall Reliability: {overall_reliability}")
-        source_round = result.get("best_report_iteration")
-        if source_round is not None:
-            print(f"   Final report source round: {source_round}")
+        for sub_query, source_round in (result.get("report_source_rounds") or {}).items():
+            print(f"   Claims from round {source_round}: {sub_query}")
         print(
             "   Reliability: "
             f"{result.get('llm_reliability_rating') or 'N/A'} -> {overall_reliability}"
@@ -550,6 +571,8 @@ def pretty_print_state(
                 print(f"       Shown to verifier: {shown_text}")
                 print(f"       Stability pinned: {', '.join(stability_pins) or '(none)'}")
                 print(f"       New-evidence pinned: {', '.join(new_pins) or '(none)'}")
+                organization_pins = _store_field(rec, "organization_pinned_ids", []) or []
+                print(f"       Organization pinned: {', '.join(organization_pins) or '(none)'}")
                 print(f"       Open issues before: {open_before}")
                 if llm_rating or final_rating:
                     print(f"       Reliability: {llm_rating or 'N/A'} -> {final_rating or 'N/A'}")
@@ -582,7 +605,7 @@ def pretty_print_state(
                 for disposition, items in (("Kept", kept_items), ("Dropped", dropped_items)):
                     if items:
                         details = [
-                            f"{_display_url(_store_field(item, 'url', ''))} (semantic_score={_store_field(item, 'semantic_score', 0.0):.3f})"
+                            f"{_display_url(_store_field(item, 'url', ''))} ({_item_disposition(item)})"
                             for item in items
                         ]
                         print(f"       {disposition} items: " + "; ".join(details))
@@ -602,6 +625,8 @@ def pretty_print_state(
                 i_sq = _store_field(issue, "sub_query", "")
                 i_target = _store_field(issue, "target", "")
                 print(f"     [{i_type}] sub_query={i_sq} | target={_shorten_text(i_target)}")
+                if i_type in ("forecast_only", "missing_organization", "misattributed_source", "unanswered_part"):
+                    print(f"       {_store_field(issue, 'detail', '')}")
         else:
             print("     (None)")
         _print_discarded_round(result, refinement_history)
@@ -693,8 +718,13 @@ def run_cli_session(
                     embedding_status,
                     exc,
                 )
+                headline = (
+                    "Planning Error: could not split this query into sub-queries. No research was run"
+                    if isinstance(exc, PlannerError)
+                    else "Pipeline Error"
+                )
                 print(
-                    f"\nPipeline Error ({query_elapsed:.2f}s): {exc}\n"
+                    f"\n{headline} ({query_elapsed:.2f}s): {exc}\n"
                     f"Embedding Model: {embedding_status}\n"
                     "You can enter another query or type 'exit' to quit.",
                     file=sys.stderr,

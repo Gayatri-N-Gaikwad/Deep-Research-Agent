@@ -16,6 +16,7 @@ from research_agent.nodes.sufficiency_check import (
     verification_warnings_for,
 )
 from research_agent.nodes.refinement_search import snapshot_claims
+from research_agent.organization_config import organization_owns_domain, organizations_named_in
 from research_agent.refinement_models import RefinementRecord
 from research_agent.state import ResearchState
 
@@ -46,6 +47,16 @@ def select_for_reverification(
     return items
 
 
+def _organization_pin_ids(store: Sequence[EvidenceItem], text: str) -> set[str]:
+    """Return the best-ranked items on the domains of organizations named in text."""
+    ordered = sorted(store, key=lambda item: (item.batch_index, item.rank))
+    pinned: set[str] = set()
+    for organization in organizations_named_in(text):
+        owned = [item.id for item in ordered if organization_owns_domain(organization, item.domain)]
+        pinned.update(owned[: refinement_config.REVERIFY_PER_ORGANIZATION])
+    return pinned
+
+
 def select_for_reverification_with_diagnostics(
     store: Sequence[EvidenceItem],
     original_sub_queries: Sequence[str],
@@ -55,16 +66,19 @@ def select_for_reverification_with_diagnostics(
     base_max_items: Optional[int] = None,
     new_per_query: Optional[int] = None,
     hard_max: Optional[int] = None,
+    raw_query: str = "",
 ) -> tuple[list[EvidenceItem], dict[str, list[str]]]:
     """Select re-verification evidence and report the final forced-pin IDs.
 
     Starts from select_for_verification, then force-includes:
       1. Stability pin: IDs cited by prior contradicted and single_source claims.
       2. New-evidence pin: top REVERIFY_NEW_PER_QUERY IDs per refinement query.
+      3. Organization pin: top REVERIFY_PER_ORGANIZATION IDs from the explicit domains of
+         each organization named in the raw query or sub-queries.
 
     Expands the cap by forced items up to REVERIFY_HARD_MAX. When REVERIFY_HARD_MAX
-    is exceeded, drops lowest-ordered non-forced items first, then lowest-ordered
-    pinned-old-only items, and pinned-new items last. Returns items ordered by
+    is exceeded, drops lowest-ordered non-forced items first, then organization-only,
+    then pinned-old-only items, and pinned-new items last. Returns items ordered by
     (batch_index, rank) ascending.
     """
     eff_base_max = (
@@ -106,8 +120,10 @@ def select_for_reverification_with_diagnostics(
         for item in resolved[:eff_new_per_query]:
             pinned_new_ids.add(item.id)
 
+    pinned_org_ids = _organization_pin_ids(store, "\n".join([raw_query, *original_sub_queries]))
+
     combined_ids: set[str] = (
-        {item.id for item in base_selected} | pinned_old_ids | pinned_new_ids
+        {item.id for item in base_selected} | pinned_old_ids | pinned_new_ids | pinned_org_ids
     )
     combined_ordered = sorted(
         (store_by_id[eid] for eid in combined_ids),
@@ -118,11 +134,16 @@ def select_for_reverification_with_diagnostics(
         selected = combined_ordered
     else:
         # Trim excess from lowest-ordered (highest batch_index, rank):
-        # non-forced first, then pinned-old-only, then pinned-new last.
+        # non-forced first, then organization-only, pinned-old-only, and pinned-new last.
         non_forced = [
             item
             for item in reversed(combined_ordered)
-            if item.id not in pinned_old_ids and item.id not in pinned_new_ids
+            if item.id not in pinned_old_ids | pinned_new_ids | pinned_org_ids
+        ]
+        pinned_org_only = [
+            item
+            for item in reversed(combined_ordered)
+            if item.id in pinned_org_ids and item.id not in pinned_old_ids | pinned_new_ids
         ]
         pinned_old_only = [
             item
@@ -135,7 +156,7 @@ def select_for_reverification_with_diagnostics(
             if item.id in pinned_new_ids
         ]
 
-        drop_order = [*non_forced, *pinned_old_only, *pinned_new_ordered]
+        drop_order = [*non_forced, *pinned_org_only, *pinned_old_only, *pinned_new_ordered]
         excess = len(combined_ordered) - eff_hard_max
         dropped_ids = {item.id for item in drop_order[:excess]}
         selected = [item for item in combined_ordered if item.id not in dropped_ids]
@@ -144,6 +165,7 @@ def select_for_reverification_with_diagnostics(
         "shown_to_verifier_ids": [item.id for item in selected],
         "stability_pinned_ids": [item.id for item in selected if item.id in pinned_old_ids],
         "new_evidence_pinned_ids": [item.id for item in selected if item.id in pinned_new_ids],
+        "organization_pinned_ids": [item.id for item in selected if item.id in pinned_org_ids],
     }
     return selected, diagnostics
 
@@ -206,21 +228,25 @@ def refinement_verification(state: ResearchState, llm=None) -> ResearchState:
         original_sub_queries=sub_queries,
         previous_report=previous_report,
         last_new_evidence_ids=last_new_evidence_ids,
+        raw_query=state.get("raw_query", "") or "",
     )
     shown_ids = selection_diagnostics["shown_to_verifier_ids"]
     stability_pin_ids = selection_diagnostics["stability_pinned_ids"]
     new_evidence_pin_ids = selection_diagnostics["new_evidence_pinned_ids"]
+    organization_pin_ids = selection_diagnostics["organization_pinned_ids"]
     open_issues_before = count_open_issues_with_history(
-        previous_report, sub_queries, history, through_iteration=iteration_count
+        previous_report, sub_queries, history, through_iteration=iteration_count,
+        raw_query=state.get("raw_query", "") or "",
     )
     uncovered_before, contradicted_before = report_regression_components(
         previous_report, sub_queries, history, through_iteration=iteration_count
     )
     logger.info(
-        "cross_verification re-verification shown_to_verifier=%s stability_pinned=%s new_evidence_pinned=%s open_issues_before=%d",
+        "cross_verification re-verification shown_to_verifier=%s stability_pinned=%s new_evidence_pinned=%s organization_pinned=%s open_issues_before=%d",
         shown_ids,
         stability_pin_ids,
         new_evidence_pin_ids,
+        organization_pin_ids,
         open_issues_before,
     )
 
@@ -229,6 +255,7 @@ def refinement_verification(state: ResearchState, llm=None) -> ResearchState:
             state,
             llm=llm,
             selected_items=selected_items,
+            pinned_ids=[*stability_pin_ids, *new_evidence_pin_ids, *organization_pin_ids],
         )
         new_report = verified_state["verification_report"]
     except Exception as exc:
@@ -258,6 +285,7 @@ def refinement_verification(state: ResearchState, llm=None) -> ResearchState:
             shown_to_verifier_ids=shown_ids,
             stability_pinned_ids=stability_pin_ids,
             new_evidence_pinned_ids=new_evidence_pin_ids,
+            organization_pinned_ids=organization_pin_ids,
             stop_reason="reverification_failed",
         )
         logger.info(
@@ -304,6 +332,7 @@ def refinement_verification(state: ResearchState, llm=None) -> ResearchState:
         shown_to_verifier_ids=shown_ids,
         stability_pinned_ids=stability_pin_ids,
         new_evidence_pinned_ids=new_evidence_pin_ids,
+        organization_pinned_ids=organization_pin_ids,
         stop_reason=None,
     )
     uncovered_after, contradicted_after = report_regression_components(

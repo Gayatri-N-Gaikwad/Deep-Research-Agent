@@ -28,7 +28,7 @@ from research_agent.main import (
 hybrid_retrieval_module = importlib.import_module("research_agent.nodes.hybrid_retrieval")
 from research_agent.nodes.difficulty_router import DifficultyClassification
 from research_agent.nodes.direct_answer import DirectAnswer
-from research_agent.nodes.planner import ResearchPlan
+from research_agent.nodes.planner import PlannerError, ResearchPlan
 from research_agent.nodes.query_understanding import QueryAnalysis
 from research_agent.state import ResearchState, create_initial_state
 
@@ -155,18 +155,17 @@ def _build_mocked_pipeline_patches(tavily_client: _MockTavilyClient):
                 if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
                     text = text[1:-1]
                 sub_queries.append(text)
-        claims = []
-        if sub_queries:
-            claims.append(
-                Claim(
-                    claim="Verified finding from retrieved sources.",
-                    sub_query=sub_queries[0],
-                    supporting_ids=["E1", "E2"],
-                    contradicting_ids=[],
-                    status="consistent",
-                    note="",
-                )
+        claims = [
+            Claim(
+                claim="Verified finding from retrieved sources.",
+                sub_query=sub_query,
+                supporting_ids=["E1", "E2"],
+                contradicting_ids=[],
+                status="consistent",
+                note="",
             )
+            for sub_query in sub_queries
+        ]
         return VerificationReport(
             claims=claims,
             conflicts=[],
@@ -222,12 +221,11 @@ def test_create_initial_state_initializes_all_query_fields_independently():
     assert state_a["ranked_evidence"] == []
     assert state_a["evidence_store"] == []
     assert state_a["verification_report"] is None
-    assert state_a["best_report"] is None
-    assert state_a["best_report_iteration"] is None
-    assert state_a["best_report_llm_rating"] is None
-    assert state_a["best_report_tie_break_applied"] is False
+    assert state_a["reports_by_round"] == {}
+    assert state_a["report_source_rounds"] == {}
     assert state_a["discarded_verification_report"] is None
     assert state_a["carried_conflicts"] == []
+    assert state_a["llm_ratings_by_round"] == {}
     assert state_a["llm_reliability_rating"] is None
     assert state_a["logged_multi_domain_single_source_claims"] == []
     assert state_a["verification_report_caveat"] is None
@@ -285,17 +283,16 @@ def test_create_initial_state_initializes_all_query_fields_independently():
     state_a["last_refinement_kept_items"].append({"semantic_score": 0.8})
     state_a["last_refinement_dropped_items"].append({"semantic_score": 0.2})
     state_a["last_claims_before"].append({"claim": "snapshot"})
-    state_a["best_report"] = VerificationReport(
+    state_a["reports_by_round"][0] = VerificationReport(
         claims=[], conflicts=[], uncovered_sub_queries=[],
         overall_reliability="high", summary="Best for first query.",
     )
-    state_a["best_report_iteration"] = 2
-    state_a["best_report_llm_rating"] = "medium"
-    state_a["best_report_tie_break_applied"] = True
-    state_a["discarded_verification_report"] = state_a["best_report"]
+    state_a["report_source_rounds"]["sq"] = 0
+    state_a["discarded_verification_report"] = state_a["reports_by_round"][0]
     state_a["carried_conflicts"].append(
         UnresolvedIssue(type="contradicted", sub_query="sq", target="c", detail="from round 1")
     )
+    state_a["llm_ratings_by_round"][0] = "high"
     state_a["llm_reliability_rating"] = "high"
     state_a["logged_multi_domain_single_source_claims"].append("sq|claim")
     state_a["verification_report_caveat"] = "Round 2 restored."
@@ -319,12 +316,11 @@ def test_create_initial_state_initializes_all_query_fields_independently():
     assert state_b["last_refinement_kept_items"] == []
     assert state_b["last_refinement_dropped_items"] == []
     assert state_b["last_claims_before"] == []
-    assert state_b["best_report"] is None
-    assert state_b["best_report_iteration"] is None
-    assert state_b["best_report_llm_rating"] is None
-    assert state_b["best_report_tie_break_applied"] is False
+    assert state_b["reports_by_round"] == {}
+    assert state_b["report_source_rounds"] == {}
     assert state_b["discarded_verification_report"] is None
     assert state_b["carried_conflicts"] == []
+    assert state_b["llm_ratings_by_round"] == {}
     assert state_b["llm_reliability_rating"] is None
     assert state_b["logged_multi_domain_single_source_claims"] == []
     assert state_b["verification_report_caveat"] is None
@@ -605,6 +601,7 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert direct_state["unresolved_issues"] == []
         assert direct_state["discarded_verification_report"] is None
         assert direct_state["carried_conflicts"] == []
+        assert direct_state["llm_ratings_by_round"] == {}
 
         # Shallow state must NOT inherit direct's answer or deep's plan/sub_queries/ranked_evidence
         assert shallow_state["raw_query"] == "shallow: What is the capital of France?"
@@ -631,6 +628,7 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert shallow_state["unresolved_issues"] == []
         assert shallow_state["discarded_verification_report"] is None
         assert shallow_state["carried_conflicts"] == []
+        assert shallow_state["llm_ratings_by_round"] == {}
     finally:
         hybrid_retrieval_module._CACHED_EMBEDDING_MODEL = orig_model
         hybrid_retrieval_module._CACHED_MODEL_NAME = orig_name
@@ -1325,13 +1323,13 @@ def test_deep_cli_shows_first_pass_timings_warnings_and_terminal_branch(capsys):
             claims=[Claim(
                 claim="IEA estimates a value.", sub_query="IEA estimate",
                 supporting_ids=["E1"], status="single_source", note="",
-                primary_item_id="E1",
+                primary_item_id="E1", source_kind="primary",
             )], conflicts=["Source figures differ"], uncovered_sub_queries=[],
             overall_reliability="low", summary="Mixed.",
         ),
-        "best_report_iteration": 1,
+        "report_source_rounds": {"IEA estimate": 1},
         "llm_reliability_rating": "high",
-        "stop_reason": "regressed",
+        "stop_reason": "no_progress",
         "refinement_history": [RefinementRecord(
             iteration=1, queries=["check IEA"], triggers_addressed=["IEA estimate"],
             new_evidence_ids=["E2"], items_added=1, items_retagged=0,
@@ -1339,15 +1337,15 @@ def test_deep_cli_shows_first_pass_timings_warnings_and_terminal_branch(capsys):
         )],
         "first_pass_timings": {"search": 1.2, "verification": 2.3},
         "verification_warnings": ["conflicts_without_contradicted_claims"],
-        "verification_report_caveat": "Best verification report from round 1 restored after stop: regressed.",
+        "verification_report_caveat": "Final report combines claims from rounds 0, 1.",
     }
     pretty_print_state(state)
     output = capsys.readouterr().out
     assert "Branch Reached: END" in output
     assert "First-Pass Timings (s): search=1.2, verification=2.3" in output
     assert "conflicts_without_contradicted_claims" in output
-    assert "Report Caveat: Best verification report from round 1 restored after stop: regressed." in output
-    assert "Final report source round: 1" in output
+    assert "Report Caveat: Final report combines claims from rounds 0, 1." in output
+    assert "Claims from round 1: IEA estimate" in output
     assert "Reliability: high -> low" in output
     assert "[single_source] [primary] IEA estimates a value." in output
     assert "Reliability: medium -> low" in output
@@ -1436,19 +1434,20 @@ def test_cli_labels_carried_contradiction_as_not_reverified(capsys):
 def test_cli_shows_carried_conflicts_and_discarded_report(capsys):
     carried = UnresolvedIssue(
         type="contradicted", sub_query="sq1", target="New conflict",
-        detail="from round 1, not in the restored report", evidence_ids=["E3", "E4"],
+        detail="from round 1, not in the final report", evidence_ids=["E3", "E4"],
     )
     pretty_print_state({
         **create_initial_state("Q"),
         "difficulty": "deep",
         "sub_queries": ["sq1", "sq2"],
-        "stop_reason": "regressed",
+        "stop_reason": "no_progress",
         "iteration_count": 1,
         "refinement_history": [RefinementRecord(
             iteration=1, items_added=1, items_retagged=0, trigger_fingerprint="fp",
         )],
         "unresolved_issues": [carried],
         "carried_conflicts": [carried],
+        "llm_ratings_by_round": {0: "medium", 1: "high"},
         "discarded_verification_report": VerificationReport(
             claims=[Claim(claim="New conflict", sub_query="sq1", supporting_ids=["E3"],
                           contradicting_ids=["E4"], status="contradicted", note="3 vs 4")],
@@ -1457,8 +1456,80 @@ def test_cli_shows_carried_conflicts_and_discarded_report(capsys):
     })
     out = capsys.readouterr().out
     assert "Carried Conflicts (1):" in out
-    assert "sub_query=sq1 | target=New conflict | note: from round 1, not in the restored report" in out
+    assert "sub_query=sq1 | target=New conflict | note: from round 1, not in the final report" in out
     discarded = out.split("Discarded Report (round 1):")[1]
     assert "Overall Reliability: low" in discarded
+    assert "Reliability: high -> low" in discarded
     assert "[contradicted] New conflict (supporting: E3 | contradicting: E4)" in discarded
     assert "Uncovered Sub-queries (1):\n       - sq2" in discarded
+
+
+def test_cli_planner_error_shows_clear_message_and_returns_to_prompt(capsys):
+    mock_app = MagicMock()
+    mock_app.invoke.side_effect = [
+        PlannerError("Planner failed after 1 retry"),
+        {**create_initial_state("Next"), "difficulty": "direct", "answer": "Recovered."},
+    ]
+    summary = run_cli_session(app=mock_app, input_fn=_make_mock_inputs(["Bad", "Next", "exit"]))
+    captured = capsys.readouterr()
+    assert "Planning Error" in captured.err
+    assert "Planner failed after 1 retry" in captured.err
+    assert "No research was run" in captured.err
+    assert "Recovered." in captured.out
+    assert (summary["queries_failed"], summary["queries_processed"]) == (1, 1)
+
+
+def test_cli_shows_organization_pins(capsys):
+    pretty_print_state({
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "stop_reason": "budget_exhausted",
+        "refinement_history": [RefinementRecord(
+            iteration=1, items_added=0, items_retagged=0, trigger_fingerprint="x",
+            organization_pinned_ids=["E4", "E5"],
+        )],
+    })
+    assert "Organization pinned: E4, E5" in capsys.readouterr().out
+
+
+def test_cli_shows_reason_for_dropped_items_without_a_score(capsys):
+    pretty_print_state({
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "stop_reason": "no_new_evidence",
+        "refinement_history": [RefinementRecord(
+            iteration=1, items_added=0, items_retagged=0, trigger_fingerprint="x",
+            dropped_items=[
+                {"url": "https://a.com/tag/ev", "semantic_score": None, "disposition": "listing_page"},
+                {"url": "https://b.com/x", "semantic_score": 0.2, "disposition": "below_semantic_threshold"},
+            ],
+        )],
+    })
+    out = capsys.readouterr().out
+    assert "https://a.com/tag/ev (listing_page); https://b.com/x (semantic_score=0.200)" in out
+
+
+def test_cli_labels_secondary_claims(capsys):
+    pretty_print_state({
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "verification_report": VerificationReport(
+            claims=[Claim(claim="JATO reports sales", sub_query="sq", supporting_ids=["E1"],
+                          status="single_source", note="", source_kind="secondary")],
+            conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="s",
+        ),
+    })
+    assert "[single_source] [secondary] JATO reports sales" in capsys.readouterr().out
+
+
+def test_cli_shows_carried_conflicts_when_the_latest_round_was_fully_used(capsys):
+    carried = UnresolvedIssue(
+        type="contradicted", sub_query="sq1", target="Old", detail="contradiction not re-verified",
+    )
+    pretty_print_state({
+        **create_initial_state("Q"), "difficulty": "deep", "stop_reason": "budget_exhausted",
+        "unresolved_issues": [carried], "carried_conflicts": [carried],
+    })
+    out = capsys.readouterr().out
+    assert "Carried Conflicts (1):" in out
+    assert "Discarded Report" not in out

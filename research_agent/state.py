@@ -1,6 +1,6 @@
 """Shared state schema for the research agent pipeline."""
 
-from typing import Literal, Optional, TypedDict
+from typing import Literal, NotRequired, Optional, TypedDict
 
 from research_agent.evidence_models import (
     EvidenceItem as StoreEvidenceItem,
@@ -25,6 +25,7 @@ class EvidenceItem(TypedDict):
         title: The title of the search result.
         content: The text snippet or summary from the search result.
         track_id: The index of the sub-query track (0-indexed).
+        published_date: Publication date, present only when the search result gives one.
     """
 
     sub_query: str
@@ -32,6 +33,7 @@ class EvidenceItem(TypedDict):
     title: str
     content: str
     track_id: int
+    published_date: NotRequired[str]
 
 
 class RankedEvidenceItem(EvidenceItem):
@@ -77,14 +79,14 @@ class ResearchState(TypedDict, total=False):
         ranked_evidence: Deduplicated, dual-signal ranked evidence list (Stage 5 Hybrid Retrieval).
         evidence_store: Normalized, deduplicated EvidenceItem records with stable IDs (Stage 6a).
         verification_report: Cross-verification report produced on deep path (Stage 6b).
-        best_report: Best-scoring verification report seen on the current deep query (Stage 7).
-        best_report_iteration: Refinement iteration that produced best_report.
-        best_report_llm_rating: Raw verifier rating for best_report.
-        best_report_tie_break_applied: Whether the later report won an exact tuple tie.
-        discarded_verification_report: Latest report, kept when an earlier best report is restored instead.
-        carried_conflicts: Contradictions carried over from discarded rounds, not in the restored report.
-        verification_report_caveat: Explanation when the best report is restored after a stop.
-        llm_reliability_rating: Raw rating returned by the most recent verifier call.
+        reports_by_round: Each round's own verification report, by round (0 = first pass); the gate
+            merges them per sub-query into verification_report (Stage 7).
+        report_source_rounds: Round whose claims verification_report uses, by covered sub-query.
+        discarded_verification_report: Latest round's report, kept when not all of its claims were used.
+        carried_conflicts: Open contradictions from other rounds that verification_report does not list.
+        verification_report_caveat: Explanation when the final report is not simply the latest round's.
+        llm_ratings_by_round: Raw verifier rating of every report the gate evaluated, by round (0 = first pass).
+        llm_reliability_rating: Raw verifier rating; after the gate, the lowest of the rounds used.
         logged_multi_domain_single_source_claims: Claim keys already logged in this query.
         iteration_count: Multi-hop reasoning iteration counter.
         refinement_history: Audit records for completed or stopped refinement rounds (Stage 7).
@@ -117,13 +119,12 @@ class ResearchState(TypedDict, total=False):
     ranked_evidence: list[RankedEvidenceItem]
     evidence_store: list[StoreEvidenceItem]
     verification_report: Optional[VerificationReport]
-    best_report: Optional[VerificationReport]
-    best_report_iteration: Optional[int]
-    best_report_llm_rating: Optional[str]
-    best_report_tie_break_applied: bool
+    reports_by_round: dict[int, VerificationReport]
+    report_source_rounds: dict[str, int]
     discarded_verification_report: Optional[VerificationReport]
     carried_conflicts: list[UnresolvedIssue]
     verification_report_caveat: Optional[str]
+    llm_ratings_by_round: dict[int, Optional[str]]
     llm_reliability_rating: Optional[str]
     logged_multi_domain_single_source_claims: list[str]
     iteration_count: int
@@ -160,13 +161,12 @@ def create_initial_state(raw_query: str) -> ResearchState:
         "ranked_evidence": [],
         "evidence_store": [],
         "verification_report": None,
-        "best_report": None,
-        "best_report_iteration": None,
-        "best_report_llm_rating": None,
-        "best_report_tie_break_applied": False,
+        "reports_by_round": {},
+        "report_source_rounds": {},
         "discarded_verification_report": None,
         "carried_conflicts": [],
         "verification_report_caveat": None,
+        "llm_ratings_by_round": {},
         "llm_reliability_rating": None,
         "logged_multi_domain_single_source_claims": [],
         "iteration_count": 0,

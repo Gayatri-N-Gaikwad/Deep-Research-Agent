@@ -1,0 +1,166 @@
+{
+ "raw_query": "Compare global smartphone shipment figures for 2024 from IDC and Counterpoint Research and explain why they differ",
+ "sub_queries": [
+  "IDC global smartphone shipment figures and market analysis for 2024",
+  "Counterpoint Research global smartphone shipment data and market reports for 2024",
+  "Methodological differences between IDC and Counterpoint Research in tracking global smartphone shipments"
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "url": "https://freereports.online/reports/global-smartphone-market",
+   "domain": "freereports.online",
+   "title": "Global Smartphone Market: Shipments, Vendor Share and 2026 Outlook | freereports.online",
+   "content": "# Global Smartphone Market: Shipments, Vendor Share and 2026 Outlook\n## Executive Summary\nIn 2025, by contrast, Counterpoint reported that shipments rose 2% and Apple led with a 20% share.\n\n## Key Numbers\n\n## Charts\n\nShare of worldwide smartphone shipments by company in Q2 2026, IDC final data. Values sum to 100.1% due to rounding.\n- Samsung22.7%\n- Apple20.2%\n- Xiaomi11.3%\n- OPPO10.5%\n- vivo7.7%\n- Others27.7%\n[Source: \\[1\\] IDC](#source-1)\n\nWorldwide smartphone shipments by company in Q2 2026, in million units, IDC final data. [...] \n## Overview\nSmartphone shipments are tracked quarterly by industry trackers such as IDC, Counterpoint, Canalys and Omdia. Their counts differ slightly because of methods, so this report keeps each figure with its tracker. [...] \n## Methodology\nCounterpoint and Omdia figures come from different trackers and should not be mixed with IDC totals [\\[3\\]](#source-3)[\\[4\\]](#source-4).\n\nThe combined Samsung and Apple share (42.9% in Q2 2026 and 35.7% in Q2 2025) is a freereports.online calculation that adds IDC's published vendor shares [\\[1\\]](#source-1). IDC's Q2 2026 vendor shares sum to 100.1% because of rounding.",
+   "matched_sub_queries": [
+    "Methodological differences between IDC and Counterpoint Research in tracking global smartphone shipments"
+   ],
+   "rank": 1
+  },
+  {
+   "id": "E2",
+   "url": "https://techloy.com/the-q1-2026-smartphone-market-was-so-distorted-that-analysts-saw-opposite-realities",
+   "domain": "techloy.com",
+   "title": "The Q1 2026 Smartphone Market Was So Distorted That Analysts Saw Opposite Realities",
+   "content": "- Q1 2026 became one of the most confusing smartphone quarters in recent years, with IDC, Counterpoint, and Omdia all reporting different shipment results for the same market.\n- Counterpoint reported a 3% decline in smartphone shipments, IDC reported a steeper 4.1% decline, while Omdia reported 1% growth.\n- The biggest reason for the conflicting numbers appears to be methodology differences, particularly around how firms measured shipments, channel inventory, and real consumer demand. [...] \nThree of the world’s biggest smartphone research firms looked at the same quarter and somehow saw three different markets. Counterpoint Research says global smartphone shipments dropped 3%, IDC says they are down 4.1%, while Omdia reports a 1% increase.\n\nThree different firms arriving at three different numbers in the same three-month period. This isn’t usually common, as these firms often report similar figures with only slight variation. So how and why is this happening?",
+   "matched_sub_queries": [
+    "Methodological differences between IDC and Counterpoint Research in tracking global smartphone shipments"
+   ],
+   "rank": 2
+  },
+  {
+   "id": "E3",
+   "url": "https://www.idc.com/prodserv/smartphone-%20os-market-share.jsp",
+   "domain": "idc.com",
+   "title": "IDC - Smartphone Market Insights - Home",
+   "content": "# Smartphone Market Insights\n## Worldwide Smartphone Shipments Grew 6.1% in 2024, Despite Macro Challenges according to IDC\nNEEDHAM, Mass., February 11, 2024  – According to historical data from the International Data Corporation (IDC) Worldwide Quarterly Mobile Phone Tracker, global smartphone shipments increased 1.4 % year-over-year to 328.5 million units in the fourth quarter of 2024 (4Q24). This marks the sixth consecutive quarter of shipment growth, closing the whole year with 6.1% growth and 1.24 billion shipments, marking a strong recovery after two challenging years of decline. [...] Transsion placed fourth but tied with vivo for the quarter and with OPPO for the year as competition intensified between the three.\n\n## Top 5 Companies, Worldwide Smartphone Shipments, Market Share, and Year-Over-Year Growth, Q4 2024 (Historical results, shipments in millions of units)\n\n| Company | 4Q24  Shipments | 4Q24  Market Share | 4Q23  Shipments | 4Q23  Market Share | 4Q24/4Q23 Growth |\n| Apple | 77.3 | 23.5% | 80.2 | 24.7% | -3.7% |\n| Samsung | 51.7 | 15.7% | 53.1 | 16.4% | -2.7% | [...] \n## Top 5 Companies, Worldwide Smartphone Shipments, Market Share, and Year-Over-Year Growth, CY 2024 (Historical results, shipments in millions of units)\n\n| Company | 2024  Shipments | 2024  Market Share | 2023  Shipments | 2023  Market Share | 2024/2023 Growth |\n| Apple | 232.5 | 18.8% | 234.3 | 20.1% | -0.8% |\n| Samsung | 223.5 | 18.1% | 226.7 | 19.5% | -1.4% |\n| Xiaomi | 168.4 | 13.6% | 146.0 | 12.5% | 15.4% |\n| Transsion | 106.9 | 8.7% | 94.9 | 8.2% | 12.7% |",
+   "matched_sub_queries": [
+    "IDC global smartphone shipment figures and market analysis for 2024"
+   ],
+   "rank": 3
+  },
+  {
+   "id": "E4",
+   "url": "https://www.idc.com/resource-center/press-releases/worldwide-smartphone-recovery-is-happening-as-shipments-are-forecast-to-grow-2-8-in-2024-according-to-idc",
+   "domain": "idc.com",
+   "title": "Worldwide Smartphone Recovery Is Happening as Shipments Are Forecast to Grow 2.8% in 2024, According to IDC - IDC",
+   "content": "# Worldwide Smartphone Recovery Is Happening as Shipments Are Forecast to Grow 2.8% in 2024, According to IDC\nMost notably, foldable smartphones continue to grow rapidly with year-over-year growth of 37% expected and shipments reaching 25 million in 2024. In addition, artificial intelligence (AI) has quickly become part of the smartphone discussion, sparking new interest in next-gen AI experiences on a handheld device.\n\n“Although total smartphone shipments remain below pre-pandemic levels, the good news is that consumers are willing to pay more for their phones. [...] This will be further fueled by innovations in foldables and the idea of next-gen AI on a device,” said Nabila Popal, research director with IDC’s Mobility and Consumer Device Trackers. “IDC forecasts 170 million next-gen AI smartphones will ship in 2024, representing almost 15% of the total smartphone market and surpassing even AI PCs. Next-gen AI smartphones will grow rapidly beyond 2024 as use cases evolve and industry players continue to push forward the NPU technology.",
+   "matched_sub_queries": [
+    "IDC global smartphone shipment figures and market analysis for 2024"
+   ],
+   "rank": 4
+  },
+  {
+   "id": "E5",
+   "url": "https://rottenwifi.com/apple-and-samsung-neck-and-neck-in-smartphone-sales-with-xiaomi-gaining-attention-not-global-share",
+   "domain": "rottenwifi.com",
+   "title": "Apple and Samsung neck-and-neck in smartphone sales with Xiaomi gaining: 2026 data",
+   "content": "The headline needs one important correction: the cited research measures smartphone shipments, not a single universal definition of consumer sales. IDC’s Q1 table and Counterpoint’s preliminary Q2 release also cover different quarters and use different research methodologies, which explains why the size of the Apple-Samsung gap changes. [...] \n# Key takeaways\n- Xiaomi remained the clear third major global brand, but Xiaomi shipments fell 19.1% year over year in IDC’s Q1 table and declined by double digits in Counterpoint’s preliminary Q2 data.\n- Shipment share is not the same as consumer sell-through, revenue share, profit, or regional leadership, so “smartphone sales” needs a defined metric, period, and geography. [...] \n# Is Xiaomi gaining global smartphone share?\nThe accurate distinction is therefore:\n- Global position: Xiaomi remained third in IDC’s Q1 2026 worldwide shipment table.\n- Global momentum: Xiaomi shipments declined in both the latest IDC Q1 evidence and Counterpoint’s preliminary Q2 evidence.\n- Strategic relevance: Xiaomi remained a major global vendor with a broad value-oriented and connected-device portfolio.\n- Regional momentum: Xiaomi’s performance depended on the country, price segment, channel, and period being measured.",
+   "matched_sub_queries": [
+    "Methodological differences between IDC and Counterpoint Research in tracking global smartphone shipments"
+   ],
+   "rank": 5
+  },
+  {
+   "id": "E6",
+   "url": "https://www.idc.com/resource-center/press-releases/worldwide-smartphone-market-forecast-to-grow-6-2-in-2024-fueled-by-robust-growth-for-android-in-emerging-markets-and-china-according-to-idc",
+   "domain": "idc.com",
+   "title": "Worldwide Smartphone Market Forecast to Grow 6.2% in 2024, Fueled by Robust Growth for Android in Emerging Markets and China, According to IDC - IDC",
+   "content": "NEEDHAM, Mass., November 26, 2024 – Worldwide smartphone shipments are forecast to grow 6.2% year-over-year in 2024 to 1.24 billion units, according to the latest International Data Corporation (IDC) Worldwide Quarterly Mobile Phone Tracker. This strong growth follows two years of steep declines and is fueled by pent-up demand for device upgrades. While 2024 marks a strong rebound, growth is expected to slow to low single digits from 2025 onward, with a 2.6% CAGR (2023-2028).",
+   "matched_sub_queries": [
+    "IDC global smartphone shipment figures and market analysis for 2024"
+   ],
+   "rank": 6
+  },
+  {
+   "id": "E7",
+   "url": "https://counterpointresearch.com/en/reports/market-outlook-smartphone-shipment-and-asp-forecast-by-oem-region-november-2024",
+   "domain": "counterpointresearch.com",
+   "title": "Market Outlook – Smartphone Shipment and ASP Forecast by…",
+   "content": "# Market Outlook – Smartphone Shipment and ASP Forecast by OEM Region, November 2024 Update\n## Highlights\n### Q3 2024 shipments rose 2% YoY\n   \n   Global smartphone shipments increased by 2% YoY in Q3 2024. The report attributes the growth to a recovery in macroeconomic conditions and increased consumer demand.\n2. 02\n### Market expected to grow 4% in 2024\n   \n   Counterpoint expects the smartphone market to grow 4% annually in 2024. This forecast assumes Q4 2024 will have a similar atmosphere to the same period of last year.\n3. 03 [...] \n## Report Details\nOverview:\n\nGlobal smartphone shipments increased by 2% YoY in Q3 2024, thanks to the recovery in macroeconomic conditions and increased consumer demand drove YoY growth in the smartphone market. We expect the smartphone market to grow annually by 4% in 2024, assuming Q4 2024 will have a similar atmosphere to the same period of last year. The overall smartphone ASP is expected to increase by 2% YoY in 2024 and by 4% YoY in 2025, respectively. [...] This report provides the smartphone shipment and ASP forecast by region, brand, and 5G/non-5G for 2024-2028.\n\n## FAQ\n\nVisitor\n\nWhen was this smartphone market outlook published?\n\nThe report was published in November 2024.\n\nWhat time period does the shipment and ASP forecast cover?\n\nThe report provides smartphone shipment and ASP forecasts for 2024-2028.\n\nWhich regions are covered in the smartphone forecast?",
+   "matched_sub_queries": [
+    "Counterpoint Research global smartphone shipment data and market reports for 2024"
+   ],
+   "rank": 7
+  },
+  {
+   "id": "E8",
+   "url": "https://www.counterpointresearch.com/insights/global-smartphone-market-grows-8-yoy-in-q2-2024-asp-reaches-highest-level-in-a-second-quarter",
+   "domain": "counterpointresearch.com",
+   "title": "Global Smartphone Market Grows 8% YoY In Q2 2024; ASP Reaches Highest Level For a Second Quarter",
+   "content": "# Global Smartphone Market Grows 8% YoY In Q2 2024; ASP Reaches Highest Level For a Second Quarter\n* The global smartphone market grew by 8% YoY to reach 289.1 million unit shipments in Q2 2024.\n* Samsung retained the top position globally, accounting for 19% shipment share.\n* Apple’s shipments registered marginal growth in Q2 2024, however, it led the revenues with 42% share.\n* Among the top five OEMs, Xiaomi grew the fastest, registering 27% YoY shipment growth.\n* Global smartphone revenues also grew 8% YoY, while the ASP reached the highest level for a second quarter. [...] \nSeoul, Beijing, Boston, Buenos Aires, Fort Collins, Hong Kong, London, New Delhi, Taipei, Tokyo – August 2, 2024\n\nGlobal smartphone shipments grew 8% YoY in the second quarter of 2024, according to the latest research from Counterpoint’s Market Monitor service. Almost all the regions registered growth, owing to improving consumer sentiment and macroeconomic conditions. This marks the third consecutive quarter posting growth for the global smartphone market. [...] Huawei continued its strong momentum in China which was the major reason for its growth. HONOR gained in CALA and MEA, in addition to having a strong share in China. The Transsion brands, TECNO, itel and Infinix, performed strongly in Eastern Europe, India and MEA. India, CALA and North American markets were the growth drivers for Motorola. OPPO\\ experienced a marginal shipment decline, mostly due to a decline in OnePlus’s shipments. OnePlus is experiencing stiff competition in its key markets.",
+   "matched_sub_queries": [
+    "Counterpoint Research global smartphone shipment data and market reports for 2024"
+   ],
+   "rank": 8
+  },
+  {
+   "id": "E11",
+   "url": "https://counterpointresearch.com/en/reports/market-monitor-oem-shipment-by-region-and-countries-q2-2024",
+   "domain": "counterpointresearch.com",
+   "title": "Market Monitor - OEM Shipment by Region and Countries, Q2…",
+   "content": "# Market Monitor - OEM Shipment by Region and Countries, Q2 2024\n## Highlights\n### Global smartphone market growth\n   \n   The global smartphone market grew 8% YoY to reach 289.1 million unit shipments in Q2 2024.\n2. 02\n### Samsung holds the top global position\n   \n   Samsung retained the top position globally, accounting for a 19% shipment share.\n3. 03\n### Apple leads revenues despite marginal shipment growth\n   \n   Apple's shipments registered marginal growth in Q2 2024, but it led the revenues with a 42% share.\n4. 04 [...] \n## Report Details\n- The global smartphone market grew by 8% YoY to reach 289.1 million unit shipments in Q2 2024.\n- Samsung retained the top position globally, accounting for 19% shipment share.\n- Apple’s shipments registered marginal growth in Q2 2024, however, it led the revenues with 42% share.\n- Among the top five OEMs, Xiaomi grew the fastest, registering 27% YoY shipment growth.\n- Global smartphone revenues also grew 8% YoY, while the ASP reached the highest level for a second quarter. [...] \n\n## FAQ\nVisitor\n\nHow much did global smartphone revenues grow in Q2 2024?\n\nGlobal smartphone revenues grew 8% YoY, and the ASP (average selling price) reached the highest level for a second quarter.\n\nHow many brands and how much of the market does this report series cover?\n\nThe series tracks Smartphone and Feature Phone shipments every quarter for more than 140 brands, covering more than 97% of total device shipments in the industry.",
+   "matched_sub_queries": [
+    "Counterpoint Research global smartphone shipment data and market reports for 2024"
+   ],
+   "rank": 11
+  }
+ ],
+ "response": {
+  "claims": [
+   {
+    "claim": "IDC reported global smartphone shipments of 1.24 billion units in 2024.",
+    "sub_query": "IDC global smartphone shipment figures and market analysis for 2024",
+    "supporting_ids": [
+     "E3"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "IDC forecast global smartphone shipments of 1.24 billion units for 2024.",
+    "sub_query": "IDC global smartphone shipment figures and market analysis for 2024",
+    "supporting_ids": [
+     "E6"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "forecast",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "Counterpoint Research reported global smartphone shipments grew 2 % YoY in Q3 2024.",
+    "sub_query": "Counterpoint Research global smartphone shipment data and market reports for 2024",
+    "supporting_ids": [
+     "E7"
+    ],
+    "contradicting_ids": [],
+    "status": "single_source",
+    "note": "",
+    "data_basis": "actual",
+    "answer_type": "figure"
+   },
+   {
+    "claim": "Methodological differences in channel coverage and inventory measurement cause IDC and Counterpoint shipment figures to diverge.",
+    "sub_query": "Methodological differences between IDC and Counterpoint Research in tracking global smartphone shipments",
+    "supporting_ids": [
+     "E2",
+     "E1"
+    ],
+    "contradicting_ids": [],
+    "status": "consistent",
+    "note": "",
+    "data_basis": "unknown",
+    "answer_type": "explanation"
+   }
+  ],
+  "conflicts": [],
+  "uncovered_sub_queries": [],
+  "overall_reliability": "medium",
+  "summary": "s"
+ }
+}

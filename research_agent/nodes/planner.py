@@ -8,6 +8,7 @@ from typing import Optional
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
+from research_agent import refinement_config, run_cache
 from research_agent.nodes.llm_providers import get_structured_llm_for_provider
 from research_agent.state import ResearchState
 
@@ -19,6 +20,10 @@ logger = logging.getLogger(__name__)
 class PlannerError(RuntimeError):
     """Raised when the planner node fails to generate a research plan after retrying."""
     pass
+
+
+class _SubQueryCountError(ValueError):
+    """Raised when a plan does not have the required number of usable sub-queries."""
 
 
 class ResearchPlan(BaseModel):
@@ -76,6 +81,21 @@ def get_structured_llm(llm=None):
     return get_structured_llm_for_provider("gemini", ResearchPlan)
 
 
+def _validated_sub_queries(sub_queries: list[str]) -> list[str]:
+    """Strip sub-queries, drop blanks and duplicates, and require the configured count."""
+    distinct: dict[str, str] = {}
+    for sub_query in sub_queries:
+        text = " ".join(sub_query.split())
+        if text:
+            distinct.setdefault(text.casefold(), text)
+    low, high = refinement_config.MIN_SUB_QUERIES, refinement_config.MAX_SUB_QUERIES
+    if not low <= len(distinct) <= high:
+        raise _SubQueryCountError(
+            f"Expected {low} to {high} distinct, non-empty sub-queries, got {len(distinct)}."
+        )
+    return list(distinct.values())
+
+
 def planner(state: ResearchState, llm=None) -> ResearchState:
     """Decompose a deep research query into a research plan and 2-3 sub-queries.
 
@@ -83,7 +103,8 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
     gemini-3.6-flash with structured output, and returns updated ResearchState
     with 'plan' and 'sub_queries' populated.
 
-    Retries once on LLM failure or malformed output before raising PlannerError.
+    Retries once on LLM failure, malformed output, or a sub-query count outside the
+    configured bounds before raising PlannerError. Extra sub-queries are never cut.
 
     Args:
         state: The current ResearchState dictionary.
@@ -99,6 +120,10 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
     raw_query = state.get("raw_query")
     if not raw_query or not str(raw_query).strip():
         raise ValueError("ResearchState 'raw_query' must be a non-empty string.")
+
+    cached = run_cache.load("plan", raw_query)
+    if cached is not None:
+        return {**state, **cached}
 
     intent = state.get("intent", "")
     entities = state.get("entities", [])
@@ -119,6 +144,7 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
     structured_llm = get_structured_llm(llm=llm)
 
     last_error: Optional[Exception] = None
+    correction: list[dict[str, str]] = []
     max_attempts = 2  # 1 initial attempt + 1 retry
 
     for attempt in range(max_attempts):
@@ -131,28 +157,29 @@ def planner(state: ResearchState, llm=None) -> ResearchState:
         )
         attempt_start = time.perf_counter()
         try:
-            result = structured_llm.invoke(messages)
+            result = structured_llm.invoke([*messages, *correction])
             if isinstance(result, dict):
                 result = ResearchPlan(**result)
             elif not isinstance(result, ResearchPlan):
                 raise ValueError(f"Unexpected response format from structured LLM: {type(result)}")
 
+            sub_queries = _validated_sub_queries(result.sub_queries)
             attempt_elapsed = time.perf_counter() - attempt_start
             logger.info(
                 "Planner attempt %d/%d succeeded in %.3fs (sub_queries=%d).",
                 attempt_num,
                 max_attempts,
                 attempt_elapsed,
-                len(result.sub_queries),
+                len(sub_queries),
             )
-            return {
-                **state,
-                "plan": result.plan,
-                "sub_queries": result.sub_queries,
-            }
+            planned = {"plan": result.plan, "sub_queries": sub_queries}
+            run_cache.save("plan", raw_query, planned)
+            return {**state, **planned}
         except Exception as exc:
             attempt_elapsed = time.perf_counter() - attempt_start
             last_error = exc
+            if isinstance(exc, _SubQueryCountError):
+                correction = [{"role": "user", "content": f"Your previous plan was rejected: {exc} Return a corrected plan."}]
             logger.exception(
                 "Planner attempt %d/%d failed after %.3fs (%s): %s",
                 attempt_num,

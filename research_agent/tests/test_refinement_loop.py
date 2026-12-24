@@ -22,6 +22,7 @@ from research_agent.nodes.refinement_search import (
     rank_new_batch,
     refinement_search,
     run_refinement_searches,
+    snapshot_claims,
     tag_target_sub_query,
 )
 from research_agent.nodes.refinement_verification import (
@@ -144,8 +145,8 @@ def test_cross_verification_omitted_selected_items_unchanged_and_supplied_skips_
     assert out_supplied["verification_report"].claims == out_default["verification_report"].claims
 
 
-def test_cross_verification_supplied_items_computes_uncovered_from_whole_store():
-    """2. Unselected sub-query with store evidence is not flagged uncovered; zero-match sub-query is flagged."""
+def test_cross_verification_supplied_items_flags_every_sub_query_without_a_claim():
+    """2. Evidence in the store does not cover a sub-query; only a valid claim does."""
     sub_queries = ["sq1", "sq2", "sq3"]
     store = [
         _make_store_item("E1", "a.com", ["sq1"], rank=1),
@@ -167,7 +168,7 @@ def test_cross_verification_supplied_items_computes_uncovered_from_whole_store()
         "evidence_store": store,
     }
     out = cross_verification(state, llm=_SequenceLLM([llm_report]), selected_items=[store[0]])
-    assert out["verification_report"].uncovered_sub_queries == ["sq3"]
+    assert out["verification_report"].uncovered_sub_queries == ["sq2", "sq3"]
 
 
 def test_cross_verification_supplied_items_rejects_unselected_store_id_and_accepts_supplied():
@@ -344,12 +345,12 @@ def test_rank_new_batch_filters_semantic_scores_and_applies_per_query_cap():
     with patch("research_agent.nodes.refinement_search.hybrid_retrieval", side_effect=scored_for_query):
         kept, diagnostics = _rank_new_batch_with_diagnostics(raw, plan)
     assert len(kept) == 6
-    assert [item["semantic_score"] for item in kept] == [0.40, 0.40, 0.41, 0.41, 0.50, 0.50]
+    assert [item["semantic_score"] for item in kept] == [0.60, 0.60, 0.50, 0.50, 0.41, 0.41]
     assert [(item["semantic_score"], item["disposition"]) for item in diagnostics if item["disposition"] != "kept"] == [
         (0.39, "below_semantic_threshold"),
-        (0.60, "over_per_query_cap"),
+        (0.40, "over_per_query_cap"),
         (0.39, "below_semantic_threshold"),
-        (0.60, "over_per_query_cap"),
+        (0.40, "over_per_query_cap"),
     ]
 
 
@@ -635,10 +636,11 @@ def test_refinement_verification_passes_original_sub_queries_and_records_metrics
     assert rec.uncovered_count_after == 0
     assert rec.contradicted_count_after == 0
     assert rec.llm_rating == "medium"
-    assert rec.final_rating == "medium"
+    assert rec.final_rating == "low"
     assert rec.shown_to_verifier_ids == ["E1", "E2"]
     assert rec.stability_pinned_ids == ["E1"]
     assert rec.new_evidence_pinned_ids == ["E2"]
+    assert rec.organization_pinned_ids == []
     assert rec.timings["planner"] == 0.4
     assert rec.timings["search"] == 0.6
     assert "reverification" in rec.timings
@@ -779,15 +781,20 @@ def test_e2e_uncovered_sub_query_resolved_and_consistent_loop_stops_sufficient()
 
 def test_e2e_contradicted_loop_resolved():
     """13. Contradicted claim on pass 1 resolved by primary source in round 2 -> STOP sufficient."""
-    sqs = ["sq1"]
+    sqs = ["sq1", "sq2"]
     initial_tavily = {
         "sq1": [
             {"url": "https://a.com/1", "title": "A1", "content": "Value is 10"},
             {"url": "https://b.com/2", "title": "B2", "content": "Value is 20"},
-        ]
+        ],
+        # Same page, so sq2 is covered without adding evidence.
+        "sq2": [{"url": "https://a.com/1", "title": "A1", "content": "Value is 10"}],
     }
     r1 = VerificationReport(
-        claims=[Claim(claim="Value is 10", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=["E2"], status="contradicted", note="10 vs 20")],
+        claims=[
+            Claim(claim="Value is 10", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=["E2"], status="contradicted", note="10 vs 20"),
+            Claim(claim="Other fact", sub_query="sq2", supporting_ids=["E1", "E2"], status="consistent", note=""),
+        ],
         conflicts=["10 vs 20"],
         uncovered_sub_queries=[],
         overall_reliability="low",
@@ -802,7 +809,10 @@ def test_e2e_contradicted_loop_resolved():
         "official regulator value": [{"url": "https://gov.org/official", "title": "Official", "content": "Official value is 10"}]
     }
     r2 = VerificationReport(
-        claims=[Claim(claim="Value is 10", sub_query="sq1", supporting_ids=["E1", "E3"], contradicting_ids=[], status="consistent", note="")],
+        claims=[
+            Claim(claim="Value is 10", sub_query="sq1", supporting_ids=["E1", "E3"], contradicting_ids=[], status="consistent", note=""),
+            Claim(claim="Other fact", sub_query="sq2", supporting_ids=["E1", "E2"], status="consistent", note=""),
+        ],
         conflicts=[],
         uncovered_sub_queries=[],
         overall_reliability="high",
@@ -820,8 +830,9 @@ def test_e2e_contradicted_loop_resolved():
     assert final_state["iteration_count"] == 1
 
 
-def test_e2e_changing_problems_terminates_at_budget_exhausted():
+def test_e2e_changing_problems_terminates_at_budget_exhausted(monkeypatch):
     """14. A loop that changes the problem set without becoming clean stops at MAX_ITERATIONS with budget_exhausted."""
+    monkeypatch.setattr(refinement_config, "MAX_ITERATIONS", 2)
     sqs = ["sq1", "sq2"]
     initial_tavily = {
         "sq1": [{"url": "https://a.com/1", "title": "A1", "content": "c1"}],
@@ -875,17 +886,23 @@ def test_e2e_changing_problems_terminates_at_budget_exhausted():
 
 def test_e2e_same_problems_at_iteration_1_stops_no_progress():
     """15. Identical trigger fingerprint after round 1 stops immediately at iteration 1 with no_progress."""
-    sqs = ["sq1"]
-    initial_tavily = {"sq1": [{"url": "https://a.com/1", "title": "A1", "content": "c1"}]}
+    sqs = ["sq1", "sq2"]
+    initial_tavily = {sq: [{"url": "https://a.com/1", "title": "A1", "content": "c1"}] for sq in sqs}
     r0 = VerificationReport(
-        claims=[Claim(claim="C1", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=[], status="single_source", note="")],
+        claims=[
+            Claim(claim="C1", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=[], status="single_source", note=""),
+            Claim(claim="C2", sub_query="sq2", supporting_ids=["E1"], status="single_source", note=""),
+        ],
         conflicts=[],
         uncovered_sub_queries=[],
         overall_reliability="medium",
         summary="s0",
     )
     r1 = VerificationReport(
-        claims=[Claim(claim="C1 reworded", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=[], status="single_source", note="still single")],
+        claims=[
+            Claim(claim="C1 reworded", sub_query="sq1", supporting_ids=["E1"], contradicting_ids=[], status="single_source", note="still single"),
+            Claim(claim="C2 reworded", sub_query="sq2", supporting_ids=["E1"], status="single_source", note=""),
+        ],
         conflicts=[],
         uncovered_sub_queries=[],
         overall_reliability="medium",
@@ -1007,24 +1024,36 @@ def test_recursion_limit_scales_with_max_iterations_6(monkeypatch):
     cfg = get_graph_invoke_config()
     assert cfg["recursion_limit"] == 8 + 4 * 6 + refinement_config.RECURSION_LIMIT_MARGIN
 
-    sqs = [f"sq{i}" for i in range(1, 8)]
-    initial_tavily = {sq: [{"url": f"https://a.com/{sq}", "title": sq, "content": sq}] for sq in sqs}
+    sqs = ["sq1", "sq2", "sq3"]
+    initial_tavily = {sq: [{"url": f"https://{sq}.com/1", "title": sq, "content": sq}] for sq in sqs}
 
-    # Build 7 verification reports (initial + 6 rounds), shifting which sub_query has a contradiction so no_progress never fires
-    verifications = []
-    for round_idx in range(7):
-        claims = []
-        for idx, sq in enumerate(sqs):
-            if idx == round_idx:
-                claims.append(Claim(claim=f"Conflict {round_idx}", sub_query=sq, supporting_ids=["E1"], contradicting_ids=["E2"], status="contradicted", note="c"))
-            else:
-                claims.append(Claim(claim=f"Ok {idx}", sub_query=sq, supporting_ids=["E1", "E2"], contradicting_ids=[], status="consistent", note=""))
-        verifications.append(
-            VerificationReport(claims=claims, conflicts=["c"], uncovered_sub_queries=[], overall_reliability="low", summary="s")
+    # Best rank per sub-query rises every round, so no_progress never fires; sq3 always stays open.
+    statuses = [
+        ("contradicted", None, None),
+        ("contradicted", "contradicted", None),
+        ("contradicted", "contradicted", "contradicted"),
+        ("single_source", "contradicted", "contradicted"),
+        ("single_source", "single_source", "contradicted"),
+        ("consistent", "single_source", "contradicted"),
+        ("consistent", "consistent", "contradicted"),
+    ]
+    verifications = [
+        VerificationReport(
+            claims=[
+                Claim(
+                    claim=f"Claim on {sq}", sub_query=sq, status=status, note="n",
+                    supporting_ids=["E1", "E2"] if status == "consistent" else ["E1"],
+                    contradicting_ids=["E2"] if status == "contradicted" else [],
+                )
+                for sq, status in zip(sqs, round_statuses) if status
+            ],
+            conflicts=["c"], uncovered_sub_queries=[], overall_reliability="low", summary="s",
         )
+        for round_statuses in statuses
+    ]
 
     ref_plans = [
-        RefinementPlan(queries=[RefinementQuery(query=f"rq_round_{i}", trigger="contradicted", target=f"Conflict {i}", target_sub_query=sqs[i], strategy="find_primary_source", rationale="r")])
+        RefinementPlan(queries=[RefinementQuery(query=f"rq_round_{i}", trigger="uncovered" if i < 2 else "contradicted", target="sq3" if i < 2 else "Claim on sq3", target_sub_query="sq3", strategy="reformulate" if i < 2 else "find_primary_source", rationale="r")])
         for i in range(6)
     ]
     ref_tavily = {
@@ -1046,7 +1075,7 @@ def test_recursion_limit_scales_with_max_iterations_6(monkeypatch):
 
 def test_no_new_evidence_advances_iteration_count_but_carried_round_is_the_report_round():
     """iteration_count advances although no report was produced, so 'round N' must not use it."""
-    restored = VerificationReport(
+    merged = VerificationReport(
         claims=[Claim(claim="Stable", sub_query="sq1", supporting_ids=["E1", "E2"], status="consistent", note="")],
         conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="round 0",
     )
@@ -1059,12 +1088,12 @@ def test_no_new_evidence_advances_iteration_count_but_carried_round_is_the_repor
         **create_initial_state("Q"),
         "difficulty": "deep",
         "sub_queries": ["sq1", "sq2"],
-        "verification_report": latest,
-        "best_report": restored,
-        "best_report_iteration": 0,
+        "verification_report": merged,
+        "discarded_verification_report": latest,
         "iteration_count": 1,
         "refinement_history": [RefinementRecord(
             iteration=1, items_added=1, items_retagged=0, trigger_fingerprint="fp",
+            claims_before=snapshot_claims(merged), claims_after=snapshot_claims(latest),
         )],
         "refinement_plan": [RefinementQuery(
             query="rq2", trigger="contradicted", target="Conflict", target_sub_query="sq1",
@@ -1074,6 +1103,174 @@ def test_no_new_evidence_advances_iteration_count_but_carried_round_is_the_repor
     out = refinement_search(state, client=_ScriptedTavily({}), embedding_model=_MockEmbeddingModel())
     assert out["stop_reason"] == "no_new_evidence"
     assert out["iteration_count"] == 2
-    assert out["verification_report"] == restored
+    assert out["verification_report"] == merged
     assert out["discarded_verification_report"] == latest
-    assert [c.detail for c in out["carried_conflicts"]] == ["from round 1, not in the restored report"]
+    assert [c.detail for c in out["carried_conflicts"]] == ["from round 1, not in the final report"]
+
+
+def _organization_pin_store():
+    """Three better-ranked items squeeze out the named organization's items (E4-E6)."""
+    return [
+        _make_store_item("E1", "a.com", ["sq"], rank=1),
+        _make_store_item("E2", "b.com", ["sq"], rank=2),
+        _make_store_item("E3", "notiea.org", ["sq"], rank=3),
+        _make_store_item("E4", "www.iea.org", ["sq"], rank=4),
+        _make_store_item("E5", "iea.blob.core.windows.net", ["sq"], rank=5),
+        _make_store_item("E6", "iea.org", ["sq"], rank=6),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("sub_query", "raw_query", "expected"),
+    [
+        ("sq per the International Energy Agency", "", ["E4", "E5"]),
+        ("sq", "What does the IEA say?", ["E4", "E5"]),
+        ("sq", "Is it a panacea?", []),
+    ],
+)
+def test_named_organization_sources_are_pinned_up_to_two(sub_query, raw_query, expected):
+    store = [item.model_copy(update={"matched_sub_queries": [sub_query]}) for item in _organization_pin_store()]
+    items, diagnostics = select_for_reverification_with_diagnostics(
+        store, [sub_query], None, {}, raw_query=raw_query
+    )
+    assert diagnostics["organization_pinned_ids"] == expected
+    assert [item.id for item in items] == ["E1", "E2", "E3", *expected]
+    assert diagnostics["stability_pinned_ids"] == diagnostics["new_evidence_pinned_ids"] == []
+
+
+def test_organization_pins_drop_after_unpinned_and_before_other_pins():
+    store = [
+        *_organization_pin_store(),
+        _make_store_item("E7", "old.com", ["sq"], rank=7),
+        _make_store_item("E8", "new.com", ["sq"], batch_index=1, rank=1),
+    ]
+    report = VerificationReport(
+        claims=[Claim(claim="C", sub_query="sq", supporting_ids=["E7"], status="single_source", note="")],
+        conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="s",
+    )
+
+    def selected_ids(hard_max):
+        items, _ = select_for_reverification_with_diagnostics(
+            store, ["sq"], report, {"rq": ["E8"]}, raw_query="IEA", hard_max=hard_max
+        )
+        return [item.id for item in items]
+
+    assert selected_ids(4) == ["E4", "E5", "E7", "E8"]
+    assert selected_ids(3) == ["E4", "E7", "E8"]
+    assert selected_ids(2) == ["E7", "E8"]
+
+
+def test_organization_pins_are_recorded_and_logged(caplog):
+    report = VerificationReport(
+        claims=[Claim(claim="C", sub_query="sq", supporting_ids=["E1"], status="single_source", note="")],
+        conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="s",
+    )
+    state = {
+        **create_initial_state("What does the IEA say?"),
+        "sub_queries": ["sq"],
+        "evidence_store": _organization_pin_store(),
+        "verification_report": report,
+    }
+    with caplog.at_level("INFO", logger="research_agent.nodes.refinement_verification"):
+        out = refinement_verification(state, llm=_SequenceLLM([report]))
+        failed = refinement_verification(state, llm=_SequenceLLM([RuntimeError("x"), RuntimeError("x")]))
+    assert out["refinement_history"][0].organization_pinned_ids == ["E4", "E5"]
+    assert failed["refinement_history"][0].organization_pinned_ids == ["E4", "E5"]
+    assert "organization_pinned=['E4', 'E5']" in caplog.text
+
+
+def _listing_state():
+    return {
+        **create_initial_state("Q"),
+        "difficulty": "deep",
+        "sub_queries": ["sq1", "sq2"],
+        "verification_report": VerificationReport(
+            claims=[], conflicts=[], uncovered_sub_queries=["sq1"], overall_reliability="low", summary="gap",
+        ),
+        "refinement_plan": [RefinementQuery(
+            query="rq", trigger="uncovered", target="sq1", target_sub_query="sq1",
+            strategy="reformulate", rationale="r",
+        )],
+    }
+
+
+def test_refinement_search_drops_listing_pages_with_reason():
+    listing = {"url": "https://a.com/tag/ev", "title": "EV tag", "content": "links"}
+    article = {"url": "https://b.com/report", "title": "Report", "content": "facts"}
+    out = refinement_search(
+        _listing_state(), client=_ScriptedTavily({"rq": [listing, article]}), embedding_model=_MockEmbeddingModel()
+    )
+    assert out["stop_reason"] is None
+    assert [item.url for item in out["evidence_store"]] == ["https://b.com/report"]
+    assert out["last_refinement_dropped_items"] == [{
+        "query": "rq", "url": "https://a.com/tag/ev", "title": "EV tag",
+        "semantic_score": None, "disposition": "listing_page",
+    }]
+
+
+def test_only_listing_pages_stop_as_no_new_evidence_and_are_recorded():
+    listing = {"url": "https://a.com/search?q=ev", "title": "Results", "content": "links"}
+    out = refinement_search(
+        _listing_state(), client=_ScriptedTavily({"rq": [listing]}), embedding_model=_MockEmbeddingModel()
+    )
+    assert out["stop_reason"] == "no_new_evidence"
+    assert [item["disposition"] for item in out["refinement_history"][-1].dropped_items] == ["listing_page"]
+
+
+def _cap_order(urls_and_scores, raw_query="What does BNEF say?"):
+    """Run refinement_search on scored results for one query; return kept URLs and drop reasons."""
+    raw = [
+        {"sub_query": "rq", "source_url": url, "title": url, "content": "doc", "track_id": 100}
+        for url, _ in urls_and_scores
+    ]
+    scored = [{**item, "semantic_score": score} for item, (_, score) in zip(raw, urls_and_scores)]
+    state = {**_listing_state(), "raw_query": raw_query}
+    with patch("research_agent.nodes.refinement_search.run_refinement_searches", return_value=raw), \
+         patch("research_agent.nodes.refinement_search.hybrid_retrieval", return_value={"ranked_evidence": scored}):
+        out = refinement_search(state)
+    kept = [item["url"] for item in out["last_refinement_kept_items"]]
+    return kept, {item["url"]: item["disposition"] for item in out["last_refinement_dropped_items"]}
+
+
+NEWS = [("https://n1.com/a", 0.9), ("https://n2.com/a", 0.8), ("https://n3.com/a", 0.7)]
+
+
+@pytest.mark.parametrize("url", [
+    "https://about.bnef.com/x",
+    "https://protect.checkpoint.com/v2/___https:/about.bnef.com/x___.token",
+])
+def test_named_organization_beats_higher_scoring_news_within_the_cap(url):
+    kept, dropped = _cap_order([*NEWS, (url, 0.45)])
+    assert kept == [url, "https://n1.com/a", "https://n2.com/a"]
+    assert dropped == {"https://n3.com/a": "over_per_query_cap"}
+
+
+def test_named_organization_gets_at_most_two_places_per_query():
+    owned = [(f"https://bnef.com/{i}", 0.99 - i / 100) for i in range(3)]
+    kept, dropped = _cap_order([*owned, *NEWS])
+    assert kept == ["https://bnef.com/0", "https://bnef.com/1", "https://n1.com/a"]
+    assert dropped["https://bnef.com/2"] == "over_organization_cap"
+
+
+def test_organization_priority_needs_a_named_organization_and_the_minimum_score():
+    owned = ("https://bnef.com/x", 0.45)
+    assert owned[0] not in _cap_order([*NEWS, owned], raw_query="EV outlook")[0]
+    assert _cap_order([*NEWS, ("https://bnef.com/x", 0.39)])[1]["https://bnef.com/x"] == "below_semantic_threshold"
+
+
+def test_reverification_passes_its_pins_to_the_verifier():
+    """Pinned items must not be shortened by the prompt budget."""
+    report = VerificationReport(
+        claims=[Claim(claim="C", sub_query="sq", supporting_ids=["E1"], status="single_source", note="")],
+        conflicts=[], uncovered_sub_queries=[], overall_reliability="medium", summary="s",
+    )
+    state = {
+        **create_initial_state("What does the IEA say?"), "sub_queries": ["sq"],
+        "evidence_store": _organization_pin_store(), "verification_report": report,
+    }
+    with patch(
+        "research_agent.nodes.refinement_verification.cross_verification",
+        return_value={**state, "verification_report": report},
+    ) as verify:
+        refinement_verification(state)
+    assert set(verify.call_args.kwargs["pinned_ids"]) == {"E1", "E4", "E5"}

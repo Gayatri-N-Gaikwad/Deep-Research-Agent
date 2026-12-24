@@ -9,11 +9,22 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
+IssueType = Literal[
+    "uncovered",
+    "contradicted",
+    "single_source",
+    "forecast_only",
+    "missing_organization",
+    "misattributed_source",
+    "unanswered_part",
+]
+
+
 class RefinementQuery(BaseModel):
     """Single targeted follow-up search query proposed by the Refinement Planner."""
 
     query: str
-    trigger: Literal["uncovered", "contradicted", "single_source"]
+    trigger: IssueType
     target: str
     target_sub_query: str
     strategy: Literal["reformulate", "find_primary_source", "find_corroboration"]
@@ -53,13 +64,14 @@ class RefinementRecord(BaseModel):
     shown_to_verifier_ids: list[str] = Field(default_factory=list)
     stability_pinned_ids: list[str] = Field(default_factory=list)
     new_evidence_pinned_ids: list[str] = Field(default_factory=list)
+    organization_pinned_ids: list[str] = Field(default_factory=list)
     stop_reason: Optional[str] = None
 
 
 class UnresolvedIssue(BaseModel):
     """Open verification issue handed off to Stage 8 Synthesis on any stop."""
 
-    type: Literal["uncovered", "contradicted", "single_source"]
+    type: IssueType
     sub_query: str
     target: str
     detail: str

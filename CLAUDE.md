@@ -10,3 +10,5 @@
   `python -m pytest` (pytest.ini deselects integration tests by default; the explicit form is
   `python -m pytest -m "not integration"`). `-m integration` makes live API calls: never run it.
 - Report files changed and why. Keep code small and readable.
+- Change of instructions: do NOT run git commit, git add, git reset or git push from now on. Leave
+  all changes uncommitted; I will commit after Stage 7 is complete.

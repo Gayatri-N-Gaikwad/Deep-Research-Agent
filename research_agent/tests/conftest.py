@@ -3,6 +3,7 @@
 import pytest
 
 from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
+from research_agent.run_cache import CACHE_DIR_ENV_VAR
 
 # Registry keys, plus Tavily, the disabled Mistral provider, and SDK fallback names.
 API_KEY_ENV_VARS = sorted(
@@ -22,3 +23,4 @@ def blank_api_keys(request, monkeypatch):
         return
     for name in API_KEY_ENV_VARS:
         monkeypatch.setenv(name, "")
+    monkeypatch.setenv(CACHE_DIR_ENV_VAR, "")
