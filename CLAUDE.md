@@ -12,3 +12,4 @@
 - Report files changed and why. Keep code small and readable.
 - Change of instructions: do NOT run git commit, git add, git reset or git push from now on. Leave
   all changes uncommitted; I will commit after Stage 7 is complete.
+- Stages 1-7 are complete and pushed. Stage 8 (synthesis, citations, evaluation) is in progress on feature/stage8-synthesis.
