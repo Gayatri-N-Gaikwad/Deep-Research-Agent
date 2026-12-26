@@ -1,0 +1,619 @@
+{
+  "runs": [
+    {
+      "case": "ev",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_s": 1.78,
+      "tokens": {
+        "input_tokens": 4669,
+        "output_tokens": 707,
+        "total_tokens": 5376,
+        "input_token_details": {},
+        "output_token_details": {
+          "reasoning": 266
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "IEA projects global electric vehicle sales to reach around 17 million units in 2024.",
+            "sub_query": "IEA global electric vehicle sales report 2024 data and methodology",
+            "supporting_ids": [
+              "E11"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "forecast",
+            "answer_type": "figure",
+            "quotes": [
+              {
+                "evidence_id": "E11",
+                "text": "global electric car sales are set to reach around 17 million by the end of the year."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Rho Motion reports 17.1 million global electric vehicle units sold in 2024.",
+            "sub_query": "Rho Motion global electric vehicle sales report 2024 data and methodology",
+            "supporting_ids": [
+              "E2"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [
+              {
+                "evidence_id": "E2",
+                "text": "17.1 million units were sold in 2024."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [
+          "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies",
+          "IEA global electric vehicle sales report 2024 data and methodology",
+          "Rho Motion global electric vehicle sales report 2024 data and methodology"
+        ],
+        "overall_reliability": "medium",
+        "summary": "IEA forecasts about 17 million EV sales for 2024, while Rho Motion records 17.1 million actual sales. No direct methodological evidence is provided to explain any discrepancy.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {
+          "IEA": [
+            "E15"
+          ]
+        },
+        "reasons": []
+      }
+    },
+    {
+      "case": "ev",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 2.77,
+      "tokens": {
+        "input_tokens": 4482,
+        "output_tokens": 442,
+        "total_tokens": 4924,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "The IEA reports that global electric vehicle sales exceeded 17 million units in 2024.",
+            "sub_query": "IEA global electric vehicle sales report 2024 data and methodology",
+            "supporting_ids": [
+              "E15",
+              "E18"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "Mentioned across multiple IEA publication excerpts.",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Rho Motion reports that global electric vehicle sales reached 17.1 million units in 2024, representing a 25% increase compared to 2023.",
+            "sub_query": "Rho Motion global electric vehicle sales report 2024 data and methodology",
+            "supporting_ids": [
+              "E2",
+              "E3"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "Supported by Rho Motion release and citing research coverage.",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [
+          "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+        ],
+        "overall_reliability": "medium",
+        "summary": "Both the IEA and Rho Motion independently report global electric vehicle sales reaching approximately 17 million units in 2024. Detailed methodology comparisons and discrepancy explanations lacked direct conflicting data across the provided evidence.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {},
+        "reasons": []
+      }
+    },
+    {
+      "case": "pc",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_s": 2.64,
+      "tokens": {
+        "input_tokens": 6226,
+        "output_tokens": 1256,
+        "total_tokens": 7482,
+        "input_token_details": {},
+        "output_token_details": {
+          "reasoning": 470
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "IDC reported that 262.7 million PCs were shipped worldwide in 2024.",
+            "sub_query": "global PC shipments 2024 IDC report statistics and findings",
+            "supporting_ids": [
+              "E1"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Gartner reported that 245.3 million PCs were shipped worldwide in 2024.",
+            "sub_query": "global PC shipments 2024 Gartner report statistics and findings",
+            "supporting_ids": [
+              "E3",
+              "E10",
+              "E16"
+            ],
+            "contradicting_ids": [],
+            "status": "consistent",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "IDC forecasted 261.4 million PC shipments for 2024, a 3.7% year‑over‑year increase.",
+            "sub_query": "global PC shipments 2024 IDC report statistics and findings",
+            "supporting_ids": [
+              "E7"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "forecast",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Gartner’s methodology counts desk‑based PCs, notebook PCs and ultramobile premium devices, while IDC uses a similar scope but differs in definitions.",
+            "sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+            "supporting_ids": [
+              "E2",
+              "E6"
+            ],
+            "contradicting_ids": [],
+            "status": "consistent",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "unknown",
+            "answer_type": "explanation",
+            "quotes": [
+              {
+                "evidence_id": "E2",
+                "text": "Market research firms like IDC and Gartner adhere to this scope to ensure comparable shipment data across vendors."
+              },
+              {
+                "evidence_id": "E6",
+                "text": "Gartner: Data includes desk-based PCs, notebook PCs and ultramobile premium (see “Market Definitions and Methodology: Consumer Devices”)."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "The difference between IDC and Gartner’s 2024 PC shipment totals is partly due to IDC including Chromebook shipments, which Gartner excludes.",
+            "sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+            "supporting_ids": [
+              "E19"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "unknown",
+            "answer_type": "explanation",
+            "quotes": [
+              {
+                "evidence_id": "E19",
+                "text": "The slight difference in shipment figures could be explained by IDC including Chromebook shipments and Gartner excluding them."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [],
+        "overall_reliability": "medium",
+        "summary": "IDC and Gartner provide different 2024 PC shipment totals (262.7 M vs 245.3 M) and use slightly different device definitions, causing the discrepancy.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {},
+        "reasons": [
+          {
+            "claim": "Gartner’s methodology counts desk‑based PCs, notebook PCs and ultramobile premium devices, while IDC uses a similar scope but differs in definitions.",
+            "quotes": [
+              {
+                "evidence_id": "E2",
+                "text": "Market research firms like IDC and Gartner adhere to this scope to ensure comparable shipment data across vendors."
+              },
+              {
+                "evidence_id": "E6",
+                "text": "Gartner: Data includes desk-based PCs, notebook PCs and ultramobile premium (see “Market Definitions and Methodology: Consumer Devices”)."
+              }
+            ],
+            "kept": false
+          },
+          {
+            "claim": "The difference between IDC and Gartner’s 2024 PC shipment totals is partly due to IDC including Chromebook shipments, which Gartner excludes.",
+            "quotes": [
+              {
+                "evidence_id": "E19",
+                "text": "The slight difference in shipment figures could be explained by IDC including Chromebook shipments and Gartner excluding them."
+              }
+            ],
+            "kept": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "pc",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 5.82,
+      "tokens": {
+        "input_tokens": 6244,
+        "output_tokens": 664,
+        "total_tokens": 6908,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "IDC reported that 262.7 million PCs were shipped globally in 2024, representing a 1% increase from 2023.",
+            "sub_query": "global PC shipments 2024 IDC report statistics and findings",
+            "supporting_ids": [
+              "E1"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Gartner reported that 245.3 million PCs were shipped globally in 2024, representing a 1.3% increase from 2023.",
+            "sub_query": "global PC shipments 2024 Gartner report statistics and findings",
+            "supporting_ids": [
+              "E3",
+              "E10",
+              "E16"
+            ],
+            "contradicting_ids": [],
+            "status": "consistent",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Differences between IDC and Gartner PC shipment figures arise from how each firm handles workstations, detachables, and channel sell-in.",
+            "sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+            "supporting_ids": [
+              "E5"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "unknown",
+            "answer_type": "explanation",
+            "quotes": [
+              {
+                "evidence_id": "E5",
+                "text": "Every major tracker agrees the year grew high single digits, but the totals diverge by methodology: IDC counted 284.7 million units while Gartner’s math implies roughly 270 million and Omdia landed at 279.5 million - a 15-million-unit spread that reflects how each firm handles workstations, detachables, and channel sell-in."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [],
+        "overall_reliability": "high",
+        "summary": "IDC and Gartner both reported growth in global PC shipments for 2024, with IDC recording 262.7 million units and Gartner recording 245.3 million units. Their totals diverge due to methodological differences such as how each firm handles workstations, detachables, and channel sell-in.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {},
+        "reasons": [
+          {
+            "claim": "Differences between IDC and Gartner PC shipment figures arise from how each firm handles workstations, detachables, and channel sell-in.",
+            "quotes": [
+              {
+                "evidence_id": "E5",
+                "text": "Every major tracker agrees the year grew high single digits, but the totals diverge by methodology: IDC counted 284.7 million units while Gartner’s math implies roughly 270 million and Omdia landed at 279.5 million - a 15-million-unit spread that reflects how each firm handles workstations, detachables, and channel sell-in."
+              }
+            ],
+            "kept": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "control",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_s": 1.67,
+      "tokens": {
+        "input_tokens": 1844,
+        "output_tokens": 993,
+        "total_tokens": 2837,
+        "input_token_details": {},
+        "output_token_details": {
+          "reasoning": 513
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "IEA reported electric car sales exceeded 17 million in 2024.",
+            "sub_query": "IEA and Rho Motion global EV sales 2024",
+            "supporting_ids": [
+              "E1"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Rho Motion reported 17.1 million units sold in 2024.",
+            "sub_query": "IEA and Rho Motion global EV sales 2024",
+            "supporting_ids": [
+              "E2"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "The totals differ because IEA counts only passenger cars, while Rho Motion also includes light‑duty vans.",
+            "sub_query": "why the IEA and Rho Motion totals differ",
+            "supporting_ids": [
+              "E1",
+              "E2"
+            ],
+            "contradicting_ids": [],
+            "status": "consistent",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "unknown",
+            "answer_type": "explanation",
+            "quotes": [
+              {
+                "evidence_id": "E1",
+                "text": "The IEA counts passenger cars only, both battery electric and plug-in hybrid."
+              },
+              {
+                "evidence_id": "E2",
+                "text": "Our totals include passenger cars and light-duty vans."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [],
+        "overall_reliability": "high",
+        "summary": "IEA and Rho Motion provide slightly different 2024 global EV sales figures. The difference stems from IEA counting only passenger cars, whereas Rho Motion also counts light‑duty vans.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {},
+        "reasons": [
+          {
+            "claim": "The totals differ because IEA counts only passenger cars, while Rho Motion also includes light‑duty vans.",
+            "quotes": [
+              {
+                "evidence_id": "E1",
+                "text": "The IEA counts passenger cars only, both battery electric and plug-in hybrid."
+              },
+              {
+                "evidence_id": "E2",
+                "text": "Our totals include passenger cars and light-duty vans."
+              }
+            ],
+            "kept": true
+          }
+        ]
+      }
+    },
+    {
+      "case": "control",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "latency_s": 2.65,
+      "tokens": {
+        "input_tokens": 1348,
+        "output_tokens": 574,
+        "total_tokens": 1922,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      },
+      "error": null,
+      "report": {
+        "claims": [
+          {
+            "claim": "The IEA reports that global electric car sales exceeded 17 million units in 2024.",
+            "sub_query": "IEA and Rho Motion global EV sales 2024",
+            "supporting_ids": [
+              "E1"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "Rho Motion reports that global electric vehicle sales reached 17.1 million units in 2024.",
+            "sub_query": "IEA and Rho Motion global EV sales 2024",
+            "supporting_ids": [
+              "E2"
+            ],
+            "contradicting_ids": [],
+            "status": "single_source",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "actual",
+            "answer_type": "figure",
+            "quotes": [],
+            "organization_support": {},
+            "question_year": null
+          },
+          {
+            "claim": "The IEA counts passenger cars only, whereas Rho Motion includes passenger cars and light-duty vans.",
+            "sub_query": "why the IEA and Rho Motion totals differ",
+            "supporting_ids": [
+              "E1",
+              "E2"
+            ],
+            "contradicting_ids": [],
+            "status": "consistent",
+            "note": "",
+            "primary_item_id": null,
+            "source_kind": "none",
+            "data_basis": "unknown",
+            "answer_type": "explanation",
+            "quotes": [
+              {
+                "evidence_id": "E1",
+                "text": "The IEA counts passenger cars only, both battery electric and plug-in hybrid."
+              },
+              {
+                "evidence_id": "E2",
+                "text": "Our totals include passenger cars and light-duty vans."
+              }
+            ],
+            "organization_support": {},
+            "question_year": null
+          }
+        ],
+        "conflicts": [],
+        "uncovered_sub_queries": [],
+        "overall_reliability": "high",
+        "summary": "Both the IEA and Rho Motion report global EV sales exceeding 17 million in 2024. Their totals differ because the IEA counts only passenger cars, while Rho Motion includes light-duty vans.",
+        "warnings": []
+      },
+      "check": {
+        "invalid_claims": [],
+        "missed_actuals": {},
+        "reasons": [
+          {
+            "claim": "The IEA counts passenger cars only, whereas Rho Motion includes passenger cars and light-duty vans.",
+            "quotes": [
+              {
+                "evidence_id": "E1",
+                "text": "The IEA counts passenger cars only, both battery electric and plug-in hybrid."
+              },
+              {
+                "evidence_id": "E2",
+                "text": "Our totals include passenger cars and light-duty vans."
+              }
+            ],
+            "kept": true
+          }
+        ]
+      }
+    }
+  ]
+}

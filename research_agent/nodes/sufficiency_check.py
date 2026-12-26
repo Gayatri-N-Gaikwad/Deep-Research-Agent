@@ -6,11 +6,15 @@ import time
 from typing import Any, Callable, Optional, Sequence
 
 from research_agent import refinement_config
-from research_agent.data_basis import is_past_forecast
-from research_agent.evidence_models import Claim, VerificationReport
+from research_agent.comparability import metrics_in
+from research_agent.data_basis import claim_years, is_past_forecast
+from research_agent.evidence_models import Claim, EvidenceItem, VerificationReport
+from research_agent.explanation_quotes import gives_reason
+from research_agent.figures import Figure, figures_in, missing_figures, same_figure
 from research_agent.nodes.cross_verification import (
     _RELIABILITY_RANK,
     _apply_reliability_cap,
+    _claim_warnings,
     FIRST_ATTEMPT_WARNING,
 )
 from research_agent.query_requirements import (
@@ -362,7 +366,10 @@ def _claims_worth_adding(
     source_rounds: dict[str, int],
     raw_query: str,
 ) -> list[tuple[int, Claim]]:
-    """Find claims in unused reports that meet an open requirement or show the past forecast."""
+    """Find claims in unused reports that meet an open requirement or show the past forecast.
+
+    A reason without verified quotes is never added.
+    """
     chosen = {normalize_sub_query(sq): n for sq, n in source_rounds.items()}
     kept = list(claims)
     added: list[tuple[int, Claim]] = []
@@ -376,6 +383,8 @@ def _claims_worth_adding(
             sub_query = normalize_sub_query(claim.sub_query)
             if claim.status == "contradicted" or chosen.get(sub_query, n) == n:
                 continue
+            if gives_reason(claim) and not claim.quotes:
+                continue
             is_first_forecast = is_past_forecast(claim) and not any(
                 is_past_forecast(other) and normalize_sub_query(other.sub_query) == sub_query for other in kept
             )
@@ -386,12 +395,62 @@ def _claims_worth_adding(
     return added
 
 
+def _all_in(figures: Sequence[Figure], others: Sequence[Figure]) -> bool:
+    return all(any(same_figure(figure, other) for other in others) for figure in figures)
+
+
+def _is_fuller(earlier: Claim, later: Claim, items: dict[str, EvidenceItem]) -> bool:
+    """Return True when ``earlier`` says the same as ``later``, with more figures, and still holds.
+
+    Same means the same cited sources, status, basis, metric, year and main (first) figure.
+    """
+    mine, theirs = figures_in(earlier.claim), figures_in(later.claim)
+    cited = set(earlier.supporting_ids)
+    metrics, years = metrics_in(earlier.claim), claim_years(earlier)
+    return (
+        earlier.status == later.status != "contradicted"
+        and not earlier.contradicting_ids
+        and earlier.data_basis == later.data_basis
+        and cited == set(later.supporting_ids) and cited <= items.keys()
+        and bool(metrics) and metrics == metrics_in(later.claim)
+        and bool(years) and years == claim_years(later)
+        and bool(mine and theirs) and same_figure(mine[0], theirs[0])
+        and _all_in(theirs, mine) and not _all_in(mine, theirs)
+        # The checks made now: figures in the cited pages, attribution, and support warnings.
+        and not missing_figures(earlier.claim, "\n".join(f"{items[e].title}\n{items[e].content}" for e in cited))
+        and "misattributed" not in earlier.organization_support.values()
+        and len(_claim_warnings(earlier, items)) <= len(_claim_warnings(later, items))
+    )
+
+
+def _with_fuller_claims(
+    claims: Sequence[Claim],
+    earlier_rounds: dict[int, list[Claim]],
+    items: dict[str, EvidenceItem],
+) -> tuple[list[Claim], list[str]]:
+    """Replace claims that an earlier round gave with more figures; return them with warnings."""
+    result, warnings = list(claims), []
+    for index, claim in enumerate(claims):
+        stated = [figure for kept in result for figure in figures_in(kept.claim)]
+        for n in sorted(earlier_rounds, reverse=True):
+            fuller = next((
+                earlier for earlier in earlier_rounds[n]
+                if _is_fuller(earlier, claim, items) and not _all_in(figures_in(earlier.claim), stated)
+            ), None)
+            if fuller is not None:
+                result[index] = fuller
+                warnings.append(f"fuller claim kept from round {n}: {fuller.claim}")
+                break
+    return result, warnings
+
+
 def merge_reports(
     reports_by_round: dict[int, VerificationReport],
     sub_queries: Sequence[str],
     dropped: Sequence[dict[str, Any]] = (),
     llm_ratings: Optional[dict[int, Optional[str]]] = None,
     raw_query: str = "",
+    evidence_store: Sequence[EvidenceItem] = (),
 ) -> tuple[VerificationReport, dict[str, int]]:
     """Assemble the best report per sub-query; return it with each sub-query's source round.
 
@@ -400,7 +459,9 @@ def merge_reports(
     an open contradiction from another round adds a warning to the claims it disputes.
     A claim from another round is added, with a warning, when it meets a requirement of
     raw_query that is otherwise open, or when it is the only forecast shown for a past year.
+    A claim that repeats an earlier one with fewer figures is replaced by the earlier one.
     """
+    items_by_id = {item.id: item for item in evidence_store}
     source_rounds: dict[str, int] = {}
     claims: list[Claim] = []
     merge_warnings: list[str] = []
@@ -430,7 +491,13 @@ def merge_reports(
             if claim["round"] > best
             and normalize_sub_query(claim.get("sub_query")) == normalize_sub_query(sub_query)
         })
-        for claim in by_round[best]:
+        round_claims = by_round[best]
+        if not disputed_in:
+            last_dispute = max((n for n in by_round if any(c.status == "contradicted" for c in by_round[n])), default=-1)
+            earlier_rounds = {n: by_round[n] for n in by_round if last_dispute < n < best}
+            round_claims, fuller_warnings = _with_fuller_claims(round_claims, earlier_rounds, items_by_id)
+            merge_warnings.extend(fuller_warnings)
+        for claim in round_claims:
             if claim.status == "contradicted" and resolved_in is not None:
                 merge_warnings.append(
                     f"contradiction from round {best} was not found again in round {resolved_in}: {claim.claim}"
@@ -605,7 +672,8 @@ def sufficiency_check(
     }
     raw_query = state.get("raw_query", "") or ""
     report, source_rounds = merge_reports(
-        reports_by_round, sub_queries, dropped, ratings_by_round, raw_query=raw_query
+        reports_by_round, sub_queries, dropped, ratings_by_round, raw_query=raw_query,
+        evidence_store=state.get("evidence_store") or [],
     )
     triggers = extract_triggers(report, sub_queries, dropped, raw_query)
     unresolved_count = len(build_unresolved_issues(report, sub_queries, dropped, raw_query))

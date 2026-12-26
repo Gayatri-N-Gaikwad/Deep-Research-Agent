@@ -169,7 +169,7 @@ def requirement_issues(
                     type="forecast_only",
                     sub_query=sub_query,
                     target=", ".join(map(str, sorted(years))),
-                    detail="Only forecasts were found for a year that has ended.",
+                    detail="No claim gives an actual figure for a year that has ended, only forecasts.",
                     evidence_ids=list(dict.fromkeys(
                         eid for claim in claims if is_past_forecast(claim) for eid in claim.supporting_ids
                     )),

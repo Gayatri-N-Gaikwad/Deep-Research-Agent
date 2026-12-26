@@ -243,9 +243,11 @@ def test_create_initial_state_initializes_all_query_fields_independently():
     assert state_a["last_refinement_kept_items"] == []
     assert state_a["last_refinement_dropped_items"] == []
     assert state_a["last_claims_before"] == []
+    assert state_a["direct_confidence"] is None
     assert state_a["stop_reason"] is None
     assert state_a["unresolved_issues"] == []
     assert state_a["answer"] is None
+    assert state_a["final_answer"] is None
 
     # Mutating list/dict fields in state_a must not leak into state_b
     state_a["entities"].append("leaked")
@@ -577,11 +579,15 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert len(deep_state["evidence_store"]) == 4
         assert deep_state["verification_report"] is not None
         assert deep_state["answer"] is None
+        assert deep_state["direct_confidence"] is None
+        assert deep_state["final_answer"] is not None
 
         # Direct state must NOT inherit deep's plan, sub_queries, evidence, ranked_evidence, or evidence_store
         assert direct_state["raw_query"] == "direct: What is photosynthesis?"
         assert direct_state["difficulty"] == "direct"
         assert direct_state["answer"] is not None
+        assert direct_state["direct_confidence"] == "high"
+        assert direct_state["final_answer"].route == "direct"
         assert direct_state["plan"] is None
         assert direct_state["sub_queries"] == []
         assert direct_state["evidence"] == []
@@ -607,6 +613,8 @@ def test_cli_no_state_leakage_across_deep_direct_shallow_sequence(capsys):
         assert shallow_state["raw_query"] == "shallow: What is the capital of France?"
         assert shallow_state["difficulty"] == "shallow"
         assert shallow_state["answer"] is None
+        assert shallow_state["direct_confidence"] is None
+        assert shallow_state["final_answer"].route == "shallow"
         assert shallow_state["plan"] is None
         assert shallow_state["sub_queries"] == []
         assert len(shallow_state["evidence"]) == 2
@@ -849,7 +857,7 @@ def test_pretty_print_state_shallow_displays_evidence_store_without_sub_query_su
 
     assert "STAGE 5" not in out
     assert "Branch Reached: evidence_store" in out
-    assert "Evidence Store (2 raw -> 2 unique):" in out
+    assert "Evidence Store (2 raw -> 2 kept):" in out
     assert "E1 [example.com] Paris Overview (https://www.example.com/paris)" in out
     assert "E2 [example.com] France Facts (https://www.example.com/france)" in out
     assert "Sub-queries matched" not in out

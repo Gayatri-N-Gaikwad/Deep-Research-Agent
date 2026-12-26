@@ -1,0 +1,281 @@
+{
+  "statements": [
+    {
+      "id": "S1",
+      "label": "attributed",
+      "text": "IEA reported global electric vehicle sales exceeded 17 million in 2024.",
+      "sub_query": "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+      "reasons": [],
+      "is_forecast": false,
+      "sources": [
+        "IEA"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E2"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E2": "### Global electric car sales exceeded 17 million in 2024"
+      }
+    },
+    {
+      "id": "S2",
+      "label": "attributed",
+      "text": "IEA reported European market share of electric cars was about one in five of new car sales in 2024.",
+      "sub_query": "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+      "reasons": [],
+      "is_forecast": false,
+      "sources": [
+        "IEA"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E2"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E2": "About one in five new cars sold on the European market was electric in 2024, maintaining the sales share of the previous year."
+      }
+    },
+    {
+      "id": "S3",
+      "label": "attributed",
+      "text": "Rho Motion reported global EV sales of 17.1 million in 2024, a 25% increase year‑on‑year.",
+      "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+      "reasons": [],
+      "is_forecast": false,
+      "sources": [
+        "Rho Motion"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E9"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E9": "* Global: 17.1 million, +25%"
+      }
+    },
+    {
+      "id": "S4",
+      "label": "attributed",
+      "text": "Rho Motion reported EU, EFTA and UK EV sales of 3.0 million in 2024, a 3% decline year‑on‑year.",
+      "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+      "reasons": [],
+      "is_forecast": false,
+      "sources": [
+        "Rho Motion"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E9"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E9": "* EU & EFTA & UK: 3.0 million, -3%"
+      }
+    },
+    {
+      "id": "S5",
+      "label": "attributed",
+      "text": "EV‑Volumes forecast European EV deliveries of 3.07 million in 2024, representing 20.4% of light‑vehicle sales.",
+      "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+      "reasons": [],
+      "is_forecast": true,
+      "sources": [
+        "EV-Volumes"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E11"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E11": "This equates to only 20.4% of all light-vehicle sales. ... This equates to 3.07 million unit deliveries."
+      }
+    },
+    {
+      "id": "S6",
+      "label": "attributed",
+      "text": "EV‑Volumes forecast European EV share around a quarter (≈25%) of light‑vehicle sales for 2024.",
+      "sub_query": "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+      "reasons": [],
+      "is_forecast": true,
+      "sources": [
+        "EV-Volumes"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E12"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E12": "EVs will account for around a quarter of all light-vehicle sales."
+      }
+    },
+    {
+      "id": "S7",
+      "label": "hedged",
+      "text": "Methodological differences such as inclusion of PHEVs and varying definitions cause discrepancies between IEA and tracker EV sales numbers.",
+      "sub_query": "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+      "reasons": [
+        "weak_sources",
+        "secondhand",
+        "wrong_period"
+      ],
+      "is_forecast": false,
+      "sources": [
+        "midapower.com",
+        "elektrikliotomobil.org"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E5",
+        "E1"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E5": "Interpreting the IEA Global EV Outlook 2026: Data and Discrepancies",
+        "E1": "For the separate calculation of annual sales share and the share of vehicles already in use, see our EV sales-versus-fleet worksheet."
+      }
+    },
+    {
+      "id": "S8",
+      "label": "hedged",
+      "text": "IEA defines electric cars to include both battery‑electric and plug‑in hybrid vehicles, affecting share calculations.",
+      "sub_query": "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+      "reasons": [
+        "weak_sources",
+        "secondhand",
+        "wrong_period"
+      ],
+      "is_forecast": false,
+      "sources": [
+        "elektrikliotomobil.org"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E1"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E1": "The IEA’s chart notes define electric cars here to include both battery-electric vehicles (BEVs) and plug-in hybrid electric vehicles (PHEVs)."
+      }
+    },
+    {
+      "id": "S9",
+      "label": "conflict",
+      "text": "Global electric car sales in 2024 were 17.1 million units.",
+      "sub_query": "How many electric cars were sold globally in 2024?",
+      "reasons": [
+        "contradicted",
+        "weak_sources"
+      ],
+      "is_forecast": false,
+      "sources": [
+        "iea-analytics.org"
+      ],
+      "opposing_sources": [
+        "automarketwatch.com"
+      ],
+      "evidence_ids": [
+        "E101"
+      ],
+      "contradicting_ids": [
+        "E102"
+      ],
+      "passages": {
+        "E101": "A year-end market synthesis estimates that global electric car sales, combining battery electric and plug-in hybrid passenger vehicles, reached 17.1 million units in 2024, up 25% from 2023.",
+        "E102": "According to an independent automotive tracker covering 78 countries, total global electric passenger vehicle registrations reached only 14.2 million units in 2024, significantly below earlier 17-million forecasts."
+      }
+    },
+    {
+      "id": "S10",
+      "label": "fact",
+      "text": "BYD's share of global BEV sales in Q4 2024 was 21.4%.",
+      "sub_query": "What was BYD's share of global BEV sales in Q4 2024?",
+      "reasons": [],
+      "is_forecast": false,
+      "sources": [
+        "Counterpoint Research",
+        "electrek.co"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E103",
+        "E104"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E103": "In the fourth quarter of 2024, BYD led global battery-electric vehicle (BEV) deliveries with a 21.4% market share, narrowly ahead of Tesla's 17.9% share during the same period.",
+        "E104": "Industry delivery filings for Q4 2024 confirm BYD captured approximately 21.4% of global pure battery-electric vehicle sales, outpacing Tesla's 17.9% share in the quarter."
+      }
+    },
+    {
+      "id": "S11",
+      "label": "hedged",
+      "text": "Lithium carbonate price declined by approximately 38% in 2024.",
+      "sub_query": "What was the average lithium carbonate price decline in 2024?",
+      "reasons": [
+        "weak_sources"
+      ],
+      "is_forecast": false,
+      "sources": [
+        "benchmarkminerals.com",
+        "fastmarkets.com"
+      ],
+      "opposing_sources": [],
+      "evidence_ids": [
+        "E105",
+        "E106"
+      ],
+      "contradicting_ids": [],
+      "passages": {
+        "E105": "Battery-grade lithium carbonate spot prices fell by 38% across calendar year 2024 as new spodumene supply from Australia and brine expansions in South America created a sustained market surplus.",
+        "E106": "Spot assessments for battery-grade lithium carbonate declined roughly 38% over 2024, driven by persistent oversupply from African lepidolite and Australian mines outpacing cathode restocking demand."
+      }
+    },
+    {
+      "id": "S12",
+      "label": "not_found",
+      "text": "Compare global electric vehicle sales estimates in 2024 from IEA and automotive trackers and explain why the numbers and European market share differ",
+      "sub_query": "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+      "reasons": [
+        "unanswered_part"
+      ],
+      "is_forecast": false,
+      "sources": [],
+      "opposing_sources": [],
+      "evidence_ids": [],
+      "contradicting_ids": [],
+      "passages": {}
+    }
+  ],
+  "questions": [
+    "Compare global electric vehicle sales estimates in 2024 from IEA and automotive trackers and explain why the numbers and European market share differ",
+    "Global electric vehicle sales estimates and European market share for 2024 published by the IEA",
+    "2024 electric vehicle sales forecasts and European market share data from automotive trackers like BloombergNEF, EV-Volumes, and Rho Motion",
+    "Methodological differences in data collection and definitions causing discrepancies between IEA and automotive tracker EV sales numbers",
+    "How many electric cars were sold globally in 2024?",
+    "What was BYD's share of global BEV sales in Q4 2024?",
+    "What was the average lithium carbonate price decline in 2024?"
+  ],
+  "caveats": [
+    {
+      "code": "publication_date_unknown",
+      "detail": "",
+      "evidence_ids": [
+        "E2",
+        "E9",
+        "E11",
+        "E12"
+      ]
+    },
+    {
+      "code": "stopped_early",
+      "detail": "budget_exhausted",
+      "evidence_ids": []
+    }
+  ]
+}

@@ -137,6 +137,11 @@ def _is_forecast_sentence(sentence: str) -> bool:
     return cues > 0 and _ACTUAL_WORDING.search(rest) is None
 
 
+def states_actual(sentence: str) -> bool:
+    """Return True for past wording with no forecast wording at all."""
+    return _FORECAST_WORDING.search(sentence) is None and _ACTUAL_WORDING.search(sentence) is not None
+
+
 def is_past_forecast(claim: Claim) -> bool:
     """Return True for a forecast about years that have already ended."""
     years = claim_years(claim)
