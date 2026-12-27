@@ -458,7 +458,7 @@ def test_later_batch_duplicate_keeps_existing_item_id_and_merges_provenance():
     assert len(updated) == 2
     assert updated[0].id == "E1"
     assert updated[0].title == "Original Title"
-    assert updated[0].content == "Original Content"
+    assert updated[0].content == "Newer Content [...] Original Content"
     assert updated[0].batch_index == 0
     assert updated[0].track_ids == [0, 2]
     assert updated[0].matched_sub_queries == ["sq1", "sq3"]

@@ -2,6 +2,7 @@
 
 from typing import Literal, NotRequired, Optional, TypedDict
 
+from research_agent.answer_models import FinalAnswer
 from research_agent.evidence_models import (
     EvidenceItem as StoreEvidenceItem,
     VerificationReport,
@@ -104,7 +105,10 @@ class ResearchState(TypedDict, total=False):
         last_claims_before: Claim snapshot captured before the latest refinement round.
         stop_reason: Explicit exit reason when stopping, or None to continue refinement (Stage 7).
         unresolved_issues: Open verification issues handed off to Stage 8 Synthesis (Stage 7).
-        answer: Final or direct-path answer text. Populated by the direct path (Stage 5); deep and shallow paths leave this None until the Synthesis stage.
+        answer: The direct path's raw answer text (Stage 5); None on the deep and shallow paths.
+        direct_confidence: The direct path's own confidence, word for word; None if that path was not tried.
+            Together with difficulty "shallow" it means that the direct answer was given up for a search.
+        final_answer: The answer with citations, confidence and caveats (Stage 8, every path).
     """
 
     raw_query: str
@@ -144,6 +148,8 @@ class ResearchState(TypedDict, total=False):
     stop_reason: Optional[str]
     unresolved_issues: list[UnresolvedIssue]
     answer: Optional[str]
+    direct_confidence: Optional[str]
+    final_answer: Optional[FinalAnswer]
 
 
 def create_initial_state(raw_query: str) -> ResearchState:
@@ -186,4 +192,6 @@ def create_initial_state(raw_query: str) -> ResearchState:
         "stop_reason": None,
         "unresolved_issues": [],
         "answer": None,
+        "direct_confidence": None,
+        "final_answer": None,
     }

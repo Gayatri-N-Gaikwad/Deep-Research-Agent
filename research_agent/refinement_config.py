@@ -25,7 +25,7 @@ REFINEMENT_MAX_PER_ORGANIZATION: int = 2
 VERIFIER_MAX_ITEMS: int = 10
 VERIFIER_CONTENT_MAX_CHARS: int = 1000
 VERIFIER_MIN_CONTENT_CHARS: int = 200  # floor when the prompt budget shortens an item
-VERIFIER_PROMPT_TOKEN_BUDGET: int = 5500  # estimated as characters / 4
+VERIFIER_PROMPT_TOKEN_BUDGET: int = 5200  # whole input, estimated; leaves 1,300 of 6,500 for the output
 VERIFIER_RATE_LIMIT_RETRIES: int = 3  # per verifier call, shared by both attempts
 VERIFIER_RATE_LIMIT_MAX_WAIT_S: float = 20.0
 VERIFIER_FALLBACK_PROVIDER: Optional[str] = "gemini"  # a PROVIDER_REGISTRY key, or None
@@ -36,7 +36,8 @@ def get_recursion_limit(max_iterations: Optional[int] = None) -> int:
 
     The deep path reaches the first sufficiency_check in 8 graph steps, and
     each refinement round adds 4 steps (refinement_planner -> refinement_search
-    -> refinement_verification -> sufficiency_check). A small margin prevents
+    -> refinement_verification -> sufficiency_check). Synthesis adds one last
+    step, which the margin covers. The margin also prevents
     premature termination on valid runs while still capping runaway loops.
     """
     effective_max = MAX_ITERATIONS if max_iterations is None else max_iterations

@@ -1,0 +1,401 @@
+{
+ "split": "dev",
+ "notes": "Live run of 2026-12-26 00:15. Plan and search results are the saved originals. Evidence IDs, ranks and selection were rebuilt offline from them; E16 and E17 are the same under either order of the two refinement queries. The verifier responses, refinement plan and final answer were not saved, so response is null and nothing was filled in for them.",
+ "raw_query": "Compare global electric vehicle sales in 2024 as reported by the IEA and Rho Motion, and explain any difference.",
+ "plan": "Analyze the 2024 global electric vehicle sales figures and methodologies separately for the IEA and Rho Motion, then perform a comparative analysis to explain any discrepancies between their reported data.",
+ "sub_queries": [
+  "IEA global electric vehicle sales report 2024 data and methodology",
+  "Rho Motion global electric vehicle sales report 2024 data and methodology",
+  "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "url": "https://www.iea.org/search?q=Global+EV+Outlook+2024",
+   "domain": "iea.org",
+   "title": "Search - Global EV Outlook 2024 - All content - IEA",
+   "content": "It is developed with the support of members of the Electric Vehicles Initiative (EVI).Combining analysis of historical data with projections – now extended to 2035 – the report examines key areas of interest such as the deployment of electric vehicles and charging infrastructure, battery demand, investment trends, and related policy developments in major and emerging markets. It also considers what wider EV adoption means for electricity and oil consumption and greenhouse gas emissions. [...] The report includes analysis of lessons learned from leading markets, providing information for policy…\n- - News\n  - 05 Jun 2024\nNew IEA online tool compares lifecycle emissions from traditional and electric cars\n  \n  …product, process or service across its lifecycle. In the case of electric vehicles, lifecycle assessment accounts for emissions from mining of critical minerals for batteries, as well as the electricity generation mix used to power the vehicle. The [...] Sales exceeded 17 million globally in 2024, putting EVs’ share of the global car market above 20% for the first time, as forecasted by the IEA previously. And in the first three months of 2025, electric car sales were up 35% year-on-year. All major markets, and many others, saw new records for first-quarter sales.China maintains its position as the EV…\n- - News\n  - 23 Apr 2024",
+   "matched_sub_queries": [
+    "IEA global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 1
+  },
+  {
+   "id": "E2",
+   "url": "https://www.uvrn.org/research/global-ev-sales-record-17-million-2024-first-year-crossing-twenty-percent-new-cars",
+   "domain": "uvrn.org",
+   "title": "Global EV Sales Hit 17 Million in 2024 - UVRN Research",
+   "content": "RESEARCH\n\n# Global EV Sales Hit 17 Million in 2024: First Year Crossing 20% of New Car Sales\n\nIn 2024, global electric vehicle sales (BEV+PHEV) exceeded 17 million units for the first time, a 25% year-over-year increase. IEA and Rho Motion report EVs crossing the 20% threshold of new car sales worldwide — a milestone framed as a first. China drove the result, accounting for 11 million units and 65% of global EV volume. [...] \n## Findings\n- Global BEV+PHEV sales reached 17.1 million units in 2024, a 25% increase over 2023 (~13.7 million), according to Rho Motion\n- China alone accounted for 11 million units — approximately 65% of global EV volume — with domestic EV share exceeding 44% of new car sales\n- Market share exceeded 20% on a passenger-car denominator (IEA, BNEF); ICCT reports ~19% using the broader light-duty vehicle base including commercial vehicles [...] \n## Delta Engine result\n↔ Divergence Detected — Δ 0.1647 (threshold 0.05)\n- IEA Global EV Outlook 2025 T5 92\n- BloombergNEF T2 78\n- Rho Motion T0 90\n- ICCT Global EV Market Monitor 2024 T0 85\n## Evidence quality\n\navg 50 · min 25 · max 95 · spread 70",
+   "matched_sub_queries": [
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies",
+    "differences between IEA and Rho Motion 2024 global EV sales analysis"
+   ],
+   "rank": 2
+  },
+  {
+   "id": "E3",
+   "url": "https://rhomotion.com/news/over-17-million-evs-sold-in-2024-record-year",
+   "domain": "rhomotion.com",
+   "title": "Over 17 million EVs sold in 2024 - Record Year  - Rho Motion",
+   "content": "# Over 17 million EVs sold in 2024 - Record Year\nRho Motion, the leading electric vehicle (EV) research house, today revealed that following the fourth successive global monthly record of passenger car and light-duty EV sales, 17.1 million units were sold in 2024. December 2024 resulted in over 1.9 million EV units sold, a growth of 5% on the previous month’s record, and all major regions grew monthly and yearly in December 2024. Overall, global EV sales grew by 25% in 2024 compared to 2023. [...] Snapshot electric vehicle sales in 2024 vs 2023\n* Global: 17.1 million, +25%\n* China: 11 million, +40%\n* EU & EFTA & UK: 3.0 million, -3%\n* USA & Canada: 1.8 million, +9%\n* Rest of World: 1.3 million, +27% [...] \nRho Motion Data Manager, Charles Lester, commented: “After the record-breaking year in 2023 for EV sales we entered 2024 with some optimism about the market despite headwinds. While overall the global market has boomed, growing by a quarter over the year, the regional disparities have also grown. Europe’s market has shrunk 3% and China’s grown by 40%.”",
+   "matched_sub_queries": [
+    "Rho Motion global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 3
+  },
+  {
+   "id": "E4",
+   "url": "https://www.youtube.com/watch?v=lt7JqS2WIyg",
+   "domain": "youtube.com",
+   "title": "Global Vehicle Sales by Powertrain 2010–2025",
+   "content": "# Global Vehicle Sales by Powertrain 2010–2025\n📂 DATA SOURCES\n• Primary for BEV + PHEV: IEA Global EV Outlook 2024 and 2025 editions\n• HEV: BloombergNEF EV Outlook, company hybrid sales disclosures (Toyota, Honda, Hyundai-Kia)\n• Total light-duty vehicle sales: OICA World Motor Vehicle Production statistics, S&P Global Mobility / LMC Automotive\n• Cross-reference: Rho Motion, EV-Volumes.com, InsideEVs [...] 📅 DATA COVERAGE\n• 2010–2023: Published historical data (IEA, OICA, company reports)\n• 2024: IEA Global EV Outlook 2025 (published April 2025) provided preliminary-final figures\n• 2025: Preliminary industry projections based on IEA outlook plus Q1-Q2 2026 tracking from Rho Motion and EV-Volumes. Final USGS-equivalent final figures will arrive in the IEA Global EV Outlook 2026 edition.\n\n⚠️ IMPORTANT CAVEATS",
+   "matched_sub_queries": [
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies",
+    "differences between IEA and Rho Motion 2024 global EV sales analysis"
+   ],
+   "rank": 4
+  },
+  {
+   "id": "E5",
+   "url": "https://www.iea.org/reports/global-ev-outlook-2024/executive-summary#abstract",
+   "domain": "iea.org",
+   "title": "Executive summary - Global EV Outlook 2024 - IEA",
+   "content": "# Executive summary\n## Growth in electric car sales remains robust as major markets progress and emerging economies ramp up\nTight margins, volatile battery metal prices, high inflation, and the phase-out of purchase incentives in some countries have sparked concerns about the industry’s pace of growth, but global sales data remain strong. In the first quarter of 2024, electric car sales grew by around 25% compared with the first quarter of 2023, similar to the year-on-year growth seen in the same period in 2022. [...] In 2024, the market share of electric cars could reach up to 45% in China, 25% in Europe and over 11% in the United States, underpinned by competition among manufacturers, falling battery and car prices, and ongoing policy support.\n\n### Quarterly electric car sales by region, 2021-2024\n\nOpen\n\nGrowth expectations for 2024 build on a record year: in 2023, global sales of electric cars neared 14 million, reaching 18% of all cars sold. [...] By comparison, these regions accounted for around 65% of total car sales worldwide, showing that sales of electric models remain more geographically concentrated than those of conventional ones. While electric car sales in emerging economies have been lagging those in the three big markets, growth picked up in 2023 in countries such as Viet Nam (around 15% of all cars sold) and Thailand (10%).",
+   "matched_sub_queries": [
+    "IEA global electric vehicle sales report 2024 data and methodology",
+    "IEA 2024 worldwide electric vehicle sales figures methodology report"
+   ],
+   "rank": 5
+  },
+  {
+   "id": "E6",
+   "url": "https://www.midapower.com/news/navigating-2026-ev-sales-iea-projections-solid-state-batteries-and-infrastructure-models",
+   "domain": "midapower.com",
+   "title": "News - Navigating 2026 EV Sales: IEA Projections, Solid-State Batteries, and",
+   "content": "# 2. Interpreting the IEA Global EV Outlook 2026: Data and Discrepancies\n## 2.1 Sales Volume vs. Stock Penetration\nWhile sales are surging, the total vehicle stock on the road remains dominated by ICE vehicles. In 2026, even with a 30% sales share, EVs will likely only represent 5-7% of the total global passenger vehicle fleet. This discrepancy highlights the “lag effect” in decarbonization; the turnover of the global fleet is a process that takes 15 to 20 years. Therefore, the 2026 sales milestone is a leading indicator, not a lagging one. [...] \n## 2.4 Data Collection Methodologies and Reporting Variances\nThe data provided in the 2026 Outlook is synthesized from multiple sources, including national vehicle registries, manufacturer production reports, and third-party market intelligence. However, technical discrepancies often arise due to differing definitions of “Electric Vehicle.” In some jurisdictions, traditional hybrids (HEVs) are erroneously grouped with plug-in models, leading to inflated adoption figures. [...] The IEA maintains a strict taxonomy, excluding non-plug-in hybrids, which ensures the 23 million figure represents vehicles that can actually displace petroleum through grid charging. Furthermore, the 2026 reporting marks a shift toward “Connected Vehicle Data,” where anonymized telemetry from OEMs provides real-time insights into charging habits and actual electric-mode utilization for PHEVs—a critical metric for verifying environmental claims.",
+   "matched_sub_queries": [
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+   ],
+   "rank": 6
+  },
+  {
+   "id": "E7",
+   "url": "https://rhomotion.com/news/ev-sales-h1-2024-europe-slowest-growing-region",
+   "domain": "rhomotion.com",
+   "title": "EV Sales H1 2024: Europe Slowest Growing Region - Rho Motion",
+   "content": "# EV Sales H1 2024: Europe Slowest Growing Region\nJust under seven million electric vehicles have been sold globally in the passenger car and light-duty vehicle market in the first half of 2024, growing by 20% compared to the same period in 2023. Battery electric vehicles (BEVs) account for 65% of global sales with the remaining 35% plug-in hybrid electric vehicles (PHEVs).\n\nSnapshot electric vehicle sales in January – June 2024 vs January – June 2023 [...] \n* Global: 7.0 million in H1 2024, +20% y-o-y\n* China: 4.1 million, +30%\n* EU & EFTA & UK: 1.5 million, +1%\n* USA & Canada: 0.8 million, +10%\n* Rest of World: 0.6 million, +26%\nCharles Lester, Lead EV Data Analyst at Rho Motion, said: “The global EV market can take comfort in the 20% growth shown in the first half of the year but the regional disparities are quite remarkable. Europe’s 1% growth compared to China’s 30% needs swift course correction if targets are to be met in the Western region. [...] Researchers at Rho Motion analyse data from more than 150 countries globally. They are in daily contact with key players in these sectors and hold frequent roundtable discussions to ensure they are ahead of the curve. Between the experts, there is more than 70 years experience, 10 languages spoken and more than 150 reports produced per year.\n\nFind out more about Rho Motion and their upcoming events at: rhomotion.com",
+   "matched_sub_queries": [
+    "Rho Motion global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 7
+  },
+  {
+   "id": "E8",
+   "url": "https://www.electricvehiclestatistics.com",
+   "domain": "electricvehiclestatistics.com",
+   "title": "Electric Vehicle Statistics 2026",
+   "content": "# 198 Electric Vehicle Statistics for 2026\n## How many electric cars are sold worldwide?\nIEA figures count electric cars as battery electric plus plug-in hybrid passenger cars (plug-in hybrids include extended-range models), and its \"sales\" are new registrations where available. Later IEA editions revise earlier years slightly, so the yearly figures are a guide, not one consistent dataset. The 76 million for 2025 includes vans and is not comparable with the car-only fleet figures for earlier years.",
+   "matched_sub_queries": [
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+   ],
+   "rank": 8
+  },
+  {
+   "id": "E9",
+   "url": "https://x.com/rhomotion/status/1757706951700418821",
+   "domain": "x.com",
+   "title": "Rho Motion on X: \"Global EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and…\"",
+   "content": "# Rho Motion on X: \"Global EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and…\"\nGlobal EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and falling by 26% m-o-m.\n\nThe European market grew by 29% y-o-y, in the USA & Canada by 41%, and in China sales almost doubled.\n\nThis data is taken from our EV & Battery Monthly Database. If you would like to find out more, click here: \n\n#EV #EVMarket #EVSales #RhoMotion",
+   "matched_sub_queries": [
+    "Rho Motion global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 9
+  },
+  {
+   "id": "E10",
+   "url": "http://www.iea.org/reports/global-ev-outlook-2024",
+   "domain": "iea.org",
+   "title": "Global EV Outlook 2024 - IEA",
+   "content": "# Global EV Outlook 2024\nCombining analysis of historical data with projections – now extended to 2035 – the report examines key areas of interest such as the deployment of electric vehicles and charging infrastructure, battery demand, investment trends, and related policy developments in major and emerging markets. It also considers what wider EV adoption means for electricity and oil consumption and greenhouse gas emissions. [...] This edition also features analysis of electric vehicle affordability, second-hand markets, lifecycle emissions of electric cars and their batteries, and grid impacts from charging medium- and heavy-duty electric trucks. Two online tools are made available alongside the report: the Global EV Data Explorer and the Global EV Policy Explorer, which allow users to interactively explore EV statistics and projections, and policy measures worldwide.",
+   "matched_sub_queries": [
+    "IEA global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 10
+  },
+  {
+   "id": "E11",
+   "url": "https://azertag.az/en/xeber/global_electric_vehicle_sales_reach_record_171m_in_2024-3371315",
+   "domain": "azertag.az",
+   "title": "Global electric vehicle sales reach record 17.1M in 2024 - AZERTAC",
+   "content": "# Global electric vehicle sales reach record 17.1M in 2024\nChina accounted for 1.3 million EVs sold, marking a 36% year-on-year increase and a 2% rise month-on-month.\n\nIn Europe, 300,000 EVs were sold in December, reflecting a 12% monthly increase and a 1% rise year-on-year, while the US and Canada saw a record-high 185,000 units sold.\n\nCharles Lester, data manager at Rho Motion, credited the global surge in EV sales to government incentives and mandates.",
+   "matched_sub_queries": [
+    "Rho Motion global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 11
+  },
+  {
+   "id": "E12",
+   "url": "https://www.iea.org/news/the-world-s-electric-car-fleet-continues-to-grow-strongly-with-2024-sales-set-to-reach-17-million",
+   "domain": "iea.org",
+   "title": "The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million - IEA",
+   "content": "# The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million\nThe latest Outlook, published today, finds that global electric car sales are set to remain robust in 2024, reaching around 17 million by the end of the year. In the first quarter, sales grew by about 25% compared with the same period in 2023 – similar to the growth rate seen in the same period a year earlier, but from a larger base. The number of electric cars sold globally in the first three months of this year is roughly equivalent to the number sold in all of 2020. [...] In this scenario, the rapid uptake of electric vehicles – from cars to vans, trucks, buses, and two- and three-wheelers – avoids the need for around 12 million barrels of oil per day, on a par with current demand from road transport in China and Europe combined.\n\n“The continued momentum behind electric cars is clear in our data, although it is stronger in some markets than others,” said IEA Executive Director Fatih Birol. [...] The report finds that manufacturers have taken major steps to deliver on the strengthening EV ambitions of governments, including by making significant financial commitments. Thanks to high levels of investment over the past five years, the world’s capacity to produce batteries for EVs is well positioned to keep up with demand, even as it rises sharply over the next decade. The pace of the transition to EVs may not be consistent and will hinge on affordability, the report emphasises.",
+   "matched_sub_queries": [
+    "IEA global electric vehicle sales report 2024 data and methodology",
+    "IEA 2024 worldwide electric vehicle sales figures methodology report"
+   ],
+   "rank": 12
+  },
+  {
+   "id": "E13",
+   "url": "https://www.iea.org/commentaries/cheaper-electric-cars-the-key-to-unlocking-mass-market-adoption",
+   "domain": "iea.org",
+   "title": "Cheaper electric cars: the key to unlocking mass-market adoption - IEA",
+   "content": "# Cheaper electric cars: the key to unlocking mass-market adoption\n## Global electric car sales in 2024 remained strong, but reaching new customers is key to future growth\nThe transition to electric mobility continues to advance rapidly, reshaping global energy and auto markets. Electric car sales in 2024 are anticipated to be robust, with around 17 million units sold over the course of the year. More than one in five cars sold worldwide this year is expected to be electric.\n\nGrowth has been uneven across markets. [...] Electric car sales in countries like Australia, Brazil, Canada, China and Indonesia were strong, while in Germany, Italy, Japan and Korea, they declined during the first three quarters of 2024 compared with the same period in 2023. Several carmakers are adjusting their electrification plans as they grapple with these complex market dynamics. [...] For example, Volvo recently revised its 100% fully electric 2030 target to include up to 10% hybrid sales, with the objective of achieving higher profitability by 2026. Meanwhile, Ford cancelled plans to launch a new electric SUV and delayed its next electric truck, pointing to profitability concerns and competitive pressure. Recent reporting suggests that other carmakers, such as Toyota, Mercedes-Benz and Stellantis, may be revisiting near-term electric car sales forecasts.",
+   "matched_sub_queries": [
+    "IEA global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 13
+  },
+  {
+   "id": "E14",
+   "url": "https://www.ctol.digital/news/webasto-job-cuts-germany-debt-ev-adoption",
+   "domain": "ctol.digital",
+   "title": "Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption - CTOL Digital Solutions",
+   "content": "# Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption\n## Battling the Storm: Webasto Announces Deep Cuts Amid Industry Upheaval\n### A Company at Crossroads\nGlobal Electric Vehicle Sales Growth vs. Projections\n| Category | 2022 | 2023 | 2024 (Actual/Projected) | 2025 (Projected) | 2030 (Projected) | Source(s) |\n|---|---|---|---|---|---|---|\n| Global EV Sales (Units) | &gt;10 million | ~14 million | ~17 million (IEA proj.) / 17.1 million (actual - Rho Motion) / 10.8 million (BEV only - EV Universe) | ~20 million (+18% YoY - Rho Motion) | Nearly 250 million stock (IEA STEPS) / 38 million annual sales (Incorrys) | IEA, Rho Motion, EV Universe, [...] \n| Global EV Sales Growth YoY | ~60% (vs 2021) | ~35% | ~25% (IEA proj.) / 25% actual growth (Rho Motion) / 5% BEV-only growth (EV Universe) | ~18% growth projected | Average 23% per year (2024-2030, IEA NZE Scenario) | IEA, Rho Motion, EV Universe | [...] \n| Europe EV Market Share | ~20% of domestic sales | ~25% of global sales | Projected ~25% of domestic sales | Projected &gt;3.5 million units | Continued growth with stricter emission targets | IEA, Rho Motion |",
+   "matched_sub_queries": [
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+   ],
+   "rank": 14
+  },
+  {
+   "id": "E15",
+   "url": "https://rhomotion.com/news/q1-2024-over-3-million-electric-vehicles-sold-globally",
+   "domain": "rhomotion.com",
+   "title": "Q1 2024: Over 3 Million Electric Vehicles Sold Globally - Rho Motion",
+   "content": "# Q1 2024: Over 3 Million Electric Vehicles Sold Globally\nIn the first quarter of 2024 all regions experienced growth compared to the same period in 2023 even though Europe’s was considerably slower. China continued to claim first prize at 31% growth with the US and Canada at 13%, and EU and EFTA trailed behind at a mere 7%. The Rest of the World (RoW) grew by 21% as Chinese exports continue to boost sales in southeast Asia and Latin America. [...] The UK achieved the highest rate of growth this quarter y-o-y in the region at 13%, seeing the market penetration at over 20% so far in 2024.\n\nQ1 2024 vs Q1 2023:\n* +21% Global\n* +7% EU & EFTA & UK\n* +31% China\n* +13% US & Canada\n* +21% RoW [...] \nBattery Electric Vehicles (BEVs) represent 64% of units sold in Q1 2024, with the remaining 36% Plug-in Hybrid (PHEV).\n\nIf you are a journalist and would like to hear more about our research and analysis, get in touch via our press office email: press@rhomotion.com.",
+   "matched_sub_queries": [
+    "Rho Motion global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 15
+  },
+  {
+   "id": "E16",
+   "url": "https://taitonmai.co.jp/en/column/global-ev-sales-ranking-2025",
+   "domain": "taitonmai.co.jp",
+   "title": "Global EV Sales Ranking 2025 — Country, Manufacturer, and Model Data Compiled | Taitonmai",
+   "content": "# Global EV Sales Hit 20.7 Million in 2025 — Up Sevenfold in Five Years\nSource: IEA Global EV Data Explorer (2010-2024 final figures), Rho Motion (2025 preliminary)\n\nThe IEA’s STEPS scenario (current-policy basis) projects 40 million annual sales, a 42% EV share, and a global EV stock of 232 million by 2030. That said, the projection could fall short if US tariffs tighten further or the macroeconomic outlook deteriorates.",
+   "matched_sub_queries": [
+    "differences between IEA and Rho Motion 2024 global EV sales analysis",
+    "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies"
+   ],
+   "rank": 1
+  },
+  {
+   "id": "E17",
+   "url": "https://businessinsight.news/global-electric-vehicles-sales-to-exceed-20-million-in-2025-iea",
+   "domain": "businessinsight.news",
+   "title": "Global electric vehicles sales to exceed 20 million in 2025 – IEA | Business Insight",
+   "content": "#### Global electric vehicles sales to exceed 20 million in 2025 – IEA\n\n#### Global sales of electric vehicles are expected to exceed 20 million this year, accounting for more than 25 per cent of all vehicles sold.\n\n#### This is according to a report by the International Energy Agency on Wednesday.\n\n#### Global EV outlook report says that sales continue to grow in spite of uncertainties in the global economy and pressures on the automotive sector.\n\n#### While global sales exceeded 17 million in 2024, the market share of these vehicles exceeded 20 per cent for the first time.\n\n#### China maintained its leadership in the market, accounting for more than half of last year’s sales.\n\n#### The 11 million electric vehicles sold in China in 2024 equaled the total number of electric vehicles sold worldwide in 2022.\n\n#### The EV sales in emerging markets in Asia and Latin America also climbed by 60per cent last year.\n\n#### In the U.S., the sales were up by 10 per cent year-on-year, while they remained stagnant in Europe as incentives and supportive policies weakened.\n\n#### Two-thirds of electric vehicles sold in China in 2024 were priced below conventional vehicles in spite of a lack of purchase incentives, but the gap between electric and conventional vehicle prices remained wide in many countries.\n\n#### In the first three months of this year, electric vehicle sales rose by 35 per cent year-on-year.\n\n#### It said that with continued growth, total electric vehicle sales are expected to exceed 20 million this year.\n\n#### “EVs remain consistently cheaper to operate across many markets, based on current energy market prices.\n\n#### “Even if oil prices were to fall as low as $40 per barrel, running an electric car in Europe via home charging would still cost about half as much as running a conventional car at today’s residential electricity prices,” the report said.\n\n#### However, Global economic growth, trade development, and industrial policies may affect the outlook for the electric vehicle sector, but sales are being supported by electric vehicle prices becoming more affordable.\n\n#### “Our data shows that, despite significant uncertainties, electric cars remain on a strong growth trajectory globally. Sales continue to set new records, with major implications for the international auto industry,” said IEA Executive Director Fatih Birol.\n\n#### “This year, we expect more than one in four cars sold worldwide to be electric, with growth accelerating in many emerging economies.\n\n#### By the end of this decade, it is set to be more than two in five cars as EVs become increasingly affordable,” he added.\n\n#### === NAN ===",
+   "matched_sub_queries": [
+    "IEA 2024 worldwide electric vehicle sales figures methodology report",
+    "IEA global electric vehicle sales report 2024 data and methodology"
+   ],
+   "rank": 6
+  }
+ ],
+ "first_pass_shown_ids": [
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "E7",
+  "E9",
+  "E10"
+ ],
+ "first_pass_pinned_ids": [
+  "E1",
+  "E3"
+ ],
+ "reverification_shown_ids": [
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "E7",
+  "E9",
+  "E10",
+  "E16",
+  "E17"
+ ],
+ "refinement_queries": [
+  "differences between IEA and Rho Motion 2024 global EV sales analysis",
+  "IEA 2024 worldwide electric vehicle sales figures methodology report"
+ ],
+ "response": null,
+ "search_results": {
+  "IEA global electric vehicle sales report 2024 data and methodology": [
+   {
+    "url": "https://www.iea.org/reports/global-ev-outlook-2024/executive-summary#abstract",
+    "title": "Executive summary - Global EV Outlook 2024 - IEA",
+    "content": "# Executive summary\n## Growth in electric car sales remains robust as major markets progress and emerging economies ramp up\nTight margins, volatile battery metal prices, high inflation, and the phase-out of purchase incentives in some countries have sparked concerns about the industry’s pace of growth, but global sales data remain strong. In the first quarter of 2024, electric car sales grew by around 25% compared with the first quarter of 2023, similar to the year-on-year growth seen in the same period in 2022. [...] In 2024, the market share of electric cars could reach up to 45% in China, 25% in Europe and over 11% in the United States, underpinned by competition among manufacturers, falling battery and car prices, and ongoing policy support.\n\n### Quarterly electric car sales by region, 2021-2024\n\nOpen\n\nGrowth expectations for 2024 build on a record year: in 2023, global sales of electric cars neared 14 million, reaching 18% of all cars sold. [...] By comparison, these regions accounted for around 65% of total car sales worldwide, showing that sales of electric models remain more geographically concentrated than those of conventional ones. While electric car sales in emerging economies have been lagging those in the three big markets, growth picked up in 2023 in countries such as Viet Nam (around 15% of all cars sold) and Thailand (10%).",
+    "score": 0.6681228
+   },
+   {
+    "url": "https://www.iea.org/search?q=Global+EV+Outlook+2024",
+    "title": "Search - Global EV Outlook 2024 - All content - IEA",
+    "content": "It is developed with the support of members of the Electric Vehicles Initiative (EVI).Combining analysis of historical data with projections – now extended to 2035 – the report examines key areas of interest such as the deployment of electric vehicles and charging infrastructure, battery demand, investment trends, and related policy developments in major and emerging markets. It also considers what wider EV adoption means for electricity and oil consumption and greenhouse gas emissions. [...] The report includes analysis of lessons learned from leading markets, providing information for policy…\n- - News\n  - 05 Jun 2024\nNew IEA online tool compares lifecycle emissions from traditional and electric cars\n  \n  …product, process or service across its lifecycle. In the case of electric vehicles, lifecycle assessment accounts for emissions from mining of critical minerals for batteries, as well as the electricity generation mix used to power the vehicle. The [...] Sales exceeded 17 million globally in 2024, putting EVs’ share of the global car market above 20% for the first time, as forecasted by the IEA previously. And in the first three months of 2025, electric car sales were up 35% year-on-year. All major markets, and many others, saw new records for first-quarter sales.China maintains its position as the EV…\n- - News\n  - 23 Apr 2024",
+    "score": 0.64131004
+   },
+   {
+    "url": "https://www.iea.org/news/the-world-s-electric-car-fleet-continues-to-grow-strongly-with-2024-sales-set-to-reach-17-million",
+    "title": "The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million - IEA",
+    "content": "# The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million\nThe latest Outlook, published today, finds that global electric car sales are set to remain robust in 2024, reaching around 17 million by the end of the year. In the first quarter, sales grew by about 25% compared with the same period in 2023 – similar to the growth rate seen in the same period a year earlier, but from a larger base. The number of electric cars sold globally in the first three months of this year is roughly equivalent to the number sold in all of 2020. [...] In this scenario, the rapid uptake of electric vehicles – from cars to vans, trucks, buses, and two- and three-wheelers – avoids the need for around 12 million barrels of oil per day, on a par with current demand from road transport in China and Europe combined.\n\n“The continued momentum behind electric cars is clear in our data, although it is stronger in some markets than others,” said IEA Executive Director Fatih Birol. [...] The report finds that manufacturers have taken major steps to deliver on the strengthening EV ambitions of governments, including by making significant financial commitments. Thanks to high levels of investment over the past five years, the world’s capacity to produce batteries for EVs is well positioned to keep up with demand, even as it rises sharply over the next decade. The pace of the transition to EVs may not be consistent and will hinge on affordability, the report emphasises.",
+    "score": 0.63307005
+   },
+   {
+    "url": "http://www.iea.org/reports/global-ev-outlook-2024",
+    "title": "Global EV Outlook 2024 - IEA",
+    "content": "# Global EV Outlook 2024\nCombining analysis of historical data with projections – now extended to 2035 – the report examines key areas of interest such as the deployment of electric vehicles and charging infrastructure, battery demand, investment trends, and related policy developments in major and emerging markets. It also considers what wider EV adoption means for electricity and oil consumption and greenhouse gas emissions. [...] This edition also features analysis of electric vehicle affordability, second-hand markets, lifecycle emissions of electric cars and their batteries, and grid impacts from charging medium- and heavy-duty electric trucks. Two online tools are made available alongside the report: the Global EV Data Explorer and the Global EV Policy Explorer, which allow users to interactively explore EV statistics and projections, and policy measures worldwide.",
+    "score": 0.62658125
+   },
+   {
+    "url": "https://www.iea.org/commentaries/cheaper-electric-cars-the-key-to-unlocking-mass-market-adoption",
+    "title": "Cheaper electric cars: the key to unlocking mass-market adoption - IEA",
+    "content": "# Cheaper electric cars: the key to unlocking mass-market adoption\n## Global electric car sales in 2024 remained strong, but reaching new customers is key to future growth\nThe transition to electric mobility continues to advance rapidly, reshaping global energy and auto markets. Electric car sales in 2024 are anticipated to be robust, with around 17 million units sold over the course of the year. More than one in five cars sold worldwide this year is expected to be electric.\n\nGrowth has been uneven across markets. [...] Electric car sales in countries like Australia, Brazil, Canada, China and Indonesia were strong, while in Germany, Italy, Japan and Korea, they declined during the first three quarters of 2024 compared with the same period in 2023. Several carmakers are adjusting their electrification plans as they grapple with these complex market dynamics. [...] For example, Volvo recently revised its 100% fully electric 2030 target to include up to 10% hybrid sales, with the objective of achieving higher profitability by 2026. Meanwhile, Ford cancelled plans to launch a new electric SUV and delayed its next electric truck, pointing to profitability concerns and competitive pressure. Recent reporting suggests that other carmakers, such as Toyota, Mercedes-Benz and Stellantis, may be revisiting near-term electric car sales forecasts.",
+    "score": 0.62096643
+   }
+  ],
+  "Rho Motion global electric vehicle sales report 2024 data and methodology": [
+   {
+    "url": "https://rhomotion.com/news/over-17-million-evs-sold-in-2024-record-year",
+    "title": "Over 17 million EVs sold in 2024 - Record Year  - Rho Motion",
+    "content": "# Over 17 million EVs sold in 2024 - Record Year\nRho Motion, the leading electric vehicle (EV) research house, today revealed that following the fourth successive global monthly record of passenger car and light-duty EV sales, 17.1 million units were sold in 2024. December 2024 resulted in over 1.9 million EV units sold, a growth of 5% on the previous month’s record, and all major regions grew monthly and yearly in December 2024. Overall, global EV sales grew by 25% in 2024 compared to 2023. [...] Snapshot electric vehicle sales in 2024 vs 2023\n* Global: 17.1 million, +25%\n* China: 11 million, +40%\n* EU & EFTA & UK: 3.0 million, -3%\n* USA & Canada: 1.8 million, +9%\n* Rest of World: 1.3 million, +27% [...] \nRho Motion Data Manager, Charles Lester, commented: “After the record-breaking year in 2023 for EV sales we entered 2024 with some optimism about the market despite headwinds. While overall the global market has boomed, growing by a quarter over the year, the regional disparities have also grown. Europe’s market has shrunk 3% and China’s grown by 40%.”",
+    "score": 0.67800725
+   },
+   {
+    "url": "https://rhomotion.com/news/ev-sales-h1-2024-europe-slowest-growing-region",
+    "title": "EV Sales H1 2024: Europe Slowest Growing Region - Rho Motion",
+    "content": "# EV Sales H1 2024: Europe Slowest Growing Region\nJust under seven million electric vehicles have been sold globally in the passenger car and light-duty vehicle market in the first half of 2024, growing by 20% compared to the same period in 2023. Battery electric vehicles (BEVs) account for 65% of global sales with the remaining 35% plug-in hybrid electric vehicles (PHEVs).\n\nSnapshot electric vehicle sales in January – June 2024 vs January – June 2023 [...] \n* Global: 7.0 million in H1 2024, +20% y-o-y\n* China: 4.1 million, +30%\n* EU & EFTA & UK: 1.5 million, +1%\n* USA & Canada: 0.8 million, +10%\n* Rest of World: 0.6 million, +26%\nCharles Lester, Lead EV Data Analyst at Rho Motion, said: “The global EV market can take comfort in the 20% growth shown in the first half of the year but the regional disparities are quite remarkable. Europe’s 1% growth compared to China’s 30% needs swift course correction if targets are to be met in the Western region. [...] Researchers at Rho Motion analyse data from more than 150 countries globally. They are in daily contact with key players in these sectors and hold frequent roundtable discussions to ensure they are ahead of the curve. Between the experts, there is more than 70 years experience, 10 languages spoken and more than 150 reports produced per year.\n\nFind out more about Rho Motion and their upcoming events at: rhomotion.com",
+    "score": 0.6532375
+   },
+   {
+    "url": "https://azertag.az/en/xeber/global_electric_vehicle_sales_reach_record_171m_in_2024-3371315",
+    "title": "Global electric vehicle sales reach record 17.1M in 2024 - AZERTAC",
+    "content": "# Global electric vehicle sales reach record 17.1M in 2024\nChina accounted for 1.3 million EVs sold, marking a 36% year-on-year increase and a 2% rise month-on-month.\n\nIn Europe, 300,000 EVs were sold in December, reflecting a 12% monthly increase and a 1% rise year-on-year, while the US and Canada saw a record-high 185,000 units sold.\n\nCharles Lester, data manager at Rho Motion, credited the global surge in EV sales to government incentives and mandates.",
+    "score": 0.6206791
+   },
+   {
+    "url": "https://x.com/rhomotion/status/1757706951700418821",
+    "title": "Rho Motion on X: \"Global EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and…\"",
+    "content": "# Rho Motion on X: \"Global EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and…\"\nGlobal EV sales start the year with 1.1 million units sold in January 2024, growing by 69% y-o-y and falling by 26% m-o-m.\n\nThe European market grew by 29% y-o-y, in the USA & Canada by 41%, and in China sales almost doubled.\n\nThis data is taken from our EV & Battery Monthly Database. If you would like to find out more, click here: \n\n#EV #EVMarket #EVSales #RhoMotion",
+    "score": 0.60754675
+   },
+   {
+    "url": "https://rhomotion.com/news/q1-2024-over-3-million-electric-vehicles-sold-globally",
+    "title": "Q1 2024: Over 3 Million Electric Vehicles Sold Globally - Rho Motion",
+    "content": "# Q1 2024: Over 3 Million Electric Vehicles Sold Globally\nIn the first quarter of 2024 all regions experienced growth compared to the same period in 2023 even though Europe’s was considerably slower. China continued to claim first prize at 31% growth with the US and Canada at 13%, and EU and EFTA trailed behind at a mere 7%. The Rest of the World (RoW) grew by 21% as Chinese exports continue to boost sales in southeast Asia and Latin America. [...] The UK achieved the highest rate of growth this quarter y-o-y in the region at 13%, seeing the market penetration at over 20% so far in 2024.\n\nQ1 2024 vs Q1 2023:\n* +21% Global\n* +7% EU & EFTA & UK\n* +31% China\n* +13% US & Canada\n* +21% RoW [...] \nBattery Electric Vehicles (BEVs) represent 64% of units sold in Q1 2024, with the remaining 36% Plug-in Hybrid (PHEV).\n\nIf you are a journalist and would like to hear more about our research and analysis, get in touch via our press office email: press@rhomotion.com.",
+    "score": 0.6058573
+   }
+  ],
+  "Comparison of IEA and Rho Motion electric vehicle sales figures for 2024 and reasons for discrepancies": [
+   {
+    "url": "https://www.ctol.digital/news/webasto-job-cuts-germany-debt-ev-adoption",
+    "title": "Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption - CTOL Digital Solutions",
+    "content": "# Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption\n## Battling the Storm: Webasto Announces Deep Cuts Amid Industry Upheaval\n### A Company at Crossroads\nGlobal Electric Vehicle Sales Growth vs. Projections\n| Category | 2022 | 2023 | 2024 (Actual/Projected) | 2025 (Projected) | 2030 (Projected) | Source(s) |\n|---|---|---|---|---|---|---|\n| Global EV Sales (Units) | &gt;10 million | ~14 million | ~17 million (IEA proj.) / 17.1 million (actual - Rho Motion) / 10.8 million (BEV only - EV Universe) | ~20 million (+18% YoY - Rho Motion) | Nearly 250 million stock (IEA STEPS) / 38 million annual sales (Incorrys) | IEA, Rho Motion, EV Universe, [...] \n| Global EV Sales Growth YoY | ~60% (vs 2021) | ~35% | ~25% (IEA proj.) / 25% actual growth (Rho Motion) / 5% BEV-only growth (EV Universe) | ~18% growth projected | Average 23% per year (2024-2030, IEA NZE Scenario) | IEA, Rho Motion, EV Universe | [...] \n| Europe EV Market Share | ~20% of domestic sales | ~25% of global sales | Projected ~25% of domestic sales | Projected &gt;3.5 million units | Continued growth with stricter emission targets | IEA, Rho Motion |",
+    "score": 0.5550735
+   },
+   {
+    "url": "https://www.uvrn.org/research/global-ev-sales-record-17-million-2024-first-year-crossing-twenty-percent-new-cars",
+    "title": "Global EV Sales Hit 17 Million in 2024 - UVRN Research",
+    "content": "RESEARCH\n\n# Global EV Sales Hit 17 Million in 2024: First Year Crossing 20% of New Car Sales\n\nIn 2024, global electric vehicle sales (BEV+PHEV) exceeded 17 million units for the first time, a 25% year-over-year increase. IEA and Rho Motion report EVs crossing the 20% threshold of new car sales worldwide — a milestone framed as a first. China drove the result, accounting for 11 million units and 65% of global EV volume. [...] \n## Findings\n- Global BEV+PHEV sales reached 17.1 million units in 2024, a 25% increase over 2023 (~13.7 million), according to Rho Motion\n- China alone accounted for 11 million units — approximately 65% of global EV volume — with domestic EV share exceeding 44% of new car sales\n- Market share exceeded 20% on a passenger-car denominator (IEA, BNEF); ICCT reports ~19% using the broader light-duty vehicle base including commercial vehicles [...] \n## Delta Engine result\n↔ Divergence Detected — Δ 0.1647 (threshold 0.05)\n- IEA Global EV Outlook 2025 T5 92\n- BloombergNEF T2 78\n- Rho Motion T0 90\n- ICCT Global EV Market Monitor 2024 T0 85\n## Evidence quality\n\navg 50 · min 25 · max 95 · spread 70",
+    "score": 0.43314204
+   },
+   {
+    "url": "https://www.midapower.com/news/navigating-2026-ev-sales-iea-projections-solid-state-batteries-and-infrastructure-models",
+    "title": "News - Navigating 2026 EV Sales: IEA Projections, Solid-State Batteries, and",
+    "content": "# 2. Interpreting the IEA Global EV Outlook 2026: Data and Discrepancies\n## 2.1 Sales Volume vs. Stock Penetration\nWhile sales are surging, the total vehicle stock on the road remains dominated by ICE vehicles. In 2026, even with a 30% sales share, EVs will likely only represent 5-7% of the total global passenger vehicle fleet. This discrepancy highlights the “lag effect” in decarbonization; the turnover of the global fleet is a process that takes 15 to 20 years. Therefore, the 2026 sales milestone is a leading indicator, not a lagging one. [...] \n## 2.4 Data Collection Methodologies and Reporting Variances\nThe data provided in the 2026 Outlook is synthesized from multiple sources, including national vehicle registries, manufacturer production reports, and third-party market intelligence. However, technical discrepancies often arise due to differing definitions of “Electric Vehicle.” In some jurisdictions, traditional hybrids (HEVs) are erroneously grouped with plug-in models, leading to inflated adoption figures. [...] The IEA maintains a strict taxonomy, excluding non-plug-in hybrids, which ensures the 23 million figure represents vehicles that can actually displace petroleum through grid charging. Furthermore, the 2026 reporting marks a shift toward “Connected Vehicle Data,” where anonymized telemetry from OEMs provides real-time insights into charging habits and actual electric-mode utilization for PHEVs—a critical metric for verifying environmental claims.",
+    "score": 0.4066852
+   },
+   {
+    "url": "https://www.electricvehiclestatistics.com",
+    "title": "Electric Vehicle Statistics 2026",
+    "content": "# 198 Electric Vehicle Statistics for 2026\n## How many electric cars are sold worldwide?\nIEA figures count electric cars as battery electric plus plug-in hybrid passenger cars (plug-in hybrids include extended-range models), and its \"sales\" are new registrations where available. Later IEA editions revise earlier years slightly, so the yearly figures are a guide, not one consistent dataset. The 76 million for 2025 includes vans and is not comparable with the car-only fleet figures for earlier years.",
+    "score": 0.39449248
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=lt7JqS2WIyg",
+    "title": "Global Vehicle Sales by Powertrain 2010–2025",
+    "content": "# Global Vehicle Sales by Powertrain 2010–2025\n📂 DATA SOURCES\n• Primary for BEV + PHEV: IEA Global EV Outlook 2024 and 2025 editions\n• HEV: BloombergNEF EV Outlook, company hybrid sales disclosures (Toyota, Honda, Hyundai-Kia)\n• Total light-duty vehicle sales: OICA World Motor Vehicle Production statistics, S&P Global Mobility / LMC Automotive\n• Cross-reference: Rho Motion, EV-Volumes.com, InsideEVs [...] 📅 DATA COVERAGE\n• 2010–2023: Published historical data (IEA, OICA, company reports)\n• 2024: IEA Global EV Outlook 2025 (published April 2025) provided preliminary-final figures\n• 2025: Preliminary industry projections based on IEA outlook plus Q1-Q2 2026 tracking from Rho Motion and EV-Volumes. Final USGS-equivalent final figures will arrive in the IEA Global EV Outlook 2026 edition.\n\n⚠️ IMPORTANT CAVEATS",
+    "score": 0.39367634
+   }
+  ],
+  "differences between IEA and Rho Motion 2024 global EV sales analysis": [
+   {
+    "url": "https://www.ctol.digital/news/webasto-job-cuts-germany-debt-ev-adoption",
+    "title": "Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption - CTOL Digital Solutions",
+    "content": "# Webasto to Cut 650 German Jobs Amid Rising Debt and Slow Electric Vehicle Adoption\n## Battling the Storm: Webasto Announces Deep Cuts Amid Industry Upheaval\n### A Company at Crossroads\nGlobal Electric Vehicle Sales Growth vs. Projections\n| Category | 2022 | 2023 | 2024 (Actual/Projected) | 2025 (Projected) | 2030 (Projected) | Source(s) |\n|---|---|---|---|---|---|---|\n| Global EV Sales (Units) | &gt;10 million | ~14 million | ~17 million (IEA proj.) / 17.1 million (actual - Rho Motion) / 10.8 million (BEV only - EV Universe) | ~20 million (+18% YoY - Rho Motion) | Nearly 250 million stock (IEA STEPS) / 38 million annual sales (Incorrys) | IEA, Rho Motion, EV Universe, [...] \n| Global EV Sales Growth YoY | ~60% (vs 2021) | ~35% | ~25% (IEA proj.) / 25% actual growth (Rho Motion) / 5% BEV-only growth (EV Universe) | ~18% growth projected | Average 23% per year (2024-2030, IEA NZE Scenario) | IEA, Rho Motion, EV Universe | [...] \n| Europe EV Market Share | ~20% of domestic sales | ~25% of global sales | Projected ~25% of domestic sales | Projected &gt;3.5 million units | Continued growth with stricter emission targets | IEA, Rho Motion |",
+    "score": 0.6426568
+   },
+   {
+    "url": "https://www.uvrn.org/research/global-ev-sales-record-17-million-2024-first-year-crossing-twenty-percent-new-cars",
+    "title": "Global EV Sales Hit 17 Million in 2024 - UVRN Research",
+    "content": "RESEARCH\n\n# Global EV Sales Hit 17 Million in 2024: First Year Crossing 20% of New Car Sales\n\nIn 2024, global electric vehicle sales (BEV+PHEV) exceeded 17 million units for the first time, a 25% year-over-year increase. IEA and Rho Motion report EVs crossing the 20% threshold of new car sales worldwide — a milestone framed as a first. China drove the result, accounting for 11 million units and 65% of global EV volume. [...] \n## Findings\n- Global BEV+PHEV sales reached 17.1 million units in 2024, a 25% increase over 2023 (~13.7 million), according to Rho Motion\n- China alone accounted for 11 million units — approximately 65% of global EV volume — with domestic EV share exceeding 44% of new car sales\n- Market share exceeded 20% on a passenger-car denominator (IEA, BNEF); ICCT reports ~19% using the broader light-duty vehicle base including commercial vehicles [...] \n## Delta Engine result\n↔ Divergence Detected — Δ 0.1647 (threshold 0.05)\n- IEA Global EV Outlook 2025 T5 92\n- BloombergNEF T2 78\n- Rho Motion T0 90\n- ICCT Global EV Market Monitor 2024 T0 85\n## Evidence quality\n\navg 50 · min 25 · max 95 · spread 70",
+    "score": 0.4732312
+   },
+   {
+    "url": "https://www.theglobeandmail.com/drive/culture/article-despite-a-perceived-slowdown-2024-was-the-best-year-for-global-ev",
+    "title": "Despite a perceived slowdown, 2024 was the best year for global EV sales by a long shot - The Globe and Mail",
+    "content": "# Despite a perceived slowdown, 2024 was the best year for global EV sales by a long shot\nChina is the world’s largest driver of global EV sales, accounting for 11.1 million of them in 2024 according to Rho Motion. With its rapid pace of development, EVs are quickly reaching price parity with gas cars in China. In its 2024 Global EV Outlook, the International Energy Agency (IEA) estimates that 60 per cent of the EVs sold in China are already cheaper than their gasoline counterparts.\n\nChina’s rapidly growing EV industry has global automakers scrambling to keep up.",
+    "score": 0.4212542
+   },
+   {
+    "url": "https://taitonmai.co.jp/en/column/global-ev-sales-ranking-2025",
+    "title": "Global EV Sales Ranking 2025 — Country, Manufacturer, and Model Data Compiled | Taitonmai",
+    "content": "# Global EV Sales Hit 20.7 Million in 2025 — Up Sevenfold in Five Years\nSource: IEA Global EV Data Explorer (2010-2024 final figures), Rho Motion (2025 preliminary)\n\nThe IEA’s STEPS scenario (current-policy basis) projects 40 million annual sales, a 42% EV share, and a global EV stock of 232 million by 2030. That said, the projection could fall short if US tariffs tighten further or the macroeconomic outlook deteriorates.",
+    "score": 0.4056842
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=lt7JqS2WIyg",
+    "title": "Global Vehicle Sales by Powertrain 2010–2025",
+    "content": "# Global Vehicle Sales by Powertrain 2010–2025\n📂 DATA SOURCES\n• Primary for BEV + PHEV: IEA Global EV Outlook 2024 and 2025 editions\n• HEV: BloombergNEF EV Outlook, company hybrid sales disclosures (Toyota, Honda, Hyundai-Kia)\n• Total light-duty vehicle sales: OICA World Motor Vehicle Production statistics, S&P Global Mobility / LMC Automotive\n• Cross-reference: Rho Motion, EV-Volumes.com, InsideEVs [...] 📅 DATA COVERAGE\n• 2010–2023: Published historical data (IEA, OICA, company reports)\n• 2024: IEA Global EV Outlook 2025 (published April 2025) provided preliminary-final figures\n• 2025: Preliminary industry projections based on IEA outlook plus Q1-Q2 2026 tracking from Rho Motion and EV-Volumes. Final USGS-equivalent final figures will arrive in the IEA Global EV Outlook 2026 edition.\n\n⚠️ IMPORTANT CAVEATS",
+    "score": 0.40203992
+   }
+  ],
+  "IEA 2024 worldwide electric vehicle sales figures methodology report": [
+   {
+    "url": "https://www.iea.org/reports/global-ev-outlook-2024/executive-summary#abstract",
+    "title": "Executive summary - Global EV Outlook 2024 - IEA",
+    "content": "# Executive summary\n## Growth in electric car sales remains robust as major markets progress and emerging economies ramp up\nTight margins, volatile battery metal prices, high inflation, and the phase-out of purchase incentives in some countries have sparked concerns about the industry’s pace of growth, but global sales data remain strong. In the first quarter of 2024, electric car sales grew by around 25% compared with the first quarter of 2023, similar to the year-on-year growth seen in the same period in 2022. [...] In 2024, the market share of electric cars could reach up to 45% in China, 25% in Europe and over 11% in the United States, underpinned by competition among manufacturers, falling battery and car prices, and ongoing policy support.\n\n### Quarterly electric car sales by region, 2021-2024\n\nOpen\n\nGrowth expectations for 2024 build on a record year: in 2023, global sales of electric cars neared 14 million, reaching 18% of all cars sold. [...] By comparison, these regions accounted for around 65% of total car sales worldwide, showing that sales of electric models remain more geographically concentrated than those of conventional ones. While electric car sales in emerging economies have been lagging those in the three big markets, growth picked up in 2023 in countries such as Viet Nam (around 15% of all cars sold) and Thailand (10%).",
+    "score": 0.6629056
+   },
+   {
+    "url": "https://www.iea.org/search?q=Global+EV+Outlook+2024",
+    "title": "Search - Global EV Outlook 2024 - All content - IEA",
+    "content": "It is developed with the support of members of the Electric Vehicles Initiative (EVI).Combining analysis of historical data with projections – now extended to 2035 – the report examines key areas of interest such as the deployment of electric vehicles and charging infrastructure, battery demand, investment trends, and related policy developments in major and emerging markets. It also considers what wider EV adoption means for electricity and oil consumption and greenhouse gas emissions. [...] The report includes analysis…Photo shows a line of yellow electric cars plugged in to charging points\n- - Report\n  - Mar 2026\nManufacturing and Trade Model\n  \n  …and Trade (MaT) Model was first developed for the\n  \n  2024 edition of Energy Technology Perspectives (ETP) to produce scenario projections of manufacturing and trade across six key energy technology supply chains. These cover solar photovoltaics (PV), wind turbines, electric cars, batteries, electrolysers and heat pumps. [...] Sales exceeded 17 million globally in 2024, putting EVs’ share of the global car market above 20% for the first time, as forecasted by the IEA previously. And in the first three months of 2025, electric car sales were up 35% year-on-year. All major markets, and many others, saw new records for first-quarter sales.China maintains its position as the EV…\n- - News\n  - 23 Apr 2024",
+    "score": 0.62303287
+   },
+   {
+    "url": "https://businessinsight.news/global-electric-vehicles-sales-to-exceed-20-million-in-2025-iea",
+    "title": "Global electric vehicles sales to exceed 20 million in 2025 – IEA | Business Insight",
+    "content": "#### Global electric vehicles sales to exceed 20 million in 2025 – IEA\n\n#### Global sales of electric vehicles are expected to exceed 20 million this year, accounting for more than 25 per cent of all vehicles sold.\n\n#### This is according to a report by the International Energy Agency on Wednesday.\n\n#### Global EV outlook report says that sales continue to grow in spite of uncertainties in the global economy and pressures on the automotive sector.\n\n#### While global sales exceeded 17 million in 2024, the market share of these vehicles exceeded 20 per cent for the first time.\n\n#### China maintained its leadership in the market, accounting for more than half of last year’s sales.\n\n#### The 11 million electric vehicles sold in China in 2024 equaled the total number of electric vehicles sold worldwide in 2022.\n\n#### The EV sales in emerging markets in Asia and Latin America also climbed by 60per cent last year.\n\n#### In the U.S., the sales were up by 10 per cent year-on-year, while they remained stagnant in Europe as incentives and supportive policies weakened.\n\n#### Two-thirds of electric vehicles sold in China in 2024 were priced below conventional vehicles in spite of a lack of purchase incentives, but the gap between electric and conventional vehicle prices remained wide in many countries.\n\n#### In the first three months of this year, electric vehicle sales rose by 35 per cent year-on-year.\n\n#### It said that with continued growth, total electric vehicle sales are expected to exceed 20 million this year.\n\n#### “EVs remain consistently cheaper to operate across many markets, based on current energy market prices.\n\n#### “Even if oil prices were to fall as low as $40 per barrel, running an electric car in Europe via home charging would still cost about half as much as running a conventional car at today’s residential electricity prices,” the report said.\n\n#### However, Global economic growth, trade development, and industrial policies may affect the outlook for the electric vehicle sector, but sales are being supported by electric vehicle prices becoming more affordable.\n\n#### “Our data shows that, despite significant uncertainties, electric cars remain on a strong growth trajectory globally. Sales continue to set new records, with major implications for the international auto industry,” said IEA Executive Director Fatih Birol.\n\n#### “This year, we expect more than one in four cars sold worldwide to be electric, with growth accelerating in many emerging economies.\n\n#### By the end of this decade, it is set to be more than two in five cars as EVs become increasingly affordable,” he added.\n\n#### === NAN ===",
+    "score": 0.6199891
+   },
+   {
+    "url": "https://www.iea.org/news/the-world-s-electric-car-fleet-continues-to-grow-strongly-with-2024-sales-set-to-reach-17-million",
+    "title": "The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million - IEA",
+    "content": "# The world’s electric car fleet continues to grow strongly, with 2024 sales set to reach 17 million\nThe latest Outlook, published today, finds that global electric car sales are set to remain robust in 2024, reaching around 17 million by the end of the year. In the first quarter, sales grew by about 25% compared with the same period in 2023 – similar to the growth rate seen in the same period a year earlier, but from a larger base. The number of electric cars sold globally in the first three months of this year is roughly equivalent to the number sold in all of 2020. [...] In this scenario, the rapid uptake of electric vehicles – from cars to vans, trucks, buses, and two- and three-wheelers – avoids the need for around 12 million barrels of oil per day, on a par with current demand from road transport in China and Europe combined.\n\n“The continued momentum behind electric cars is clear in our data, although it is stronger in some markets than others,” said IEA Executive Director Fatih Birol. [...] The report finds that manufacturers have taken major steps to deliver on the strengthening EV ambitions of governments, including by making significant financial commitments. Thanks to high levels of investment over the past five years, the world’s capacity to produce batteries for EVs is well positioned to keep up with demand, even as it rises sharply over the next decade. The pace of the transition to EVs may not be consistent and will hinge on affordability, the report emphasises.",
+    "score": 0.6096404
+   },
+   {
+    "url": "https://www.iea.org/news/more-than-1-in-4-cars-sold-worldwide-this-year-is-set-to-be-electric-as-ev-sales-continue-to-grow",
+    "title": "More than 1 in 4 cars sold worldwide this year is set to be electric as EV sales continue to grow - IEA",
+    "content": "# More than 1 in 4 cars sold worldwide this year is set to be electric as EV sales continue to grow\nThe report, out today, shows that despite recent economic headwinds that have put pressure on the auto sector, global sales of electric cars have continued to break records as electric models become increasingly affordable. Sales exceeded 17 million globally in 2024, putting EVs’ share of the global car market above 20% for the first time, as forecasted by the IEA previously. And in the first three months of 2025, electric car sales were up 35% year-on-year. [...] All major markets, and many others, saw new records for first-quarter sales.\n\nChina maintains its position as the EV market leader, with electric cars accounting for almost half of all car sales in 2024. The number of electric cars sold in China last year (more than 11 million) is equivalent to the total sold worldwide in 2022. Emerging markets in Asia and Latin America have also become new centres of growth, with total electric car sales across these regions surging by more than 60% in 2024. [...] Uncertainties over global economic growth and the evolution of trade and industrial policies could affect the outlook. But sales of EVs are being supported by their increasing affordability, the report finds.\n\nOn a global level, the average price of a battery electric car fell in 2024 amid growing competition and declining battery costs. In China, two-thirds of all electric cars sold last year were priced lower than their conventional equivalents, even without purchase incentives.",
+    "score": 0.59966093
+   }
+  ]
+ }
+}

@@ -63,6 +63,10 @@ def _verify(claims, store, conflicts=(), **state):
     )
 
 
+def _quotes(**texts):
+    return [{"evidence_id": eid, "text": text} for eid, text in texts.items()]
+
+
 def _gate(claims, store, **state):
     return sufficiency_check(_verify(claims, store, **state), clock=lambda: 0.0)
 
@@ -75,12 +79,16 @@ ACTUAL = _item(1, "iea.org", "In 2024 about one in five cars sold in Europe was 
 FORECAST = _item(2, "iea.org", "The share in Europe could reach 25% in 2024.", "Global EV Outlook 2024 - Analysis")
 BNEF_NEWS = _item(3, "cbtnews.com", "BloombergNEF put Europe's 2024 share at 20%.")
 METHODS = _item(4, "a.com", "Trackers differ because some count plug-in hybrids.")
-STORE = [ACTUAL, FORECAST, BNEF_NEWS, METHODS]
+COMPARISON = _item(7, "d.com", "2024 data. Trackers differ from the IEA because some count plug-in hybrids.")
+STORE = [ACTUAL, FORECAST, BNEF_NEWS, METHODS, COMPARISON]
 
 IEA_ACTUAL = _claim("The IEA reports a 20% EV share in Europe in 2024", data_basis="actual")
 IEA_FORECAST = _claim("The IEA projected a 25% EV share in Europe in 2024", ids=("E2",), data_basis="forecast")
 BNEF_CLAIM = _claim("BNEF puts Europe's 2024 EV share at 20%", ids=("E3",), data_basis="actual")
-REASON = _claim("Trackers differ because some count plug-in hybrids", REASONS, ("E4",), answer_type="explanation")
+REASON = _claim(
+    "Trackers differ because some count plug-in hybrids", REASONS, ("E7",), answer_type="explanation",
+    quotes=_quotes(E7="Trackers differ from the IEA because some count plug-in hybrids"),
+)
 
 
 # --- Actual and forecast ---
@@ -180,7 +188,10 @@ def test_multi_domain_note_lists_the_domains_and_keeps_the_reason():
 
 def test_complete_answer_is_sufficient_with_a_secondhand_tracker():
     out = _gate([IEA_ACTUAL.model_copy(update={"supporting_ids": ["E1", "E3"], "status": "consistent"}), BNEF_CLAIM,
-                 REASON.model_copy(update={"supporting_ids": ["E4", "E3"], "status": "consistent"})], STORE)
+                 _claim(REASON.claim, REASONS, ("E7", "E8"), "consistent", answer_type="explanation", quotes=_quotes(
+                     E7="Trackers differ from the IEA because some count plug-in hybrids",
+                     E8="Unlike the IEA, some trackers count hybrids",
+                 ))], [*STORE, _item(8, "e.com", "2024 data. Unlike the IEA, some trackers count hybrids.")])
     assert out["stop_reason"] == "sufficient"
     bnef = out["verification_report"].claims[1]
     assert bnef.organization_support == {"BNEF": "secondhand"}
@@ -275,8 +286,8 @@ def test_later_round_with_a_misattributed_claim_does_not_replace_a_clean_one():
 
 def test_resolved_contradiction_never_leaves_its_sub_query_empty():
     """Round 0 has only a contradiction; round 1 resolves it with a claim that has its own gap."""
-    disputed = _claim("Trackers differ on hybrids", REASONS, ("E4",), "contradicted", ("E3",), answer_type="explanation")
-    later = _claim("The IEA says trackers count hybrids", REASONS, ("E4",), answer_type="explanation")
+    disputed = _claim("Trackers differ on hybrids", REASONS, ("E7",), "contradicted", ("E3",), answer_type="explanation", quotes=REASON.quotes)
+    later = _claim("Trackers count hybrids and the IEA does not", REASONS, ("E7",), answer_type="explanation", quotes=REASON.quotes)
     out = _second_round([IEA_ACTUAL, disputed], [IEA_ACTUAL, later])
     assert [c.claim for c in out["verification_report"].claims if c.sub_query == REASONS] == [later.claim]
     assert out["report_source_rounds"][REASONS] == 1
@@ -331,7 +342,7 @@ def test_forecast_gap_asks_for_the_next_edition_first():
     ("title", "text", "expected"),
     [
         ("World Economic Outlook 2024 | IMF", "The IMF projected 7% growth in 2024", "World Economic Outlook 2025, 2024 actual growth"),
-        ("IMF note", "The IMF projected 7% growth in 2024", "2024 actual growth भारत की वृद्धि दर"),
+        ("IMF note", "The IMF projected 7% growth in 2024", "IMF 2025 report, 2024 actual growth भारत की वृद्धि दर"),
     ],
 )
 def test_forecast_gap_works_outside_ev_topics(title, text, expected):
@@ -553,7 +564,8 @@ def test_live_ev_run_no_longer_stops_as_sufficient():
         _item(1, "elektrikliotomobil.org", "The IEA figures include plug-in hybrids."),
         _item(2, "iea.org", "The market share could reach up to 25% in Europe in 2024."),
         _item(3, "iea.org", "Electric car sales exceeded 17 million in 2024. In Europe about one in five cars sold was electric."),
-        _item(4, "axis-intelligence.com", "IEA scope: BEV and PHEV. BNEF counts only highway-capable passenger EVs."),
+        _item(4, "axis-intelligence.com", "IEA scope: BEV and PHEV. BNEF counts only highway-capable passenger EVs. "
+              "The sales estimates differ because BNEF leaves out other EVs."),
         _item(11, "fi-magazine.com", "Global EV sales jumped last year by 25% to 17 million units, according to London-based "
                                      "Rho Motion. Cox Automotive predicts they will set new records."),
         _item(12, "energymusings.substack.com", "BloombergNEF predicted that 16.9 million EVs would be sold globally."),
@@ -565,7 +577,8 @@ def test_live_ev_run_no_longer_stops_as_sufficient():
         _claim("BloombergNEF forecast 16.9 million EVs sold globally in 2024.", trackers, ("E12",), data_basis="forecast"),
         _claim("Cox Automotive reports global EV sales jumped 25% to 17 million units in 2024.", trackers, ("E11",), data_basis="actual"),
         _claim("IEA counts both battery-electric and plug-in hybrid vehicles, while BloombergNEF counts only highway-capable "
-               "passenger EVs.", methods, ("E1", "E4"), "consistent", answer_type="explanation"),
+               "passenger EVs.", methods, ("E1", "E4"), "consistent", answer_type="explanation",
+               quotes=_quotes(E1="The IEA figures include plug-in hybrids", E4="BNEF counts only highway-capable passenger EVs. The sales estimates differ because BNEF leaves out other EVs")),
     ]
     out = _gate(claims, store, raw_query=raw, sub_queries=(iea, trackers, methods))
     assert out["stop_reason"] is None
@@ -594,6 +607,18 @@ def _replay(name, change=None, **extra):
     return sufficiency_check(verified, clock=lambda: 0.0)
 
 
+def with_real_quotes(run):
+    """Add passages that are on the cited pages: these runs were saved before quotes were asked for."""
+    quotes = {
+        "IEA defines": ("E1", "chart notes define electric cars here to include both battery-electric vehicles"),
+        "Methodological differences in channel": ("E2", "with IDC, Counterpoint, and Omdia all reporting different shipment results"),
+    }
+    for claim in run["response"]["claims"]:
+        for start, (evidence_id, text) in quotes.items():
+            if claim["claim"].startswith(start):
+                claim["quotes"] = _quotes(**{evidence_id: f"The IEA’s {text}" if start == "IEA defines" else text})
+
+
 def test_smartphone_run_lists_the_missing_full_year_figure_and_explanation():
     assert _replay("smartphones_2024.json")["stop_reason"] is None
     out = _replay("smartphones_2024.json", iteration_count=1)
@@ -601,20 +626,20 @@ def test_smartphone_run_lists_the_missing_full_year_figure_and_explanation():
     assert "full-year 2024 figure" in issues["missing_organization", "Counterpoint Research"]
     assert ("missing_organization", "IDC") not in issues
     assert "unanswered_part" in _types(out)
-    assert any("explanation" in w and "2026" in w and "not 2024" in w for w in out["verification_warnings"])
+    assert any("no verified quote" in w and "channel coverage" in w for w in out["verification_warnings"])
 
 
 def test_smartphone_run_searches_for_the_full_year_figure():
     out, _ = _plan(_replay("smartphones_2024.json"), RefinementPlan(queries=[]))
     assert out["refinement_plan"][0].query == (
-        "Counterpoint Research full-year 2024 total global smartphone shipment data and market reports"
+        "Counterpoint Research 2025 report, full-year 2024 total global smartphone shipment data and market reports"
     )
 
 
 def test_ev_run_keeps_its_figures_but_has_no_2024_explanation():
     out = _replay("ev_2024.json", iteration_count=1)
     assert out["stop_reason"] == "budget_exhausted"
-    assert [i.type for i in out["unresolved_issues"] if i.type != "single_source"] == ["unanswered_part"]
+    assert [i.type for i in out["unresolved_issues"] if i.type != "single_source"] == ["uncovered", "unanswered_part"]
 
 
 def test_completed_smartphone_run_is_sufficient():
@@ -623,7 +648,11 @@ def test_completed_smartphone_run_is_sufficient():
         by_id = {item["id"]: item for item in run["evidence"]}
         by_id["E7"]["content"] = "Counterpoint: global smartphone shipments reached 1.22 billion units in 2024."
         by_id["E1"]["content"] = "In 2024 IDC and Counterpoint differ because of channel inventory."
-        by_id["E2"]["content"] = "IDC and Counterpoint measure channel inventory differently."
+        by_id["E2"]["content"] = "In 2024 IDC and Counterpoint measure channel inventory differently."
+        run["response"]["claims"][3]["quotes"] = _quotes(
+            E1="In 2024 IDC and Counterpoint differ because of channel inventory",
+            E2="In 2024 IDC and Counterpoint measure channel inventory differently",
+        )
         run["response"]["claims"][2]["claim"] = "Counterpoint Research reported shipments of 1.22 billion units in 2024."
     assert _replay("smartphones_2024.json", complete)["stop_reason"] == "sufficient"
 
@@ -642,14 +671,14 @@ def test_completed_smartphone_run_is_sufficient():
     ],
 )
 def test_named_organization_needs_a_full_year_figure(text, missing):
-    out = _gate([_claim(text, data_basis="actual")], STORE, raw_query="What were the IEA's 2024 EV sales?",
+    out = _gate([_claim(text, data_basis="actual")], STORE, raw_query="What was the IEA's 2024 EV share?",
                 sub_queries=(FIGURES,), iteration_count=1)
     assert ("missing_organization" in _types(out) or "uncovered" in _types(out)) is missing
 
 
 @pytest.mark.parametrize(
     "raw_query",
-    ["What were the IEA's EV sales in Q3 2024?", "What were the IEA's EV sales in 2023 and 2024?", "How does the IEA define an EV?"],
+    ["What was the IEA's EV share in Q3 2024?", "What was the IEA's EV share in 2023 and 2024?", "How does the IEA define an EV?"],
 )
 def test_full_year_figure_is_needed_only_when_the_question_asks_for_one_year(raw_query):
     out = _gate([_claim("The IEA reports a 20% share in Q3 2024", data_basis="actual")], STORE,
@@ -660,12 +689,13 @@ def test_full_year_figure_is_needed_only_when_the_question_asks_for_one_year(raw
 @pytest.mark.parametrize(
     ("content", "answered"),
     [
-        ("Trackers differ because some count hybrids.", True),
-        ("In 2024 trackers differed because some count hybrids.", True),
-        ("In 2026 trackers differ because some count hybrids.", False),
+        ("Trackers differ from the IEA because some count hybrids.", False),  # no year: kept with a note only
+        ("In 2024 trackers differed from the IEA because some count hybrids.", True),
+        ("In 2026 trackers differ from the IEA because some count hybrids.", False),
     ],
 )
 def test_explanation_must_cover_the_questions_year(content, answered):
     store = [ACTUAL, FORECAST, BNEF_NEWS, _item(4, "a.com", content)]
-    out = _gate([IEA_ACTUAL, BNEF_CLAIM, REASON], store, iteration_count=1)
+    reason = _claim(REASON.claim, REASONS, ("E4",), answer_type="explanation", quotes=_quotes(E4=content))
+    out = _gate([IEA_ACTUAL, BNEF_CLAIM, reason], store, iteration_count=1)
     assert ("unanswered_part" not in _types(out)) is answered

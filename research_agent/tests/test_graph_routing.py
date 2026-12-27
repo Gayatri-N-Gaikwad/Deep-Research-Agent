@@ -312,7 +312,7 @@ def test_graph_conditional_routing_deep_reaches_search_tracks():
 
 
 def test_graph_topology_includes_evidence_store_and_cross_verification_edges():
-    """Verify compiled graph routes deep through Stage 7 loop and shallow/direct to END."""
+    """Verify compiled graph routes deep through Stage 7 loop and every route through synthesis."""
     app = build_graph()
     graph_repr = app.get_graph()
     edges = {(edge.source, edge.target) for edge in graph_repr.edges}
@@ -327,22 +327,31 @@ def test_graph_topology_includes_evidence_store_and_cross_verification_edges():
     assert ("shallow_search", "evidence_store") in edges
     assert ("hybrid_retrieval", "evidence_store") in edges
     assert ("evidence_store", "cross_verification") in edges
-    assert ("evidence_store", "__end__") in edges
+    assert ("evidence_store", "source_quality") in edges
+    assert ("source_quality", "synthesis") in edges
+    assert ("evidence_store", "__end__") not in edges
     assert ("cross_verification", "sufficiency_check") in edges
     assert ("cross_verification", "__end__") not in edges
     assert ("sufficiency_check", "refinement_planner") in edges
-    assert ("sufficiency_check", "__end__") in edges
+    assert ("sufficiency_check", "synthesis") in edges
+    assert ("sufficiency_check", "__end__") not in edges
     assert ("refinement_planner", "refinement_search") in edges
-    assert ("refinement_planner", "__end__") in edges
+    assert ("refinement_planner", "synthesis") in edges
+    assert ("refinement_planner", "__end__") not in edges
     assert ("refinement_search", "refinement_verification") in edges
-    assert ("refinement_search", "__end__") in edges
+    assert ("refinement_search", "synthesis") in edges
+    assert ("refinement_search", "__end__") not in edges
     assert ("refinement_verification", "sufficiency_check") in edges
-    assert ("refinement_verification", "__end__") in edges
-    assert ("direct_answer", "__end__") in edges
+    assert ("refinement_verification", "synthesis") in edges
+    assert ("refinement_verification", "__end__") not in edges
+    assert ("synthesis", "__end__") in edges
+    assert ("direct_answer", "synthesis") in edges
+    assert ("direct_answer", "shallow_search") in edges
+    assert ("direct_answer", "__end__") not in edges
     assert ("shallow_search", "__end__") not in edges
     assert ("hybrid_retrieval", "__end__") not in edges
 
     assert route_after_evidence_store({"difficulty": "deep"}) == "cross_verification"
-    assert route_after_evidence_store({"difficulty": "shallow"}) == "__end__"
+    assert route_after_evidence_store({"difficulty": "shallow"}) == "source_quality"
     assert route_by_stop_reason({"stop_reason": None}) == "continue"
-    assert route_by_stop_reason({"stop_reason": "sufficient"}) == "__end__"
+    assert route_by_stop_reason({"stop_reason": "sufficient"}) == "synthesis"

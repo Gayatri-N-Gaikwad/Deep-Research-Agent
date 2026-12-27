@@ -1,5 +1,6 @@
 """Direct Answer node for the research agent pipeline."""
 
+import logging
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -9,6 +10,10 @@ from research_agent.nodes.llm_providers import get_structured_llm_for_provider
 from research_agent.state import ResearchState
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+SURE_ENOUGH = ("high", "medium")  # any other confidence, however worded, needs a search
 
 
 class DirectAnswerError(RuntimeError):
@@ -58,7 +63,9 @@ def direct_answer(state: ResearchState, llm=None) -> ResearchState:
     """Generate a direct answer to the query using model knowledge without external search.
 
     Takes ResearchState containing 'raw_query', invokes Groq with structured output
-    to produce a direct answer, and returns updated state with 'answer' set.
+    to produce a direct answer, and returns updated state with 'answer' set. Unless its
+    confidence is exactly "high" or "medium", the draft is dropped and the difficulty becomes
+    "shallow", so that the graph searches instead.
 
     Retries once on LLM failure before raising DirectAnswerError.
 
@@ -95,10 +102,11 @@ def direct_answer(state: ResearchState, llm=None) -> ResearchState:
             elif not isinstance(result, DirectAnswer):
                 raise ValueError(f"Unexpected response format from structured LLM: {type(result)}")
 
-            return {
-                **state,
-                "answer": result.answer,
-            }
+            updates = {**state, "answer": result.answer, "direct_confidence": result.confidence}
+            if result.confidence not in SURE_ENOUGH or not result.answer.strip():
+                logger.info("direct answer given up for a search: confidence=%r", result.confidence)
+                updates.update({"answer": None, "difficulty": "shallow"})
+            return updates
         except Exception as exc:
             last_error = exc
 

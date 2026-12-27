@@ -2,9 +2,11 @@
 
 Set RESEARCH_CACHE_DIR to turn it on. The standard value is ".research_cache", a git-ignored
 folder in the repository; a folder outside it also works. Entries never expire: delete the
-folder for fresh results. LLM answers other than the plan are not cached.
+folder for fresh results. Verifier responses are also written there, as a record for
+investigating a run: they are never read back, so no verification is ever reused.
 """
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import logging
@@ -12,6 +14,9 @@ import os
 from pathlib import Path
 import tempfile
 from typing import Any, Optional
+import uuid
+
+from research_agent.redaction import redact
 
 logger = logging.getLogger(__name__)
 
@@ -60,10 +65,26 @@ def load(kind: str, key: str) -> Optional[Any]:
 def save(kind: str, key: str, value: Any) -> None:
     """Store a value; the rename keeps parallel searches from reading half a file."""
     path = _entry_path(kind, key)
-    if path is None:
+    if path is not None:
+        _write(path, json.dumps({"key": key, "value": value}, ensure_ascii=False))
+
+
+def save_record(kind: str, key: str, value: Any) -> None:
+    """Write a record that load() never returns; each call makes a new file.
+
+    API keys and account IDs are blanked, wherever they appear in the text.
+    """
+    folder = cache_folder()
+    if folder is None:
         return
+    saved_at = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+    text = json.dumps({"key": key, "saved_at": saved_at, "value": value}, ensure_ascii=False)
+    _write(folder / f"{kind}-{saved_at}-{uuid.uuid4().hex[:8]}.json", redact(text))
+
+
+def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     with os.fdopen(handle, "w", encoding="utf-8") as stream:
-        json.dump({"key": key, "value": value}, stream, ensure_ascii=False)
+        stream.write(text)
     os.replace(temporary, path)

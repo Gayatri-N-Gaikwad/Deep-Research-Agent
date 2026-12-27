@@ -10,6 +10,7 @@ from tavily import TavilyClient
 
 from research_agent import run_cache
 from research_agent.state import EvidenceItem, ResearchState
+from research_agent.url_rules import is_listing_page
 
 load_dotenv()
 
@@ -96,7 +97,8 @@ def search_tracks(state: ResearchState, client=None) -> ResearchState:
 
     Uses ThreadPoolExecutor to fire searches across all sub-queries concurrently.
     If a single track fails, logs the error and continues with results from the
-    other tracks. If all tracks fail, raises SearchTracksError.
+    other tracks. If all tracks fail, raises SearchTracksError. Listing pages, such as a
+    site search, are left out: their content changes and is not one source's statement.
 
     Args:
         state: Current ResearchState containing 'sub_queries'.
@@ -148,7 +150,11 @@ def search_tracks(state: ResearchState, client=None) -> ResearchState:
     # Flatten and order results deterministically by track_id
     merged_evidence: list[EvidenceItem] = []
     for track_id in sorted(track_results_map.keys()):
-        merged_evidence.extend(track_results_map[track_id])
+        for item in track_results_map[track_id]:
+            if is_listing_page(item["source_url"]):
+                logger.info("Search track %d: dropped listing page %s", track_id, item["source_url"])
+            else:
+                merged_evidence.append(item)
 
     return {
         **state,

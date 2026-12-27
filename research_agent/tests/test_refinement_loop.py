@@ -430,7 +430,7 @@ def test_known_url_merges_provenance_and_tag_only_change_detected():
 
 
 def test_zero_change_shortcut_stops_no_new_evidence_without_verification_call():
-    """7b. No new IDs and no new target tags -> last_changed_count == 0, STOP no_new_evidence, no verification call."""
+    """7b. No new IDs, no new target tags and no new text -> last_changed_count == 0, STOP no_new_evidence, no verification call."""
     existing = _make_store_item("E1", "reuters.com", ["sq1"], rank=1, path="same")
     plan = [
         RefinementQuery(
@@ -443,7 +443,7 @@ def test_zero_change_shortcut_stops_no_new_evidence_without_verification_call():
         )
     ]
     tavily = _ScriptedTavily({
-        "corroborate sq1": [{"url": "https://reuters.com/same", "title": "Same", "content": "Same"}]
+        "corroborate sq1": [{"url": "https://reuters.com/same", "title": "Same", "content": existing.content}]
     })
     state = {
         **create_initial_state("Q"),
@@ -1217,14 +1217,21 @@ def test_only_listing_pages_stop_as_no_new_evidence_and_are_recorded():
     assert [item["disposition"] for item in out["refinement_history"][-1].dropped_items] == ["listing_page"]
 
 
-def _cap_order(urls_and_scores, raw_query="What does BNEF say?"):
+def _cap_order(urls_and_scores, raw_query="What does BNEF say?", stored=()):
     """Run refinement_search on scored results for one query; return kept URLs and drop reasons."""
     raw = [
         {"sub_query": "rq", "source_url": url, "title": url, "content": "doc", "track_id": 100}
         for url, _ in urls_and_scores
     ]
     scored = [{**item, "semantic_score": score} for item, (_, score) in zip(raw, urls_and_scores)]
-    state = {**_listing_state(), "raw_query": raw_query}
+    store = [
+        EvidenceItem(
+            id=f"E{n}", url=url, normalized_url=url, domain=url.split("/")[2].removeprefix("www."), title=url,
+            content="doc", matched_sub_queries=["sq2"], rank=n, retrieved_at="now",
+        )
+        for n, url in enumerate(stored, start=1)
+    ]
+    state = {**_listing_state(), "raw_query": raw_query, "evidence_store": store}
     with patch("research_agent.nodes.refinement_search.run_refinement_searches", return_value=raw), \
          patch("research_agent.nodes.refinement_search.hybrid_retrieval", return_value={"ranked_evidence": scored}):
         out = refinement_search(state)
@@ -1274,3 +1281,22 @@ def test_reverification_passes_its_pins_to_the_verifier():
     ) as verify:
         refinement_verification(state)
     assert set(verify.call_args.kwargs["pinned_ids"]) == {"E1", "E4", "E5"}
+
+
+def test_pages_already_stored_do_not_use_the_places_of_an_organization():
+    """The IEA's own 2024 figure was dropped, because two stored IEA pages took both places."""
+    stored = ["https://www.iea.org/news/forecast", "https://www.iea.org/reports/outlook-2024"]
+    new = "https://www.iea.org/news/actual"
+    kept, dropped = _cap_order(
+        [(stored[0], 0.746), (stored[1], 0.727), ("https://n1.com/a", 0.688), (new, 0.687)],
+        raw_query="What does the IEA report?", stored=stored,
+    )
+    assert kept == [new, "https://n1.com/a", stored[0]]
+    assert dropped == {stored[1]: "over_per_query_cap"}
+
+
+def test_new_pages_of_an_organization_are_still_capped_at_two():
+    owned = [(f"https://bnef.com/{i}", 0.99 - i / 100) for i in range(4)]
+    kept, dropped = _cap_order([*owned, *NEWS], stored=["https://bnef.com/0"])
+    assert kept == ["https://bnef.com/1", "https://bnef.com/2", "https://n1.com/a"]
+    assert dropped["https://bnef.com/3"] == "over_organization_cap"

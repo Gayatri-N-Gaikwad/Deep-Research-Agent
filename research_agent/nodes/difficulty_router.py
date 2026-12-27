@@ -1,5 +1,6 @@
 """Difficulty Router node for the research agent pipeline."""
 
+import logging
 import os
 from typing import Literal, Optional
 
@@ -10,6 +11,8 @@ from research_agent.nodes.llm_providers import get_structured_llm_for_provider
 from research_agent.state import Difficulty, ResearchState
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 
 class DifficultyRouterError(RuntimeError):
@@ -65,6 +68,7 @@ CLASSIFICATION PRINCIPLES & RULES:
    - Any query with multiple explicit operational constraints stacked together (e.g. time range + format limits + scope limits).
    - Examples:
      * "Compare the economic policies of the United States and Japan"
+     * "Which country had a higher EV share of new car sales in 2024, Norway or Germany?" (one figure per country, so more than one lookup)
      * "Summarize developments in quantum computing since 2023, in under 200 words"
      * "Analyze the geopolitical and economic impact of the renewable energy transition in Europe"
 
@@ -99,6 +103,9 @@ def difficulty_router(state: ResearchState, llm=None) -> ResearchState:
     Reads raw_query, intent, entities, and constraints from state, invokes
     gemini-3.6-flash with structured output to classify difficulty, and returns
     updated ResearchState with 'difficulty' set.
+
+    A comparison needs a source for each side, so a comparative query that the LLM calls
+    shallow becomes deep.
 
     Retries once on LLM failure or malformed output before raising DifficultyRouterError.
 
@@ -146,9 +153,13 @@ def difficulty_router(state: ResearchState, llm=None) -> ResearchState:
             elif not isinstance(result, DifficultyClassification):
                 raise ValueError(f"Unexpected response format from structured LLM: {type(result)}")
 
+            difficulty: Difficulty = result.difficulty
+            if difficulty == "shallow" and intent == "comparative":
+                logger.info("difficulty_router: comparative query, shallow -> deep")
+                difficulty = "deep"
             return {
                 **state,
-                "difficulty": result.difficulty,
+                "difficulty": difficulty,
             }
         except Exception as exc:
             last_error = exc

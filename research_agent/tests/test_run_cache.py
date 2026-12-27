@@ -1,10 +1,13 @@
 """Offline tests for the opt-in cache of plans and search results."""
 
+import json
 from pathlib import Path
 
 import pytest
 
 from research_agent import run_cache
+from research_agent.evidence_models import EvidenceItem, VerificationReport
+from research_agent.nodes.cross_verification import cross_verification
 from research_agent.nodes.planner import ResearchPlan, planner
 from research_agent.nodes.search_tracks import search_single_track
 from research_agent.state import create_initial_state
@@ -81,4 +84,70 @@ def test_failed_searches_are_not_cached(monkeypatch, tmp_path):
 
     with pytest.raises(RuntimeError):
         search_single_track("q", 0, client=_Failing())
+    assert list(tmp_path.iterdir()) == []
+
+
+class _VerifierLLM:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+
+    def with_structured_output(self, _schema):
+        return self
+
+    def invoke(self, _messages):
+        response = self.responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+
+def _verify(*responses, **extra):
+    item = EvidenceItem(
+        id="E1", url="https://a.com/1", normalized_url="https://a.com/1", domain="a.com", title="T",
+        content="Sales were 5 million in 2024.", matched_sub_queries=["sq"], rank=1, retrieved_at="now",
+    )
+    state = {**create_initial_state("q"), "sub_queries": ["sq"], "evidence_store": [item], **extra}
+    return cross_verification(state, llm=_VerifierLLM(*responses))
+
+
+def _report(claim="Sales were 5 million in 2024", **extra):
+    return {
+        "claims": [{
+            "claim": claim, "sub_query": "sq", "supporting_ids": ["E1"], "contradicting_ids": [],
+            "status": "single_source", "note": "",
+        }],
+        "conflicts": [], "uncovered_sub_queries": [], "overall_reliability": "low", "summary": "s", **extra,
+    }
+
+
+def _saved_responses(folder):
+    paths = sorted(folder.glob("verification-*.json"))
+    return [json.loads(path.read_text(encoding="utf-8"))["value"] for path in paths]
+
+
+def test_every_verifier_response_is_saved_and_none_is_reused(monkeypatch, tmp_path):
+    monkeypatch.setenv(run_cache.CACHE_DIR_ENV_VAR, str(tmp_path))
+    _verify(_report("first run"))
+    out = _verify(_report("second run"))
+    assert out["verification_report"].claims[0].claim == "second run"
+    saved = _saved_responses(tmp_path)
+    assert {s["response"]["claims"][0]["claim"] for s in saved} == {"first run", "second run"}
+    assert all(s["raw_query"] == "q" and s["shown_ids"] == ["E1"] and s["attempt"] == 1 for s in saved)
+    VerificationReport(**saved[0]["response"])
+
+
+def test_saved_responses_hold_no_keys_or_account_ids(monkeypatch, tmp_path):
+    """Provider error texts can name the account, so only the error's type is saved."""
+    monkeypatch.setenv(run_cache.CACHE_DIR_ENV_VAR, str(tmp_path))
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_secret123")
+    error = RuntimeError("Limit reached for organization org_01abc with key gsk_secret123")
+    _verify(error, _report("quotes gsk_secret123", response_metadata={"id": "org_01abc"}))
+    saved = _saved_responses(tmp_path)
+    assert sorted((s["attempt"], s["error"]) for s in saved) == [(1, "RuntimeError"), (2, None)]
+    text = "".join(path.read_text(encoding="utf-8") for path in tmp_path.iterdir())
+    assert "gsk_secret123" not in text and "org_01abc" not in text
+
+
+def test_verifier_responses_are_not_saved_when_the_cache_is_off(tmp_path):
+    _verify(_report())
     assert list(tmp_path.iterdir()) == []

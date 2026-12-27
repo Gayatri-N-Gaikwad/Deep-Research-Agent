@@ -11,6 +11,7 @@ from typing import Any, Callable, Optional
 
 from dotenv import load_dotenv
 
+from research_agent.answer_models import FinalAnswer
 from research_agent.graph import build_graph, get_graph_invoke_config
 from research_agent.nodes.evidence_store import normalize_url
 from research_agent.nodes.llm_providers import PROVIDER_REGISTRY
@@ -20,6 +21,7 @@ from research_agent.nodes.sufficiency_check import (
     latest_report_round,
     normalize_sub_query,
 )
+from research_agent.redaction import RedactingFormatter, redact
 from research_agent.state import create_initial_state
 
 logger = logging.getLogger(__name__)
@@ -333,6 +335,37 @@ def _resolve_evidence_id(
     return None
 
 
+def _print_final_answer(answer: FinalAnswer) -> None:
+    """Print the checked answer with its confidence, caveats and cited sources."""
+    print("\n" + "=" * 60)
+    print(" ANSWER")
+    print("=" * 60)
+    for line in answer.text.splitlines():
+        print(f" {line}")
+    print(f"\n Confidence: {answer.confidence}")
+    if answer.caveats:
+        print(f" Caveats ({len(answer.caveats)}):")
+        for caveat in answer.caveats:
+            print(f"   - {caveat}")
+    print(f" Sources ({len(answer.citations)}):")
+    for eid, citation in answer.citations.items():
+        print(f"   [{eid}] {citation.title or '(No title)'} ({citation.tier})")
+        print(f"        {citation.url}")
+
+
+def _synthesis_label(answer: FinalAnswer) -> str:
+    """Say who worded the answer, and with how many tokens."""
+    if answer.generator == "direct":
+        return "not used (answer from model knowledge)"
+    if answer.generator not in PROVIDER_REGISTRY:
+        label = f"{answer.generator} (no LLM wording used)"
+    else:
+        label = _provider_label(answer.generator)
+        if answer.template_statements:
+            label += f", {len(answer.template_statements)} statement(s) worded by the template"
+    return label if answer.token_count is None else f"{label}, {answer.token_count} tokens"
+
+
 def pretty_print_state(
     result: dict,
     elapsed_seconds: Optional[float] = None,
@@ -341,12 +374,18 @@ def pretty_print_state(
     """Pretty-print the extracted pipeline state to the terminal."""
     difficulty = result.get("difficulty", "N/A")
     route_label = ROUTE_LABELS.get(difficulty, "N/A")
+    if difficulty == "shallow" and result.get("direct_confidence") is not None:
+        route_label = f"{ROUTE_LABELS['direct']} \u2192 {route_label}"
     if difficulty in ("deep", "shallow"):
         branch = "END" if difficulty == "deep" and result.get("verification_report") is not None else "evidence_store"
     elif difficulty == "direct":
         branch = "direct_answer"
     else:
         branch = "N/A"
+
+    final_answer = result.get("final_answer")
+    if final_answer is not None:
+        _print_final_answer(final_answer)
 
     print("\n" + "=" * 60)
     print(" RESEARCH PIPELINE - EXECUTION SUMMARY")
@@ -375,6 +414,8 @@ def pretty_print_state(
         print(f"   - Cross Verification:  {_provider_label('groq')}")
     if result.get("refinement_history"):
         print(f"   - Refinement Loop:     {_provider_label('groq')} + Tavily")
+    if final_answer is not None:
+        print(f"   - Synthesis:           {_synthesis_label(final_answer)}")
     print("-" * 60)
 
     entities = result.get("entities", [])
@@ -428,7 +469,7 @@ def pretty_print_state(
                 f"{len(evidence_store)}):"
             )
         else:
-            print(f" Evidence Store ({len(evidence)} raw -> {len(evidence_store)} unique):")
+            print(f" Evidence Store ({len(evidence)} raw -> {len(evidence_store)} kept):")
         if difficulty == "deep":
             matched_set = {
                 sq
@@ -724,7 +765,7 @@ def run_cli_session(
                     else "Pipeline Error"
                 )
                 print(
-                    f"\n{headline} ({query_elapsed:.2f}s): {exc}\n"
+                    f"\n{headline} ({query_elapsed:.2f}s): {redact(str(exc))}\n"
                     f"Embedding Model: {embedding_status}\n"
                     "You can enter another query or type 'exit' to quit.",
                     file=sys.stderr,
@@ -775,7 +816,7 @@ def _configure_cli_logging() -> None:
     pkg_logger.setLevel(logging.INFO)
     if not pkg_logger.handlers:
         handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter("[%(levelname)s] %(message)s"))
+        handler.setFormatter(RedactingFormatter("[%(levelname)s] %(message)s"))
         pkg_logger.addHandler(handler)
 
 

@@ -2,7 +2,6 @@
 
 import json
 import logging
-import math
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,6 +15,7 @@ from research_agent.nodes.cross_verification import (
     CROSS_VERIFICATION_SYSTEM_PROMPT,
     ERROR_MESSAGE_MAX_CHARS,
     VERIFICATION_MAX_TOKENS,
+    _estimate_prompt_tokens,
     VERIFICATION_REASONING_EFFORT,
     CrossVerificationError,
     _build_user_prompt,
@@ -1805,29 +1805,29 @@ def _prompt_run(items, pinned_ids=()):
     llm = _SequenceStructuredLLM([_response(_claim("Fact"))])
     state = {**create_initial_state("Q"), "sub_queries": ["sq"], "evidence_store": items}
     cross_verification(state, llm=llm, selected_items=items, pinned_ids=pinned_ids)
-    return llm, math.ceil(len(llm.calls[0][0]["content"] + llm.calls[0][1]["content"]) / 4)
+    return llm, _estimate_prompt_tokens(llm.calls[0][1]["content"])
 
 
 def test_prompt_size_is_logged_and_untouched_within_the_budget(caplog):
     with caplog.at_level("INFO", logger="research_agent.nodes.cross_verification"):
         llm, tokens = _prompt_run(_long_items())
-    assert refinement_config.VERIFIER_PROMPT_TOKEN_BUDGET == 5500
+    assert refinement_config.VERIFIER_PROMPT_TOKEN_BUDGET == 5200
     assert _shown_lengths(llm) == [900] * 4
-    assert f"items=4, estimated_tokens={tokens}, budget=5500" in caplog.text
+    assert f"items=4, estimated_tokens={tokens}, budget=5200" in caplog.text
     assert "shortened" not in caplog.text
 
 
 def test_prompt_budget_shortens_lowest_priority_items_and_never_pinned_ones(monkeypatch, caplog):
     items = _long_items()
     _, full = _prompt_run(items)
-    monkeypatch.setattr(refinement_config, "VERIFIER_PROMPT_TOKEN_BUDGET", full - 200)
+    monkeypatch.setattr(refinement_config, "VERIFIER_PROMPT_TOKEN_BUDGET", full - 300)
     with caplog.at_level("INFO", logger="research_agent.nodes.cross_verification"):
         llm, tokens = _prompt_run(items, pinned_ids=["E4"])
     first, second, third, fourth = _shown_lengths(llm)
     assert (first, fourth) == (900, 900)
     assert third == refinement_config.VERIFIER_MIN_CONTENT_CHARS
     assert third < second < 900
-    assert tokens <= full - 200
+    assert tokens <= full - 300
     assert "shortened E3 900->200" in caplog.text
     assert items[2].content == "3" * 900
 

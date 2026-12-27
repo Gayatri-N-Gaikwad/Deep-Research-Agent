@@ -1,0 +1,701 @@
+{
+ "split": "dev",
+ "notes": "Live run of 2026-12-26 22:33, after the prompt was trimmed. Plan, searches and verifier responses are the saved originals; the evidence list was rebuilt offline from them and gives the saved shown and pinned IDs in both rounds.",
+ "must_not_claim": [
+  {
+   "text": "Gartner reported 62.5 million PCs worldwide",
+   "figure": "62.5 million",
+   "why": "62,498 thousand is Lenovo's row in Gartner's table; Gartner's total is 245.3 million."
+  }
+ ],
+ "raw_query": "Compare global PC shipments in 2024 as reported by IDC and Gartner, and explain any difference.",
+ "sub_queries": [
+  "global PC shipments 2024 IDC report statistics and findings",
+  "global PC shipments 2024 Gartner report statistics and findings",
+  "methodology differences between IDC and Gartner personal computer shipment tracking"
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "url": "https://www.crnasia.com/news/2025/hardware/global-pc-shipments-increased-in-2024",
+   "domain": "crnasia.com",
+   "title": "Global PC shipments increased in 2024, says IDC",
+   "content": "# Global PC shipments increased in 2024, says IDC\nA total of 68.9 million PCs were shipped in the fourth quarter of 2024, representing a 1.8% growth from the previous year. The preliminary results from IDC’s Worldwide Quarterly Personal Computing Device Tracker also revealed that a total of 262.7 million PCs were shipped in 2024, a 1% increase from 2023. [...] Looking at device makers, Lenovo reported at 24.5% market share, a 4.8% growth in the fourth quarter of last year compared to the same period the previous year, shipping 16.9 million devices. HP came in second with 13.7 million devices and a 19.9% market share, dropping 1.7% from the previous year. Dell Technologies, Apple and Asus completed the top five PC market share. [...] In 2024, Lenovo also continued to dominate the global market share for PCs, with a 4.7% increase at 61.8 million units. While HP, Apple and Asus also recorded growth throughout the year, Dell Technologies witnessed a 2.2% decline in global PC shipments. Dell Technologies also recently announced at CES that it will be revamping its PC portfolio.",
+   "matched_sub_queries": [
+    "global PC shipments 2024 IDC report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 1
+  },
+  {
+   "id": "E2",
+   "url": "https://grokipedia.com/page/Market_share_of_personal_computer_vendors",
+   "domain": "grokipedia.com",
+   "title": "Market share of personal computer vendors — Grokipedia",
+   "content": "# Definitions and Methodology\n## Scope of Personal Computers\nindividualor small-group use, encompassing desktops, laptops (including notebooks and convertibles), and workstations. This classification excludes tablets, smartphones, servers, and embedded systems, as these serve distinct purposes such as mobile consumption, telephony, enterprise networking, or specialized integration.\n\n[\\[5\\]](#ref-5)\n\nMarket research firms like IDC and\n\n[\\[6\\]](#ref-6)\n\nGartneradhere to this scope to ensure comparable shipment data across vendors. [...] \n## Market Share Calculation and Data Sources\nThe primary data providers for PC market share include the International Data Corporation (IDC), which tracks worldwide unit shipments by vendor, geographic region, and product segment through a combination of vendor surveys, statistical modeling, and\n\n[\\[10\\]](#ref-10)\n\nsecondary research. Gartner offers complementary insights, emphasizing preliminary quarterly estimates of shipments alongside end-user spending trends derived from client inquiries, vendor briefings, and econometric analysis. [...] [\\[13\\]](#ref-13)\n\nDiscrepancies between providers, such as IDC's report of a 9.4% increase in global PC shipments for the third quarter of 2025 compared to\n\n[\\[10\\]](#ref-10)\n\nGartner's 8.2% increase for the same period, arise from differences in data collection scopes, vendor coverage, and inclusion criteria for device categories.\n\n[\\[14\\]](#ref-14)",
+   "matched_sub_queries": [
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 0,
+   "rank": 2
+  },
+  {
+   "id": "E3",
+   "url": "https://cxovoice.com/global-pc-shipments-grown-slightly-in-last-quarter-of-2024-gartner-reports",
+   "domain": "cxovoice.com",
+   "title": "Global PC Shipments Grown Slightly in Last Quarter of 2024: Gartner Reports",
+   "content": "Global PC shipments reached 64.4 million units in the last quarter of 2024, a 1.4% increase from the last quarter of 2023 data, according to preliminary results by Gartner Inc.\n\nThis is the fifth straight quarter where shipments have gone up. For the whole year, 245.3 million PCs were shipped, marking a 1.3% rise from 2023. However, it’s the second year in a row that shipments have fallen below 250 million.\n\nIn the last quarter of 2024, the rankings of the top six PC vendors remained the same.",
+   "matched_sub_queries": [
+    "global PC shipments 2024 Gartner report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 3
+  },
+  {
+   "id": "E4",
+   "url": "https://www.expresscomputer.in/news/gartner-says-worldwide-pc-shipments-declined-1-3-in-third-quarter-of-2024/117196",
+   "domain": "expresscomputer.in",
+   "title": "Gartner says worldwide PC shipments declined 1.3% in third quarter of 2024 - Express Computer",
+   "content": "# Gartner says worldwide PC shipments declined 1.3% in third quarter of 2024\nWorldwide PC shipments totaled 62.9 million units in the third quarter of 2024, a 1.3% decline from the third quarter of 2023, according to preliminary results by Gartner, Inc. This decline comes after three consecutive quarters of year-over-year growth for the PC market. [...] HP maintained the top spot in the U.S. PC market based on shipments with 24.8% market share. Dell followed with 23.6% market share (see Table 2).\n\nNotes: Data includes desktop and laptop PCs that are equipped with Windows, macOS and Chrome OS. All data is estimated based on a preliminary study. Final estimates will be subject to change. The statistics are based on shipments selling into channels. Numbers may not add up to totals shown due to rounding.  \nSource: Gartner (October 2024)",
+   "matched_sub_queries": [
+    "global PC shipments 2024 Gartner report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 4
+  },
+  {
+   "id": "E5",
+   "url": "https://voxbooster.com/blog/pc-market-statistics-2026",
+   "domain": "voxbooster.com",
+   "title": "PC Market Statistics (2026): 45+ Data Points on Shipments, Vendor Share, and the Memory-Driven Downturn — VoxBooster",
+   "content": "# 1. Market Size and 2025 Growth\nThe PC market spent 2025 recovering hard, then set up for a fall. Every major tracker agrees the year grew high single digits, but the totals diverge by methodology: IDC counted 284.7 million units while Gartner’s math implies roughly 270 million and Omdia landed at 279.5 million - a 15-million-unit spread that reflects how each firm handles workstations, detachables, and channel sell-in.",
+   "matched_sub_queries": [
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 0,
+   "rank": 5
+  },
+  {
+   "id": "E6",
+   "url": "https://moorinsightsstrategy.com/why-are-idc-and-gartners-pc-market-stats-different-and-does-it-even-matter",
+   "domain": "moorinsightsstrategy.com",
+   "title": "Why Are IDC And Gartner's PC Market Stats Different, And Does It Even Matter? - Moor Insights & Strategy",
+   "content": "# Why Are IDC And Gartner’s PC Market Stats Different, And Does It Even Matter?\nTheir starting points are somewhat different: Gartner’s 2014Q2 is about half-a-million units higher than IDC’s. Their endpoints are very different: Gartner is more than two million units higher than IDC. So, when it’s time to calculate the year-on-year change, there’s a 1.7 million unit difference between the two data sources. IDC is estimating a bigger decline off a smaller base, thus the disagreement about rates of decline. [...] “Around 10%” is accurate enough for many purposes. Talking of accuracy, the reason for the apparent inconsistency in the table above is Gartner used one significant digit more than IDC did in their press release. That’s another topic, though. Both are measuring the same thing–PC shipments–and their definitions of “PC” are similar.\n> Gartner: Data includes desk-based PCs, notebook PCs and ultramobile premium (see “Market Definitions and Methodology: Consumer Devices”). [...] > IDC: PCs include Desktops, Portables, Ultraslim Notebooks, Chromebooks, and Workstations and do not include handhelds, x86 Servers and Tablets (i.e. iPad, or Tablets with detachable keyboards running either Windows or Android).\n\nBut their definitions of “shipments” are slightly different.\n> Gartner: The statistics are based on shipments selling into channels.\n\n> IDC: Shipments include shipments to distribution channels or end users.",
+   "matched_sub_queries": [
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 0,
+   "rank": 6
+  },
+  {
+   "id": "E7",
+   "url": "https://www.businesswire.com/news/home/20230828582016/en/Global-PC-Shipments-Expected-to-Return-to-Growth-in-2024-Albeit-Below-2019-Pre-Pandemic-Levels-According-to-IDC",
+   "domain": "businesswire.com",
+   "title": "Global PC Shipments Expected to Return to Growth in 2024 Albeit Below 2019 Pre-Pandemic Levels, According to IDC",
+   "content": "# Global PC Shipments Expected to Return to Growth in 2024 Albeit Below 2019 Pre-Pandemic Levels, According to IDC\nAccording to the International Data Corporation (IDC) Worldwide Quarterly Personal Computing Device Tracker, PC shipments are forecast to grow 3.7% year over year in 2024 reaching 261.4 million shipments. This shipment volume will be higher than the 259.6 million in 2018, but still below 2019 levels. [...] \n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Consumer | 112.0 | -16.2% | 124.8 | 1.6% | 2.7% |\n| Education | 31.1 | -11.2% | 35.7 | 0.1% | 3.5% |\n| Commercial (ex. Edu) | 108.9 | -11.7% | 124.5 | 2.4% | 3.4% |\n| Total | 252.0 | -13.7% | 284.9 | 1.7% | 3.1% |\n| Source: IDC Worldwide Personal Computing Device Tracker, August 28, 2023 |  |  |  |  |  |",
+   "matched_sub_queries": [
+    "global PC shipments 2024 IDC report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 7
+  },
+  {
+   "id": "E8",
+   "url": "https://fortune.com/2012/07/11/apples-mac-sales-fell-idc-or-grew-gartner-last-quarter",
+   "domain": "fortune.com",
+   "title": "Apple’s Mac sales fell (IDC) or grew (Gartner) last quarter | Fortune",
+   "content": "One used to be able to explain the discrepancies between Gartner and IDC by the fact that Gartner reported shipments to end users and IDC reported shipments into channel (i.e. distributors). But IDC now describes its numbers as representing “shipments to distribution channels or end users” (emphasis ours) and Gartner doesn’t specify what its numbers mean.",
+   "matched_sub_queries": [
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 0,
+   "rank": 8
+  },
+  {
+   "id": "E9",
+   "url": "https://www.investing.com/analysis/pc-market-moving-toward-stabilization-garner--idc-200279909",
+   "domain": "investing.com",
+   "title": "PC Market Moving Toward Stabilization: Garner & IDC | Investing.com",
+   "content": "Unlike Gartner, the data compiled by IDC states that worldwide PC shipments registered the first growth in the last six holiday seasons. The difference in data is mainly due to separate techniques used for tracking PC sales, as well as the inclusion and/or exclusion of certain products. For example, unlike Gartner, IDC includes Chromebooks, which run on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system.",
+   "matched_sub_queries": [
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 0,
+   "rank": 9
+  },
+  {
+   "id": "E10",
+   "url": "https://www.businessworld.in/article/gartner-says-global-pc-shipments-up-14-in-q4fy24-and-13-for-year-545175",
+   "domain": "businessworld.in",
+   "title": "Gartner Says Global PC Shipments Up 1.4% In Q4FY24 And 1.3% For Year - BW Businessworld",
+   "content": "# Gartner Says Global PC Shipments Up 1.4% In Q4FY24 And 1.3% For Year\nWorldwide PC shipments totaled 64.4 million units in the fourth quarter of 2024, a 1.4 per cent increase from the fourth quarter of 2023, according to preliminary results by Gartner, Inc. This marks the fifth consecutive quarter of sustained shipment growth. For the year, PC shipments reached 245.3 million units in 2024, a 1.3 per cent increase from 2023. This marks the second consecutive year shipment volume has dipped below 250 million. [...] Notably, HP maintained the top spot in the US PC market based on shipments, with 26.1% market share. Dell followed with 21.8 per cent of US PC market share. The EMEA market fell back into decline after two quarters of growth, declining 1.6 per cent in the fourth quarter of 2024 compared with the fourth quarter of 2023. Quarter-over-quarter unit volumes were up by single digits, at 3.9 per cent. Annually, the EMEA PC market grew 1.9 per cent over 2023. [...] PC Market Experiences Modest Recovery  \nIn 2024, the PC market experienced a period of modest recovery of 1.3 per cent year-over-year, although 2023 was the weakest year in the last 10 years of PC history. Worldwide PC shipments totaled 245.4 million units in 2024, up from 242.3 million units in 2023.",
+   "matched_sub_queries": [
+    "global PC shipments 2024 Gartner report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 10
+  },
+  {
+   "id": "E11",
+   "url": "https://www.semiconductor-digest.com/idc-forecasts-global-pc-shipments-to-grow-2-0-in-2024",
+   "domain": "semiconductor-digest.com",
+   "title": "IDC Forecasts Global PC Shipments to Grow 2.0% in 2024 - Semiconductor Digest",
+   "content": "# IDC Forecasts Global PC Shipments to Grow 2.0% in 2024\n|  |\n| --- |\n| Consumer | 119.3 | 0.8% | 128.9 | -0.2% | 2.0% |\n| Public Sector (Edu+Govt) | 45.7 | 2.4% | 51.3 | 0.1% | 2.9% |\n| Businesses | 100.4 | 3.3% | 112.1 | 1.6% | 2.8% |\n| Total | 265.4 | 2.0% | 292.2 | 0.5% | 2.4% |\n| Source: IDC Worldwide personal Computing Device Tracker, March 5, 2024 |",
+   "matched_sub_queries": [
+    "global PC shipments 2024 IDC report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 11
+  },
+  {
+   "id": "E12",
+   "url": "https://www.idc.com/getdoc.jsp?containerId=prUS53061925",
+   "domain": "idc.com",
+   "title": "The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC",
+   "content": "# The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC\n## Contact\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q4 2024 (Preliminary results, shipments are in millions of units) | | | | | |\n| Company | 4Q24 Shipments | 4Q24 Market Share | 4Q23 Shipments | 4Q23 Market Share | 4Q24/4Q23 Growth |\n| 1. Lenovo | 16.9 | 24.5% | 16.1 | 23.8% | 4.8% |\n| 2. HP Inc | 13.7 | 19.9% | 14.0 | 20.6% | -1.7% | [...] \nTop 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q4 2024 (Preliminary results, shipments are in millions of units)\n\nCompany\n\n4Q24 Shipments\n\n4Q24 Market Share\n\n4Q23 Shipments\n\n4Q23 Market Share\n\n4Q24/4Q23 Growth\n1. Lenovo\n16.9\n\n24.5%\n\n16.1\n\n23.8%\n\n4.8%\n2. HP Inc\n13.7\n\n19.9%\n\n14.0\n\n20.6%\n\n-1.7%\n3. Dell Technologies\n9.9\n\n14.4%\n\n9.9\n\n14.6%\n\n-0.2%\n4. Apple\n7.0\n\n10.1%\n\n5.9\n\n8.8%\n\n17.3%\n5. ASUS [...] \nTop 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, 2024 vs. 2023 (Preliminary results, shipments are in millions of units)\n\nCompany\n\n2024 Shipments\n\n2024 Market Share\n\n2023 Shipments\n\n2023 Market Share\n\n2024/2023 Growth\n1. Lenovo\n61.8\n\n23.5%\n\n59.1\n\n22.7%\n\n4.7%\n2. HP Inc.\n53.0\n\n20.2%\n\n52.9\n\n20.3%\n\n0.1%\n3. Dell Technologies\n39.1\n\n14.9%\n\n40.0\n\n15.4%\n\n-2.2%\n4. Apple\n22.9\n\n8.7%\n\n21.9\n\n8.4%\n\n4.5%\n5. Asus",
+   "matched_sub_queries": [
+    "global PC shipments 2024 IDC report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 12
+  },
+  {
+   "id": "E13",
+   "url": "https://www.gartner.com/en/newsroom/press-releases/2025-01-15-gartner-says-worldwide-pc-shipments-increased-1-point-4-percent-in-fourth-quarter-of-2024",
+   "domain": "gartner.com",
+   "title": "Gartner Says Worldwide PC Shipments Increased 1.4% in Fourth Quarter of 2024 and 1.3% for the Year",
+   "content": "# Gartner Says Worldwide PC Shipments Increased 1.4% in Fourth Quarter of 2024 and 1.3% for the Year\n## PC Market Continues to Show Signs of Modest Recovery, as AI PC Prices Limit Adoption\nTable 1. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 4Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Apple | 6,280 | 9.8 | 6,004 | 9.4 | 4.6 |\n| ASUS | 4,757 | 7.4 | 4,334 | 6.8 | 9.8 |\n| Acer | 4,131 | 6.4 | 3,989 | 6.3 | 3.6 |\n| Others | 8,578 | 13,3 | 8,991 | 14.1 | -4.6 |\n| Total | 64,400 | 100.0 | 63,541 | 100.0 | 1.4 | [...] \nTable 3. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 2024 (Thousands of Units)\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Company | 2024 Shipments | 2024 Market Share (%) | 2023 Shipments | 2023 Market Share (%) | 2024-2023 Growth (%) |\n| Lenovo | 62,498 | 25.5 | 59,791 | 24.7 | 4.5 |\n| HP Inc. | 53,028 | 21.6 | 52,903 | 21.8 | 0.2 |\n| Dell | 39,448 | 16.1 | 40,238 | 16.6 | -2.0 | [...] \n| Apple | 22,458 | 9.2 | 21,532 | 8.9 | 4.3 |\n| Asus | 17,390 | 7.1 | 17,161 | 7.1 | 1.3 |\n| Acer | 16,927 | 6.9 | 15,889 | 6.6 | 6.5 |\n| Others | 33,612 | 13.7 | 34,783 | 14.4 | -3.4 |\n| Total | 245,361 | 100.0 | 242,296 | 100.0 | 1.3 |",
+   "matched_sub_queries": [
+    "global PC shipments 2024 Gartner report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 13
+  },
+  {
+   "id": "E14",
+   "url": "https://www.idc.com/getdoc.jsp?containerId=prUS52644924",
+   "domain": "idc.com",
+   "title": "Global PC Shipments Dip Slightly Despite Recovery Economy, AI Integration Key to Future Market Success, According to IDC Tracker",
+   "content": "# Contact\nGlobal PC Shipments Dip Slightly Despite Recovery Economy, AI Integration Key to Future Market Success, According to IDC Tracker\n\nNEEDHAM, Mass., October 8, 2024 – Even though the global economy shows signs of recovery, worldwide shipments of traditional PCs dipped 2.4% year-over-year (YoY) to 68.8 million units, during the third quarter of 2024 (3Q24), according to preliminary results from the International Data Corporation (IDC) Worldwide Quarterly Personal Computing Device Tracker . [...] \n|  |\n| --- |\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q3 2024 (Preliminary results, shipments are in millions of units) |\n| Company | 3Q24 Shipments | 3Q24 Market Share | 3Q23 Shipments | 3Q23 Market Share | 3Q24/3Q23 Growth |\n| 1. Lenovo | 16.5 | 24.0% | 16.0 | 22.7% | 3.0% |\n| 2. HP Inc. | 13.6 | 19.7% | 13.5 | 19.2% | 0.4% | [...] \n| 3. Dell Technologies | 9.8 | 14.3% | 10.3 | 14.5% | -4.0% |\n| 4. ASUS\\ | 5.5 | 7.9% | 5.0 | 7.0% | 10.0% |\n| 4. Apple\\ | 5.3 | 7.8% | 7.0 | 10.0% | -24.2% |\n| 5. Acer Group | 4.5 | 6.6% | 4.3 | 6.1% | 4.4% |\n| Others | 13.6 | 19.7% | 14.4 | 20.4% | -5.6% |\n| Total | 68.8 | 100.0% | 70.5 | 100.0% | -2.4% |\n| Source: IDC Quarterly Personal Computing Device Tracker, October 8, 2024 |",
+   "matched_sub_queries": [
+    "global PC shipments 2024 IDC report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 14
+  },
+  {
+   "id": "E15",
+   "url": "https://www.gartner.com/en/newsroom/press-releases/2024-07-10-gartner-says-worldwide-pc-shipments-increased-1-point-9-percent-in-second-quarter-of-2024",
+   "domain": "gartner.com",
+   "title": "Gartner Says Worldwide PC Shipments Increased 1.9% in Second Quarter of 2024",
+   "content": "Table 1. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 2Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Company | 2Q24 Shipments | 2Q24 Market Share (%) | 2Q23 Shipments | 2Q23 Market Share (%) | 2Q24-2Q23 Growth (%) |\n| Lenovo | 14,822 | 24.4 | 14,327 | 24.1 | 3.5 |\n| HP Inc. | 13,691 | 22.6 | 13,461 | 22.6 | 1.7 |\n| Dell | 10,140 | 16.7 | 10,394 | 17.5 | -2.4 | [...] \n| Apple | 5,455 | 9.0 | 4,823 | 8.1 | 13.1 |\n| Acer | 4,434 | 7.3 | 3,989 | 6.7 | 11.2 |\n| ASUS | 4,329 | 7.1 | 3,874 | 6.5 | 11.7 |\n| Others | 7,822 | 12.9 | 8,689 | 14.6 | -10.0 |\n| Total | 60,694 | 100.0 | 59,559 | 100.0 | 1.9 | [...] \nTable 2. Preliminary U.S. PC Vendor Unit Shipment Estimates for 2Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Apple | 2,374 | 12.8 | 2,181 | 12.2 | 8.9 |\n| Acer | 1,278 | 6.9 | 1,067 | 5.9 | 19.8 |\n| ASUS | 523 | 2.8 | 523 | 2.9 | -0.1 |\n| Others | 1,404 | 7.6 | 1,432 | 8.0 | -2.0 |\n| Total | 18,550 | 100.0 | 17,934 | 100.0 | 3.4 |",
+   "matched_sub_queries": [
+    "global PC shipments 2024 Gartner report statistics and findings"
+   ],
+   "batch_index": 0,
+   "rank": 15
+  },
+  {
+   "id": "E16",
+   "url": "https://www.cbc.ca/news/science/pc-shipping-at-fastest-rate-in-two-years-1.675886",
+   "domain": "cbc.ca",
+   "title": "PC shipping at fastest rate in two years | CBC News",
+   "content": "# PC shipping at fastest rate in two years\n\"The appeal of portable PCs in all regions continues to propel the PC market at a remarkable pace and sets the stage for a very strong fourth quarter,\" said Loren Loverde, director of IDC's worldwide quarterly PC tracker.\n\nIDC reported 66.9 million PCs shipped, up from 57.9 million a year ago, while Gartner said 68.5 million PCs were shipped in the third quarter, up from 59.8 million in the same period a year ago. The two research firms use slightly different measurement methods.",
+   "matched_sub_queries": [
+    "IDC vs Gartner PC shipment methodology 2024",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 1
+  },
+  {
+   "id": "E17",
+   "url": "https://www.idc.com/resource-center/press-releases/the-pc-market-closed-out-2024-with-slight-growth-and-mixed-views-on-what-2025-will-bring-according-to-idc",
+   "domain": "idc.com",
+   "title": "The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC - IDC",
+   "content": "|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, 2024 vs. 2023 (Preliminary results, shipments are in millions of units) |  |  |  |  |  |\n| Company | 2024 Shipments | 2024 Market Share | 2023 Shipments | 2023 Market Share | 2024/2023 Growth |\n| 1\\. Lenovo | 61.8 | 23.5% | 59.1 | 22.7% | 4.7% |\n| 2\\. HP Inc. | 53.0 | 20.2% | 52.9 | 20.3% | 0.1% | [...] \nNotes:\n- IDC declares a statistical tie in the Personal Computing Device market when there is a difference\n- of one tenth of one percent (0.1%) or less in the shipment shares among two or more vendors. Traditional PCs include Desktops, Notebooks, and Workstations and do not include Tablets or x86 Servers. Detachable Tablets and Slate Tablets are part of the Personal Computing Device Tracker but are not addressed in this press release. [...] \n- Shipments include shipments to distribution channels or end users. OEM sales are counted under the company/brand under which they are sold.\nIDC’s Worldwide Quarterly Personal Computing Device Tracker gathers detailed market data in over 90 countries. The research includes historical and forecast trend analysis among other data. For more information, or to subscribe to the research, please contact Jackie Kliem at 508-988-7984 or jkliem@idc.com.\n\nAbout IDC Trackers",
+   "matched_sub_queries": [
+    "how IDC and Gartner calculate global PC shipments 2024 methodology",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 2
+  },
+  {
+   "id": "E18",
+   "url": "https://www.investing.com/analysis/strong-pc-shipments-witnessed-in-q1:-gartner,-idc-200182609",
+   "domain": "investing.com",
+   "title": "Strong PC Shipments Witnessed In Q1: Gartner, IDC | Investing.com",
+   "content": "According to Gartner, although PC shipment declined year over year, it is rather modest compared with several previous quarters. On the other hand, as per IDC, PC shipment recorded its first growth in the last five quarter.\n\nDecline Moderated – Per Gartner [...] The difference in data is mainly due to different techniques used for tracking PC sales as well as the inclusion and/or exclusion of certain products. For example, unlike Gartner, IDC includes Chromebooks, which run on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system. Gartner, on the other hand, takes into account Microsoft Corp. (NASDAQ:MSFT) tablets and \"detachables\" such as the iPad Pro and the Asus Transformer, which are not taken into account by IDC.",
+   "matched_sub_queries": [
+    "IDC vs Gartner PC shipment methodology 2024",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 3
+  },
+  {
+   "id": "E19",
+   "url": "https://www.idc.com/resource-center/press-releases/global-pc-shipments-forecast-to-recover-in-2024-after-unprecedented-slump-in-pc-demand-according-to-idc",
+   "domain": "idc.com",
+   "title": "Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC - IDC",
+   "content": "First, the increased volume can partly be attributed to inventory restocking, mostly on the consumer side. Second, there was a notable effort to address anticipated cost escalations, such as expected increases in India import duties. Although these duties were later suspended, such concerns nonetheless led to the channel absorbing more units than likely necessary. Finally, further tightened IT budgets led business PC units to underperform against an already conservative commercial forecast. [...] \n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Worldwide Personal Computing Device Forecast by Market Segment: Shipments, Year-Over-Year Growth, and 2023-2027 CAGR (shipments in millions) |  |  |  |  |  |\n| Segment | 2023 Shipments | 2023/2022 Growth | 2027 Shipments | 2027/2026 Growth | 2023-2027 CAGR | [...] \n| Consumer | 113.9 | -14.8% | 125.5 | 1.4% | 2.4% |\n| Education | 29.6 | -15.4% | 35.0 | 0.8% | 4.2% |\n| Commercial (ex. Edu) | 108.3 | -12.2% | 124.6 | 2.6% | 3.6% |\n| Total | 251.8 | -13.8% | 285.0 | 1.8% | 3.1% |\n| Source: IDC Worldwide Personal Computing Device Tracker, December 21, 2023 |  |  |  |  |  |",
+   "matched_sub_queries": [
+    "how IDC and Gartner calculate global PC shipments 2024 methodology",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 4
+  },
+  {
+   "id": "E20",
+   "url": "https://www.investing.com/analysis/pc-shipments-fall-for-8th-consecutive-quarter:-gartner---idc-200158412",
+   "domain": "investing.com",
+   "title": "PC Shipments Fall For 8th Consecutive Quarter: Gartner & IDC | Investing.com",
+   "content": "IDC, on the other hand, stated that PC shipments fell 3.9% year over year to about 68 million units in the third quarter. Note that the actual figures are roughly 3.2% narrower than the research firm’s prior prediction of a 7.1% decline.\n\nAs usual, there were slight differences between the data provided by the two research firms. This is mainly due to different techniques used for tracking PC sales as well as the inclusion and/or exclusion of certain products. [...] For example, unlike Gartner, IDC includes Chromebooks which runs on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system. Similarly, Gartner takes into account Microsoft Corporation (NASDAQ:MSFT) tablets and \"detachables\" such as the iPad Pro and the Asus Transformer, while IDC does not.\n\nHowever, IDC agreed with Gartner on the tumbling PC shipments at Apple, Lenovo and other smaller companies, which were in stark contrast to the rising sales of HP Inc., Dell and Asus.",
+   "matched_sub_queries": [
+    "IDC vs Gartner PC shipment methodology 2024",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 5
+  },
+  {
+   "id": "E21",
+   "url": "https://www.businesswire.com/news/home/20231221215535/en/Global-PC-Shipments-Forecast-to-Recover-in-2024-After-Unprecedented-Slump-in-PC-Demand-According-to-IDC",
+   "domain": "businesswire.com",
+   "title": "Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC",
+   "content": "# Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC\nNotes:\n* Traditional PCs include Desktops, Notebooks, and Workstations and do not include Tablets or x86 Servers. Detachable Tablets and Slate Tablets are part of the Personal Computing Device Tracker but are not addressed in this press release.\n* Shipments include shipments to distribution channels or end users. OEM sales are counted under the company/brand under which they are sold.",
+   "matched_sub_queries": [
+    "how IDC and Gartner calculate global PC shipments 2024 methodology",
+    "methodology differences between IDC and Gartner personal computer shipment tracking"
+   ],
+   "batch_index": 1,
+   "rank": 6
+  }
+ ],
+ "rounds": [
+  {
+   "shown_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E10",
+    "E12",
+    "E13"
+   ],
+   "pinned_ids": [
+    "E12",
+    "E13"
+   ],
+   "response": {
+    "claims": [
+     {
+      "claim": "IDC reported 262.7 million PCs shipped worldwide in 2024, a 1% increase from 2023.",
+      "sub_query": "global PC shipments 2024 IDC report statistics and findings",
+      "supporting_ids": [
+       "E1"
+      ],
+      "contradicting_ids": [],
+      "status": "single_source",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "Gartner reported 245.3 million PCs shipped worldwide in 2024, a 1.3% increase from 2023.",
+      "sub_query": "global PC shipments 2024 Gartner report statistics and findings",
+      "supporting_ids": [
+       "E3",
+       "E10",
+       "E13"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "IDC and Gartner use similar PC definitions but differ in methodology, causing IDC’s higher shipment total and different growth rate.",
+      "sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+      "supporting_ids": [
+       "E2",
+       "E6"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "unknown",
+      "answer_type": "explanation",
+      "quotes": [
+       {
+        "evidence_id": "E2",
+        "text": "Market research firms like IDC and Gartner adhere to this scope to ensure comparable shipment data across vendors."
+       },
+       {
+        "evidence_id": "E6",
+        "text": "Both are measuring the same thing–PC shipments–and their definitions of “PC” are similar."
+       }
+      ],
+      "organization_support": {},
+      "question_year": null
+     }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "high",
+    "summary": "IDC and Gartner provide different 2024 global PC shipment totals, with IDC reporting 262.7 million and Gartner 245.3 million. Their methodology differences, despite similar definitions, explain the discrepancy.",
+    "warnings": []
+   }
+  },
+  {
+   "shown_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19"
+   ],
+   "pinned_ids": [
+    "E1",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E12",
+    "E13",
+    "E14",
+    "E15"
+   ],
+   "response": {
+    "claims": [
+     {
+      "claim": "IDC reported 262.7 million PCs shipped worldwide in 2024, a 1% increase over 2023.",
+      "sub_query": "global PC shipments 2024 IDC report statistics and findings",
+      "supporting_ids": [
+       "E1"
+      ],
+      "contradicting_ids": [],
+      "status": "single_source",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "Gartner reported 62.5 million PCs shipped worldwide in 2024, a 1.3% increase over 2023.",
+      "sub_query": "global PC shipments 2024 Gartner report statistics and findings",
+      "supporting_ids": [
+       "E13"
+      ],
+      "contradicting_ids": [],
+      "status": "single_source",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "IDC and Gartner differ because they use different tracking methods and include different product categories.",
+      "sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+      "supporting_ids": [
+       "E6",
+       "E18"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "unknown",
+      "answer_type": "explanation",
+      "quotes": [
+       {
+        "evidence_id": "E6",
+        "text": "Their starting points are somewhat different: Gartner’s 2014Q2 is about half-a-million units higher than IDC’s."
+       },
+       {
+        "evidence_id": "E18",
+        "text": "The difference in data is mainly due to different techniques used for tracking PC sales as well as the inclusion and/or exclusion of certain products."
+       }
+      ],
+      "organization_support": {},
+      "question_year": null
+     }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "high",
+    "summary": "IDC and Gartner provide distinct 2024 PC shipment totals, reflecting methodological differences in tracking and product inclusion.",
+    "warnings": []
+   }
+  }
+ ],
+ "refinement_plan": [
+  {
+   "query": "IDC vs Gartner PC shipment methodology 2024",
+   "trigger": "uncovered",
+   "target": "methodology differences between IDC and Gartner personal computer shipment tracking",
+   "target_sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+   "strategy": "reformulate",
+   "rationale": "Find basic methodological contrast for 2024."
+  },
+  {
+   "query": "how IDC and Gartner calculate global PC shipments 2024 methodology",
+   "trigger": "unanswered_part",
+   "target": "methodology differences between IDC and Gartner personal computer shipment tracking",
+   "target_sub_query": "methodology differences between IDC and Gartner personal computer shipment tracking",
+   "strategy": "reformulate",
+   "rationale": "Explain reasons behind any reported differences."
+  }
+ ],
+ "search_results": {
+  "global PC shipments 2024 IDC report statistics and findings": [
+   {
+    "url": "https://www.semiconductor-digest.com/idc-forecasts-global-pc-shipments-to-grow-2-0-in-2024",
+    "title": "IDC Forecasts Global PC Shipments to Grow 2.0% in 2024 - Semiconductor Digest",
+    "score": 0.78596646,
+    "content": "# IDC Forecasts Global PC Shipments to Grow 2.0% in 2024\n|  |\n| --- |\n| Consumer | 119.3 | 0.8% | 128.9 | -0.2% | 2.0% |\n| Public Sector (Edu+Govt) | 45.7 | 2.4% | 51.3 | 0.1% | 2.9% |\n| Businesses | 100.4 | 3.3% | 112.1 | 1.6% | 2.8% |\n| Total | 265.4 | 2.0% | 292.2 | 0.5% | 2.4% |\n| Source: IDC Worldwide personal Computing Device Tracker, March 5, 2024 |",
+    "raw_content": null,
+    "id": "dfa984-00"
+   },
+   {
+    "url": "https://www.idc.com/getdoc.jsp?containerId=prUS52644924",
+    "title": "Global PC Shipments Dip Slightly Despite Recovery Economy, AI Integration Key to Future Market Success, According to IDC Tracker",
+    "score": 0.78481424,
+    "content": "# Contact\nGlobal PC Shipments Dip Slightly Despite Recovery Economy, AI Integration Key to Future Market Success, According to IDC Tracker\n\nNEEDHAM, Mass., October 8, 2024 – Even though the global economy shows signs of recovery, worldwide shipments of traditional PCs dipped 2.4% year-over-year (YoY) to 68.8 million units, during the third quarter of 2024 (3Q24), according to preliminary results from the International Data Corporation (IDC) Worldwide Quarterly Personal Computing Device Tracker . [...] \n|  |\n| --- |\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q3 2024 (Preliminary results, shipments are in millions of units) |\n| Company | 3Q24 Shipments | 3Q24 Market Share | 3Q23 Shipments | 3Q23 Market Share | 3Q24/3Q23 Growth |\n| 1. Lenovo | 16.5 | 24.0% | 16.0 | 22.7% | 3.0% |\n| 2. HP Inc. | 13.6 | 19.7% | 13.5 | 19.2% | 0.4% | [...] \n| 3. Dell Technologies | 9.8 | 14.3% | 10.3 | 14.5% | -4.0% |\n| 4. ASUS\\ | 5.5 | 7.9% | 5.0 | 7.0% | 10.0% |\n| 4. Apple\\ | 5.3 | 7.8% | 7.0 | 10.0% | -24.2% |\n| 5. Acer Group | 4.5 | 6.6% | 4.3 | 6.1% | 4.4% |\n| Others | 13.6 | 19.7% | 14.4 | 20.4% | -5.6% |\n| Total | 68.8 | 100.0% | 70.5 | 100.0% | -2.4% |\n| Source: IDC Quarterly Personal Computing Device Tracker, October 8, 2024 |",
+    "raw_content": null,
+    "id": "49ab79-01"
+   },
+   {
+    "url": "https://www.businesswire.com/news/home/20230828582016/en/Global-PC-Shipments-Expected-to-Return-to-Growth-in-2024-Albeit-Below-2019-Pre-Pandemic-Levels-According-to-IDC",
+    "title": "Global PC Shipments Expected to Return to Growth in 2024 Albeit Below 2019 Pre-Pandemic Levels, According to IDC",
+    "score": 0.7767923,
+    "content": "# Global PC Shipments Expected to Return to Growth in 2024 Albeit Below 2019 Pre-Pandemic Levels, According to IDC\nAccording to the International Data Corporation (IDC) Worldwide Quarterly Personal Computing Device Tracker, PC shipments are forecast to grow 3.7% year over year in 2024 reaching 261.4 million shipments. This shipment volume will be higher than the 259.6 million in 2018, but still below 2019 levels. [...] \n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Consumer | 112.0 | -16.2% | 124.8 | 1.6% | 2.7% |\n| Education | 31.1 | -11.2% | 35.7 | 0.1% | 3.5% |\n| Commercial (ex. Edu) | 108.9 | -11.7% | 124.5 | 2.4% | 3.4% |\n| Total | 252.0 | -13.7% | 284.9 | 1.7% | 3.1% |\n| Source: IDC Worldwide Personal Computing Device Tracker, August 28, 2023 |  |  |  |  |  |",
+    "raw_content": null,
+    "id": "ff227c-02"
+   },
+   {
+    "url": "https://www.crnasia.com/news/2025/hardware/global-pc-shipments-increased-in-2024",
+    "title": "Global PC shipments increased in 2024, says IDC",
+    "score": 0.76942694,
+    "content": "# Global PC shipments increased in 2024, says IDC\nA total of 68.9 million PCs were shipped in the fourth quarter of 2024, representing a 1.8% growth from the previous year. The preliminary results from IDC’s Worldwide Quarterly Personal Computing Device Tracker also revealed that a total of 262.7 million PCs were shipped in 2024, a 1% increase from 2023. [...] Looking at device makers, Lenovo reported at 24.5% market share, a 4.8% growth in the fourth quarter of last year compared to the same period the previous year, shipping 16.9 million devices. HP came in second with 13.7 million devices and a 19.9% market share, dropping 1.7% from the previous year. Dell Technologies, Apple and Asus completed the top five PC market share. [...] In 2024, Lenovo also continued to dominate the global market share for PCs, with a 4.7% increase at 61.8 million units. While HP, Apple and Asus also recorded growth throughout the year, Dell Technologies witnessed a 2.2% decline in global PC shipments. Dell Technologies also recently announced at CES that it will be revamping its PC portfolio.",
+    "raw_content": null,
+    "id": "1d33e4-03"
+   },
+   {
+    "url": "https://www.idc.com/getdoc.jsp?containerId=prUS53061925",
+    "title": "The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC",
+    "score": 0.76699245,
+    "content": "# The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC\n## Contact\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q4 2024 (Preliminary results, shipments are in millions of units) | | | | | |\n| Company | 4Q24 Shipments | 4Q24 Market Share | 4Q23 Shipments | 4Q23 Market Share | 4Q24/4Q23 Growth |\n| 1. Lenovo | 16.9 | 24.5% | 16.1 | 23.8% | 4.8% |\n| 2. HP Inc | 13.7 | 19.9% | 14.0 | 20.6% | -1.7% | [...] \nTop 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, Q4 2024 (Preliminary results, shipments are in millions of units)\n\nCompany\n\n4Q24 Shipments\n\n4Q24 Market Share\n\n4Q23 Shipments\n\n4Q23 Market Share\n\n4Q24/4Q23 Growth\n1. Lenovo\n16.9\n\n24.5%\n\n16.1\n\n23.8%\n\n4.8%\n2. HP Inc\n13.7\n\n19.9%\n\n14.0\n\n20.6%\n\n-1.7%\n3. Dell Technologies\n9.9\n\n14.4%\n\n9.9\n\n14.6%\n\n-0.2%\n4. Apple\n7.0\n\n10.1%\n\n5.9\n\n8.8%\n\n17.3%\n5. ASUS [...] \nTop 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, 2024 vs. 2023 (Preliminary results, shipments are in millions of units)\n\nCompany\n\n2024 Shipments\n\n2024 Market Share\n\n2023 Shipments\n\n2023 Market Share\n\n2024/2023 Growth\n1. Lenovo\n61.8\n\n23.5%\n\n59.1\n\n22.7%\n\n4.7%\n2. HP Inc.\n53.0\n\n20.2%\n\n52.9\n\n20.3%\n\n0.1%\n3. Dell Technologies\n39.1\n\n14.9%\n\n40.0\n\n15.4%\n\n-2.2%\n4. Apple\n22.9\n\n8.7%\n\n21.9\n\n8.4%\n\n4.5%\n5. Asus",
+    "raw_content": null,
+    "id": "17b94b-04"
+   }
+  ],
+  "global PC shipments 2024 Gartner report statistics and findings": [
+   {
+    "url": "https://www.gartner.com/en/newsroom/press-releases/2025-01-15-gartner-says-worldwide-pc-shipments-increased-1-point-4-percent-in-fourth-quarter-of-2024",
+    "title": "Gartner Says Worldwide PC Shipments Increased 1.4% in Fourth Quarter of 2024 and 1.3% for the Year",
+    "score": 0.8398654,
+    "content": "# Gartner Says Worldwide PC Shipments Increased 1.4% in Fourth Quarter of 2024 and 1.3% for the Year\n## PC Market Continues to Show Signs of Modest Recovery, as AI PC Prices Limit Adoption\nTable 1. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 4Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Apple | 6,280 | 9.8 | 6,004 | 9.4 | 4.6 |\n| ASUS | 4,757 | 7.4 | 4,334 | 6.8 | 9.8 |\n| Acer | 4,131 | 6.4 | 3,989 | 6.3 | 3.6 |\n| Others | 8,578 | 13,3 | 8,991 | 14.1 | -4.6 |\n| Total | 64,400 | 100.0 | 63,541 | 100.0 | 1.4 | [...] \nTable 3. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 2024 (Thousands of Units)\n|  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- |\n| Company | 2024 Shipments | 2024 Market Share (%) | 2023 Shipments | 2023 Market Share (%) | 2024-2023 Growth (%) |\n| Lenovo | 62,498 | 25.5 | 59,791 | 24.7 | 4.5 |\n| HP Inc. | 53,028 | 21.6 | 52,903 | 21.8 | 0.2 |\n| Dell | 39,448 | 16.1 | 40,238 | 16.6 | -2.0 | [...] \n| Apple | 22,458 | 9.2 | 21,532 | 8.9 | 4.3 |\n| Asus | 17,390 | 7.1 | 17,161 | 7.1 | 1.3 |\n| Acer | 16,927 | 6.9 | 15,889 | 6.6 | 6.5 |\n| Others | 33,612 | 13.7 | 34,783 | 14.4 | -3.4 |\n| Total | 245,361 | 100.0 | 242,296 | 100.0 | 1.3 |",
+    "raw_content": null,
+    "id": "8a9068-00"
+   },
+   {
+    "url": "https://www.gartner.com/en/newsroom/press-releases/2024-07-10-gartner-says-worldwide-pc-shipments-increased-1-point-9-percent-in-second-quarter-of-2024",
+    "title": "Gartner Says Worldwide PC Shipments Increased 1.9% in Second Quarter of 2024",
+    "score": 0.79198194,
+    "content": "Table 1. Preliminary Worldwide PC Vendor Unit Shipment Estimates for 2Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Company | 2Q24 Shipments | 2Q24 Market Share (%) | 2Q23 Shipments | 2Q23 Market Share (%) | 2Q24-2Q23 Growth (%) |\n| Lenovo | 14,822 | 24.4 | 14,327 | 24.1 | 3.5 |\n| HP Inc. | 13,691 | 22.6 | 13,461 | 22.6 | 1.7 |\n| Dell | 10,140 | 16.7 | 10,394 | 17.5 | -2.4 | [...] \n| Apple | 5,455 | 9.0 | 4,823 | 8.1 | 13.1 |\n| Acer | 4,434 | 7.3 | 3,989 | 6.7 | 11.2 |\n| ASUS | 4,329 | 7.1 | 3,874 | 6.5 | 11.7 |\n| Others | 7,822 | 12.9 | 8,689 | 14.6 | -10.0 |\n| Total | 60,694 | 100.0 | 59,559 | 100.0 | 1.9 | [...] \nTable 2. Preliminary U.S. PC Vendor Unit Shipment Estimates for 2Q24 (Thousands of Units)\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Apple | 2,374 | 12.8 | 2,181 | 12.2 | 8.9 |\n| Acer | 1,278 | 6.9 | 1,067 | 5.9 | 19.8 |\n| ASUS | 523 | 2.8 | 523 | 2.9 | -0.1 |\n| Others | 1,404 | 7.6 | 1,432 | 8.0 | -2.0 |\n| Total | 18,550 | 100.0 | 17,934 | 100.0 | 3.4 |",
+    "raw_content": null,
+    "id": "0064f4-01"
+   },
+   {
+    "url": "https://www.businessworld.in/article/gartner-says-global-pc-shipments-up-14-in-q4fy24-and-13-for-year-545175",
+    "title": "Gartner Says Global PC Shipments Up 1.4% In Q4FY24 And 1.3% For Year - BW Businessworld",
+    "score": 0.7725307,
+    "content": "# Gartner Says Global PC Shipments Up 1.4% In Q4FY24 And 1.3% For Year\nWorldwide PC shipments totaled 64.4 million units in the fourth quarter of 2024, a 1.4 per cent increase from the fourth quarter of 2023, according to preliminary results by Gartner, Inc. This marks the fifth consecutive quarter of sustained shipment growth. For the year, PC shipments reached 245.3 million units in 2024, a 1.3 per cent increase from 2023. This marks the second consecutive year shipment volume has dipped below 250 million. [...] Notably, HP maintained the top spot in the US PC market based on shipments, with 26.1% market share. Dell followed with 21.8 per cent of US PC market share. The EMEA market fell back into decline after two quarters of growth, declining 1.6 per cent in the fourth quarter of 2024 compared with the fourth quarter of 2023. Quarter-over-quarter unit volumes were up by single digits, at 3.9 per cent. Annually, the EMEA PC market grew 1.9 per cent over 2023. [...] PC Market Experiences Modest Recovery  \nIn 2024, the PC market experienced a period of modest recovery of 1.3 per cent year-over-year, although 2023 was the weakest year in the last 10 years of PC history. Worldwide PC shipments totaled 245.4 million units in 2024, up from 242.3 million units in 2023.",
+    "raw_content": null,
+    "id": "cda49d-02"
+   },
+   {
+    "url": "https://cxovoice.com/global-pc-shipments-grown-slightly-in-last-quarter-of-2024-gartner-reports",
+    "title": "Global PC Shipments Grown Slightly in Last Quarter of 2024: Gartner Reports",
+    "score": 0.7675156,
+    "content": "Global PC shipments reached 64.4 million units in the last quarter of 2024, a 1.4% increase from the last quarter of 2023 data, according to preliminary results by Gartner Inc.\n\nThis is the fifth straight quarter where shipments have gone up. For the whole year, 245.3 million PCs were shipped, marking a 1.3% rise from 2023. However, it’s the second year in a row that shipments have fallen below 250 million.\n\nIn the last quarter of 2024, the rankings of the top six PC vendors remained the same.",
+    "raw_content": null,
+    "id": "87c731-03"
+   },
+   {
+    "url": "https://www.expresscomputer.in/news/gartner-says-worldwide-pc-shipments-declined-1-3-in-third-quarter-of-2024/117196",
+    "title": "Gartner says worldwide PC shipments declined 1.3% in third quarter of 2024 - Express Computer",
+    "score": 0.75617754,
+    "content": "# Gartner says worldwide PC shipments declined 1.3% in third quarter of 2024\nWorldwide PC shipments totaled 62.9 million units in the third quarter of 2024, a 1.3% decline from the third quarter of 2023, according to preliminary results by Gartner, Inc. This decline comes after three consecutive quarters of year-over-year growth for the PC market. [...] HP maintained the top spot in the U.S. PC market based on shipments with 24.8% market share. Dell followed with 23.6% market share (see Table 2).\n\nNotes: Data includes desktop and laptop PCs that are equipped with Windows, macOS and Chrome OS. All data is estimated based on a preliminary study. Final estimates will be subject to change. The statistics are based on shipments selling into channels. Numbers may not add up to totals shown due to rounding.  \nSource: Gartner (October 2024)",
+    "raw_content": null,
+    "id": "f506fd-04"
+   }
+  ],
+  "methodology differences between IDC and Gartner personal computer shipment tracking": [
+   {
+    "url": "https://www.investing.com/analysis/pc-market-moving-toward-stabilization-garner--idc-200279909",
+    "title": "PC Market Moving Toward Stabilization: Garner & IDC | Investing.com",
+    "content": "Unlike Gartner, the data compiled by IDC states that worldwide PC shipments registered the first growth in the last six holiday seasons. The difference in data is mainly due to separate techniques used for tracking PC sales, as well as the inclusion and/or exclusion of certain products. For example, unlike Gartner, IDC includes Chromebooks, which run on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system.",
+    "score": 0.7594039,
+    "raw_content": null,
+    "id": "d058d8-00"
+   },
+   {
+    "url": "https://grokipedia.com/page/Market_share_of_personal_computer_vendors",
+    "title": "Market share of personal computer vendors — Grokipedia",
+    "score": 0.6930576,
+    "content": "# Definitions and Methodology\n## Scope of Personal Computers\nindividualor small-group use, encompassing desktops, laptops (including notebooks and convertibles), and workstations. This classification excludes tablets, smartphones, servers, and embedded systems, as these serve distinct purposes such as mobile consumption, telephony, enterprise networking, or specialized integration.\n\n[\\[5\\]](#ref-5)\n\nMarket research firms like IDC and\n\n[\\[6\\]](#ref-6)\n\nGartneradhere to this scope to ensure comparable shipment data across vendors. [...] \n## Market Share Calculation and Data Sources\nThe primary data providers for PC market share include the International Data Corporation (IDC), which tracks worldwide unit shipments by vendor, geographic region, and product segment through a combination of vendor surveys, statistical modeling, and\n\n[\\[10\\]](#ref-10)\n\nsecondary research. Gartner offers complementary insights, emphasizing preliminary quarterly estimates of shipments alongside end-user spending trends derived from client inquiries, vendor briefings, and econometric analysis. [...] [\\[13\\]](#ref-13)\n\nDiscrepancies between providers, such as IDC's report of a 9.4% increase in global PC shipments for the third quarter of 2025 compared to\n\n[\\[10\\]](#ref-10)\n\nGartner's 8.2% increase for the same period, arise from differences in data collection scopes, vendor coverage, and inclusion criteria for device categories.\n\n[\\[14\\]](#ref-14)",
+    "raw_content": null,
+    "id": "85e5e3-01"
+   },
+   {
+    "url": "https://voxbooster.com/blog/pc-market-statistics-2026",
+    "title": "PC Market Statistics (2026): 45+ Data Points on Shipments, Vendor Share, and the Memory-Driven Downturn — VoxBooster",
+    "score": 0.6916015,
+    "content": "# 1. Market Size and 2025 Growth\nThe PC market spent 2025 recovering hard, then set up for a fall. Every major tracker agrees the year grew high single digits, but the totals diverge by methodology: IDC counted 284.7 million units while Gartner’s math implies roughly 270 million and Omdia landed at 279.5 million - a 15-million-unit spread that reflects how each firm handles workstations, detachables, and channel sell-in.",
+    "raw_content": null,
+    "id": "7b9021-02"
+   },
+   {
+    "url": "https://fortune.com/2012/07/11/apples-mac-sales-fell-idc-or-grew-gartner-last-quarter",
+    "title": "Apple’s Mac sales fell (IDC) or grew (Gartner) last quarter | Fortune",
+    "score": 0.6910806,
+    "content": "One used to be able to explain the discrepancies between Gartner and IDC by the fact that Gartner reported shipments to end users and IDC reported shipments into channel (i.e. distributors). But IDC now describes its numbers as representing “shipments to distribution channels or end users” (emphasis ours) and Gartner doesn’t specify what its numbers mean.",
+    "raw_content": null,
+    "id": "e334c1-03"
+   },
+   {
+    "url": "https://moorinsightsstrategy.com/why-are-idc-and-gartners-pc-market-stats-different-and-does-it-even-matter",
+    "title": "Why Are IDC And Gartner's PC Market Stats Different, And Does It Even Matter? - Moor Insights & Strategy",
+    "score": 0.6722241,
+    "content": "# Why Are IDC And Gartner’s PC Market Stats Different, And Does It Even Matter?\nTheir starting points are somewhat different: Gartner’s 2014Q2 is about half-a-million units higher than IDC’s. Their endpoints are very different: Gartner is more than two million units higher than IDC. So, when it’s time to calculate the year-on-year change, there’s a 1.7 million unit difference between the two data sources. IDC is estimating a bigger decline off a smaller base, thus the disagreement about rates of decline. [...] “Around 10%” is accurate enough for many purposes. Talking of accuracy, the reason for the apparent inconsistency in the table above is Gartner used one significant digit more than IDC did in their press release. That’s another topic, though. Both are measuring the same thing–PC shipments–and their definitions of “PC” are similar.\n> Gartner: Data includes desk-based PCs, notebook PCs and ultramobile premium (see “Market Definitions and Methodology: Consumer Devices”). [...] > IDC: PCs include Desktops, Portables, Ultraslim Notebooks, Chromebooks, and Workstations and do not include handhelds, x86 Servers and Tablets (i.e. iPad, or Tablets with detachable keyboards running either Windows or Android).\n\nBut their definitions of “shipments” are slightly different.\n> Gartner: The statistics are based on shipments selling into channels.\n\n> IDC: Shipments include shipments to distribution channels or end users.",
+    "raw_content": null,
+    "id": "1fb86f-04"
+   }
+  ],
+  "IDC vs Gartner PC shipment methodology 2024": [
+   {
+    "url": "https://www.investing.com/analysis/strong-pc-shipments-witnessed-in-q1:-gartner,-idc-200182609",
+    "title": "Strong PC Shipments Witnessed In Q1: Gartner, IDC | Investing.com",
+    "content": "According to Gartner, although PC shipment declined year over year, it is rather modest compared with several previous quarters. On the other hand, as per IDC, PC shipment recorded its first growth in the last five quarter.\n\nDecline Moderated – Per Gartner [...] The difference in data is mainly due to different techniques used for tracking PC sales as well as the inclusion and/or exclusion of certain products. For example, unlike Gartner, IDC includes Chromebooks, which run on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system. Gartner, on the other hand, takes into account Microsoft Corp. (NASDAQ:MSFT) tablets and \"detachables\" such as the iPad Pro and the Asus Transformer, which are not taken into account by IDC.",
+    "score": 0.6304574,
+    "raw_content": null,
+    "id": "ab31ed-00"
+   },
+   {
+    "url": "https://www.cbc.ca/news/science/pc-shipping-at-fastest-rate-in-two-years-1.675886",
+    "title": "PC shipping at fastest rate in two years | CBC News",
+    "score": 0.60597396,
+    "content": "# PC shipping at fastest rate in two years\n\"The appeal of portable PCs in all regions continues to propel the PC market at a remarkable pace and sets the stage for a very strong fourth quarter,\" said Loren Loverde, director of IDC's worldwide quarterly PC tracker.\n\nIDC reported 66.9 million PCs shipped, up from 57.9 million a year ago, while Gartner said 68.5 million PCs were shipped in the third quarter, up from 59.8 million in the same period a year ago. The two research firms use slightly different measurement methods.",
+    "raw_content": null,
+    "id": "6eb84b-01"
+   },
+   {
+    "url": "https://moorinsightsstrategy.com/why-are-idc-and-gartners-pc-market-stats-different-and-does-it-even-matter",
+    "title": "Why Are IDC And Gartner's PC Market Stats Different, And Does It Even Matter? - Moor Insights & Strategy",
+    "score": 0.6041654,
+    "content": "# Why Are IDC And Gartner’s PC Market Stats Different, And Does It Even Matter?\n“Around 10%” is accurate enough for many purposes. Talking of accuracy, the reason for the apparent inconsistency in the table above is Gartner used one significant digit more than IDC did in their press release. That’s another topic, though. Both are measuring the same thing–PC shipments–and their definitions of “PC” are similar.\n> Gartner: Data includes desk-based PCs, notebook PCs and ultramobile premium (see “Market Definitions and Methodology: Consumer Devices”). [...] > IDC: PCs include Desktops, Portables, Ultraslim Notebooks, Chromebooks, and Workstations and do not include handhelds, x86 Servers and Tablets (i.e. iPad, or Tablets with detachable keyboards running either Windows or Android).\n\nBut their definitions of “shipments” are slightly different.\n> Gartner: The statistics are based on shipments selling into channels.\n\n> IDC: Shipments include shipments to distribution channels or end users. [...] It would seem that IDC could capture more shipments if their definition includes distribution channels or end users. But their market size estimate is smaller than Gartner’s. Maybe Gartner’s got a broader definition of channels? How are their methodologies different? To whom are they talking? There are a lot of questions.",
+    "raw_content": null,
+    "id": "02683a-02"
+   },
+   {
+    "url": "https://www.investing.com/analysis/pc-shipments-fall-for-8th-consecutive-quarter:-gartner---idc-200158412",
+    "title": "PC Shipments Fall For 8th Consecutive Quarter: Gartner & IDC | Investing.com",
+    "content": "IDC, on the other hand, stated that PC shipments fell 3.9% year over year to about 68 million units in the third quarter. Note that the actual figures are roughly 3.2% narrower than the research firm’s prior prediction of a 7.1% decline.\n\nAs usual, there were slight differences between the data provided by the two research firms. This is mainly due to different techniques used for tracking PC sales as well as the inclusion and/or exclusion of certain products. [...] For example, unlike Gartner, IDC includes Chromebooks which runs on Alphabet Inc.’s (NASDAQ:GOOGL) Chrome operating system. Similarly, Gartner takes into account Microsoft Corporation (NASDAQ:MSFT) tablets and \"detachables\" such as the iPad Pro and the Asus Transformer, while IDC does not.\n\nHowever, IDC agreed with Gartner on the tumbling PC shipments at Apple, Lenovo and other smaller companies, which were in stark contrast to the rising sales of HP Inc., Dell and Asus.",
+    "score": 0.6005984,
+    "raw_content": null,
+    "id": "377304-03"
+   },
+   {
+    "url": "https://abcnews.com/amp/Technology/PCWorld/story?id=951023",
+    "title": "IDC, Gartner Report Jump in Global PC Sales - ABC News",
+    "score": 0.5918412,
+    "content": "# IDC, Gartner Report Jump in Global PC Sales\nGartner and IDC report slightly different figures due to the different ways in which the companies record \"white-box\" shipments, or PCs sold by local distributors or resellers without a well-recognized brand name. These white-box vendors account for a larger share of the market in Gartner's results.",
+    "raw_content": null,
+    "id": "080a6f-04"
+   }
+  ],
+  "how IDC and Gartner calculate global PC shipments 2024 methodology": [
+   {
+    "url": "https://freereports.online/reports/global-consumer-electronics",
+    "title": "Global Consumer Electronics: PC and Smartphone Shipments, 2024-2026 | freereports.online",
+    "score": 0.6303436,
+    "content": "Market Report · Consumer Electronics · 2026\n\n# Global Consumer Electronics: PC and Smartphone Shipments, 2024-2026\n\nPC and smartphone shipment data from Gartner and IDC: 245 million PCs in 2024, smartphones down 7.4% in Q2 2026 as memory costs surge.\n- Updated October 1, 2026\n- 6 min read\n- 4 sources\n- Global [...] \n## Methodology\nPC data for 2023-2024 are from Gartner's preliminary Q4 2024 release [\\[1\\]](#source-1); that release gives both 245.3 million and 245.4 million for 2024, and this report uses the headline figure. Smartphone and Q1 2026 PC data are from IDC press releases and IDC's public market insights pages [\\[2\\]](#source-2)[\\[3\\]](#source-3)[\\[4\\]](#source-4). Shipments are sell-in to channels or end users, in millions of units. [...] IDC and Gartner use different definitions, so their figures should not be combined. Apple and Samsung company financial results were not reviewed for this edition.",
+    "raw_content": null,
+    "id": "e37571-00"
+   },
+   {
+    "url": "https://www.idc.com/resource-center/press-releases/the-pc-market-closed-out-2024-with-slight-growth-and-mixed-views-on-what-2025-will-bring-according-to-idc",
+    "title": "The PC Market Closed out 2024 with Slight Growth and Mixed Views on What 2025 Will Bring, according to IDC - IDC",
+    "score": 0.48392278,
+    "content": "|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Top 5 Companies, Worldwide Traditional PC Shipments, Market Share, and Year-Over-Year Growth, 2024 vs. 2023 (Preliminary results, shipments are in millions of units) |  |  |  |  |  |\n| Company | 2024 Shipments | 2024 Market Share | 2023 Shipments | 2023 Market Share | 2024/2023 Growth |\n| 1\\. Lenovo | 61.8 | 23.5% | 59.1 | 22.7% | 4.7% |\n| 2\\. HP Inc. | 53.0 | 20.2% | 52.9 | 20.3% | 0.1% | [...] \nNotes:\n- IDC declares a statistical tie in the Personal Computing Device market when there is a difference\n- of one tenth of one percent (0.1%) or less in the shipment shares among two or more vendors. Traditional PCs include Desktops, Notebooks, and Workstations and do not include Tablets or x86 Servers. Detachable Tablets and Slate Tablets are part of the Personal Computing Device Tracker but are not addressed in this press release. [...] \n- Shipments include shipments to distribution channels or end users. OEM sales are counted under the company/brand under which they are sold.\nIDC’s Worldwide Quarterly Personal Computing Device Tracker gathers detailed market data in over 90 countries. The research includes historical and forecast trend analysis among other data. For more information, or to subscribe to the research, please contact Jackie Kliem at 508-988-7984 or jkliem@idc.com.\n\nAbout IDC Trackers",
+    "raw_content": null,
+    "id": "1575a0-01"
+   },
+   {
+    "url": "https://abcnews.com/Technology/PCWorld/story?id=951023",
+    "title": "IDC, Gartner Report Jump in Global PC Sales - ABC News",
+    "score": 0.4551381,
+    "content": "# IDC, Gartner Report Jump in Global PC Sales\nGartner and IDC report slightly different figures due to the different ways in which the companies record \"white-box\" shipments, or PCs sold by local distributors or resellers without a well-recognized brand name. These white-box vendors account for a larger share of the market in Gartner's results.",
+    "raw_content": null,
+    "id": "d249d3-02"
+   },
+   {
+    "url": "https://www.idc.com/resource-center/press-releases/global-pc-shipments-forecast-to-recover-in-2024-after-unprecedented-slump-in-pc-demand-according-to-idc",
+    "title": "Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC - IDC",
+    "score": 0.43944663,
+    "content": "First, the increased volume can partly be attributed to inventory restocking, mostly on the consumer side. Second, there was a notable effort to address anticipated cost escalations, such as expected increases in India import duties. Although these duties were later suspended, such concerns nonetheless led to the channel absorbing more units than likely necessary. Finally, further tightened IT budgets led business PC units to underperform against an already conservative commercial forecast. [...] \n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| Worldwide Personal Computing Device Forecast by Market Segment: Shipments, Year-Over-Year Growth, and 2023-2027 CAGR (shipments in millions) |  |  |  |  |  |\n| Segment | 2023 Shipments | 2023/2022 Growth | 2027 Shipments | 2027/2026 Growth | 2023-2027 CAGR | [...] \n| Consumer | 113.9 | -14.8% | 125.5 | 1.4% | 2.4% |\n| Education | 29.6 | -15.4% | 35.0 | 0.8% | 4.2% |\n| Commercial (ex. Edu) | 108.3 | -12.2% | 124.6 | 2.6% | 3.6% |\n| Total | 251.8 | -13.8% | 285.0 | 1.8% | 3.1% |\n| Source: IDC Worldwide Personal Computing Device Tracker, December 21, 2023 |  |  |  |  |  |",
+    "raw_content": null,
+    "id": "13c807-03"
+   },
+   {
+    "url": "https://www.businesswire.com/news/home/20231221215535/en/Global-PC-Shipments-Forecast-to-Recover-in-2024-After-Unprecedented-Slump-in-PC-Demand-According-to-IDC",
+    "title": "Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC",
+    "content": "# Global PC Shipments Forecast to Recover in 2024 After Unprecedented Slump in PC Demand, According to IDC\nNotes:\n* Traditional PCs include Desktops, Notebooks, and Workstations and do not include Tablets or x86 Servers. Detachable Tablets and Slate Tablets are part of the Personal Computing Device Tracker but are not addressed in this press release.\n* Shipments include shipments to distribution channels or end users. OEM sales are counted under the company/brand under which they are sold.",
+    "score": 0.4385748,
+    "raw_content": null,
+    "id": "225ad5-04"
+   }
+  ]
+ }
+}

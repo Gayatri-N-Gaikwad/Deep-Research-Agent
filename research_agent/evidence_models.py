@@ -51,6 +51,13 @@ DataBasis = Literal["actual", "forecast", "unknown"]
 AnswerType = Literal["explanation", "figure", "unknown"]
 
 
+class Quote(BaseModel):
+    """One passage copied from a cited evidence item."""
+
+    evidence_id: str
+    text: str
+
+
 class Claim(BaseModel):
     """Single cross-verified claim extracted from selected evidence items."""
 
@@ -69,6 +76,8 @@ class Claim(BaseModel):
     # rejected by strict structured output. Code corrects data_basis where the source is clear.
     data_basis: DataBasis = Field(default_factory=lambda: "unknown")
     answer_type: AnswerType = Field(default_factory=lambda: "unknown")
+    # From the LLM, for claims that give a reason; code keeps only quotes it finds on the page.
+    quotes: list[Quote] = Field(default_factory=list)
     # Set only by code: how each organization is represented, by its own site ("primary"), by a
     # source that names it ("secondhand"), or by no cited source at all ("misattributed").
     organization_support: SkipJsonSchema[
@@ -84,6 +93,16 @@ class Claim(BaseModel):
         """Read a missing or invented label as "unknown" instead of rejecting the whole report."""
         allowed = get_args(DataBasis if info.field_name == "data_basis" else AnswerType)
         return value if value in allowed else "unknown"
+
+    @field_validator("quotes", mode="before")
+    @classmethod
+    def _without_malformed_quotes(cls, value: Any) -> Any:
+        """Skip unusable entries: an unquoted reason is dropped later, the other claims stay."""
+        return [
+            quote for quote in value or []
+            if isinstance(quote, Quote)
+            or (isinstance(quote, dict) and all(isinstance(quote.get(key), str) for key in ("evidence_id", "text")))
+        ]
 
     @property
     def is_primary_single_source(self) -> bool:

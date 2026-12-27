@@ -30,11 +30,6 @@ from research_agent.nodes.evidence_store import (
     normalize_url,
     select_for_verification,
 )
-from research_agent.nodes.placeholders import (
-    deep_placeholder,
-    direct_placeholder,
-    shallow_placeholder,
-)
 from research_agent.nodes.planner import (
     PlannerError,
     ResearchPlan,
@@ -79,12 +74,14 @@ from research_agent.nodes.shallow_search import (
     ShallowSearchError,
     shallow_search,
 )
+from research_agent.nodes.source_quality import source_quality
 from research_agent.nodes.sufficiency_check import (
     build_unresolved_issues,
     compute_trigger_fingerprint,
     extract_triggers,
     sufficiency_check,
 )
+from research_agent.nodes.synthesis import SynthesisError, synthesis_node
 
 __all__ = [
     "QueryAnalysis",
@@ -107,11 +104,9 @@ __all__ = [
     "DifficultyClassification",
     "DifficultyRouterError",
     "difficulty_router",
-    "shallow_placeholder",
-    "direct_placeholder",
-    "deep_placeholder",
     "shallow_search",
     "ShallowSearchError",
+    "source_quality",
     "DirectAnswer",
     "DirectAnswerError",
     "direct_answer",
@@ -144,4 +139,6 @@ __all__ = [
     "compute_trigger_fingerprint",
     "extract_triggers",
     "sufficiency_check",
+    "SynthesisError",
+    "synthesis_node",
 ]

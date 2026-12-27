@@ -17,7 +17,8 @@ from research_agent.url_rules import unwrap_redirect
 
 logger = logging.getLogger(__name__)
 
-_TRACKING_EXACT_PARAMS = frozenset({"fbclid", "gclid"})
+_TRACKING_EXACT_PARAMS = frozenset({"fbclid", "gclid", "_gl"})
+_CUT_MARK = "[...]"  # between the passages of one search extract
 _ID_PATTERN = re.compile(r"^E(\d+)$")
 
 
@@ -101,7 +102,7 @@ def normalize_url(url: str) -> str:
     Rules:
     - Replaces known redirect links (such as protect.checkpoint.com) with their target.
     - Lowercases scheme and hostname.
-    - Strips tracking parameters (``utm_*``, ``fbclid``, ``gclid``) while
+    - Strips tracking parameters (``utm_*``, ``fbclid``, ``gclid``, ``_gl``) while
       preserving meaningful query parameters.
     - Removes ``#fragment`` identifiers.
     - Strips trailing slashes on all paths (so ``https://example.com/`` and
@@ -309,6 +310,13 @@ def _next_id_counter(store: Sequence[EvidenceItem]) -> int:
     return max_id
 
 
+def _with_new_text(new: str, stored: str) -> str:
+    """Put the parts of a page's new extract that the stored one lacks in front of it."""
+    known = " ".join(stored.split())
+    added = [part for part in map(str.strip, new.split(_CUT_MARK)) if part and " ".join(part.split()) not in known]
+    return f" {_CUT_MARK} ".join([*added, stored])
+
+
 def add_evidence(
     store: Sequence[EvidenceItem],
     new_items: Sequence[EvidenceInput | EvidenceItem],
@@ -319,7 +327,8 @@ def add_evidence(
 
     - Deduplicates ``new_items`` within the incoming batch first.
     - Any normalized URL already present in ``store`` keeps its existing item
-      and ID; only ``track_ids`` and ``matched_sub_queries`` are merged.
+      and ID; ``track_ids`` and ``matched_sub_queries`` are merged. When a later batch
+      returns the page with other text, both texts are kept, the newest first.
     - New unique URLs are stamped with ``batch_index`` and assigned sequential
       IDs after the current maximum (``E1``, ``E2``, ...).
     - Returns the updated store ordered by ``(batch_index, rank)`` ascending.
@@ -347,6 +356,8 @@ def add_evidence(
                 existing.matched_sub_queries,
                 candidate.matched_sub_queries,
             )
+            if batch_index > existing.batch_index:
+                existing.content = _with_new_text(candidate.content, existing.content)
             continue
 
         next_num += 1

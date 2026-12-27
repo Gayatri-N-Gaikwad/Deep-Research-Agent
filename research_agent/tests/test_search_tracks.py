@@ -1,6 +1,10 @@
 """Unit tests for search_tracks node using mocked Tavily responses."""
 
+import json
+import logging
+from pathlib import Path
 import time
+
 import pytest
 
 from research_agent.nodes.search_tracks import (
@@ -167,3 +171,34 @@ def test_search_tracks_empty_sub_queries():
     }
     result = search_tracks(state, client=None)
     assert result["evidence"] == []
+
+
+class _FixedTavily:
+    def __init__(self, results_by_query):
+        self.results_by_query = results_by_query
+
+    def search(self, query, max_results=5):
+        return {"results": self.results_by_query[query]}
+
+
+def test_listing_pages_of_the_live_run_are_dropped_before_ranking(caplog):
+    """The IEA's site search was ranked first and pinned as the IEA's own source."""
+    path = Path(__file__).parent / "fixtures" / "live_runs" / "iea_rho_motion_2024.json"
+    run = json.loads(path.read_text(encoding="utf-8"))
+    state = {"raw_query": run["raw_query"], "sub_queries": run["sub_queries"]}
+    with caplog.at_level(logging.INFO):
+        out = search_tracks(state, client=_FixedTavily(run["search_results"]))
+    listing = "https://www.iea.org/search?q=Global+EV+Outlook+2024"
+    found = [result["url"] for sub_query in run["sub_queries"] for result in run["search_results"][sub_query]]
+    assert listing in found
+    assert [item["source_url"] for item in out["evidence"]] == [url for url in found if url != listing]
+    assert listing in caplog.text
+
+
+def test_a_sub_query_with_only_listing_pages_has_no_evidence():
+    results = {
+        "a": [{"url": "https://a.com/tag/ev", "title": "EV", "content": "links"}],
+        "b": [{"url": "https://b.com/article", "title": "B", "content": "text"}],
+    }
+    out = search_tracks({"raw_query": "q", "sub_queries": ["a", "b"]}, client=_FixedTavily(results))
+    assert [item["sub_query"] for item in out["evidence"]] == ["b"]

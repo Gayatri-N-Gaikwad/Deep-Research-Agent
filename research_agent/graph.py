@@ -19,7 +19,9 @@ from research_agent.nodes.refinement_search import refinement_search
 from research_agent.nodes.refinement_verification import refinement_verification
 from research_agent.nodes.search_tracks import search_tracks
 from research_agent.nodes.shallow_search import shallow_search
+from research_agent.nodes.source_quality import source_quality
 from research_agent.nodes.sufficiency_check import sufficiency_check, verification_warnings_for
+from research_agent.nodes.synthesis import synthesis_node
 from research_agent.refinement_config import get_recursion_limit
 from research_agent.state import ResearchState
 
@@ -84,17 +86,20 @@ def route_by_difficulty(state: ResearchState) -> str:
 
 
 def route_after_evidence_store(state: ResearchState) -> str:
-    """Route deep runs to cross_verification and all other paths to END."""
-    if state.get("difficulty") == "deep":
-        return "cross_verification"
-    return END
+    """Route deep runs to cross_verification and shallow ones to source_quality."""
+    return "cross_verification" if state.get("difficulty") == "deep" else "source_quality"
+
+
+def route_after_direct_answer(state: ResearchState) -> str:
+    """Route a sure answer to synthesis; direct_answer marks an unsure one as shallow."""
+    return "shallow_search" if state.get("difficulty") == "shallow" else "synthesis"
 
 
 def route_by_stop_reason(state: ResearchState) -> str:
-    """Route Stage 7 refinement nodes: None means continue, any stop_reason means END."""
+    """Route Stage 7 refinement nodes: None means continue, any stop_reason means synthesis."""
     if state.get("stop_reason") is None:
         return "continue"
-    return END
+    return "synthesis"
 
 
 def get_graph_invoke_config(config: Optional[dict[str, Any]] = None) -> dict[str, Any]:
@@ -105,20 +110,21 @@ def get_graph_invoke_config(config: Optional[dict[str, Any]] = None) -> dict[str
 
 
 def build_graph() -> CompiledStateGraph:
-    """Build and compile the Stage 7 research pipeline StateGraph.
+    """Build and compile the research pipeline StateGraph.
 
     Constructs a StateGraph parameterized by ResearchState with:
     1. START -> query_understanding -> difficulty_router
     2. difficulty_router -> conditional routing (route_by_difficulty)
-       - 'shallow' -> shallow_search -> evidence_store -> END
-       - 'direct'  -> direct_answer -> END
+       - 'shallow' -> shallow_search -> evidence_store -> source_quality -> synthesis
+       - 'direct'  -> direct_answer -> synthesis, or -> shallow_search when unsure (once)
        - 'deep'    -> planner -> search_tracks -> hybrid_retrieval -> evidence_store
                    -> cross_verification -> sufficiency_check
     3. Stage 7 refinement loop (deep only):
-       - sufficiency_check:       None -> refinement_planner, else -> END
-       - refinement_planner:      None -> refinement_search, else -> END
-       - refinement_search:       None -> refinement_verification, else -> END
-       - refinement_verification: None -> sufficiency_check, else -> END
+       - sufficiency_check:       None -> refinement_planner, else -> synthesis
+       - refinement_planner:      None -> refinement_search, else -> synthesis
+       - refinement_search:       None -> refinement_verification, else -> synthesis
+       - refinement_verification: None -> sufficiency_check, else -> synthesis
+    4. synthesis -> END
 
     Returns:
         CompiledStateGraph: The compiled runnable LangGraph instance.
@@ -134,11 +140,13 @@ def build_graph() -> CompiledStateGraph:
     workflow.add_node("search_tracks", timed_search_tracks)
     workflow.add_node("hybrid_retrieval", hybrid_retrieval)
     workflow.add_node("evidence_store", evidence_store_node)
+    workflow.add_node("source_quality", source_quality)
     workflow.add_node("cross_verification", timed_cross_verification)
     workflow.add_node("sufficiency_check", sufficiency_check)
     workflow.add_node("refinement_planner", refinement_planner)
     workflow.add_node("refinement_search", refinement_search)
     workflow.add_node("refinement_verification", refinement_verification)
+    workflow.add_node("synthesis", synthesis_node)
 
     # Wire entry sequence
     workflow.add_edge(START, "query_understanding")
@@ -157,7 +165,15 @@ def build_graph() -> CompiledStateGraph:
 
     # Route branches through evidence_store / cross_verification / Stage 7 loop
     workflow.add_edge("shallow_search", "evidence_store")
-    workflow.add_edge("direct_answer", END)
+    workflow.add_conditional_edges(
+        "direct_answer",
+        route_after_direct_answer,
+        {
+            "synthesis": "synthesis",
+            "shallow_search": "shallow_search",
+        },
+    )
+    workflow.add_edge("source_quality", "synthesis")
     workflow.add_edge("planner", "search_tracks")
     workflow.add_edge("search_tracks", "hybrid_retrieval")
     workflow.add_edge("hybrid_retrieval", "evidence_store")
@@ -166,7 +182,7 @@ def build_graph() -> CompiledStateGraph:
         route_after_evidence_store,
         {
             "cross_verification": "cross_verification",
-            END: END,
+            "source_quality": "source_quality",
         },
     )
     workflow.add_edge("cross_verification", "sufficiency_check")
@@ -175,7 +191,7 @@ def build_graph() -> CompiledStateGraph:
         route_by_stop_reason,
         {
             "continue": "refinement_planner",
-            END: END,
+            "synthesis": "synthesis",
         },
     )
     workflow.add_conditional_edges(
@@ -183,7 +199,7 @@ def build_graph() -> CompiledStateGraph:
         route_by_stop_reason,
         {
             "continue": "refinement_search",
-            END: END,
+            "synthesis": "synthesis",
         },
     )
     workflow.add_conditional_edges(
@@ -191,7 +207,7 @@ def build_graph() -> CompiledStateGraph:
         route_by_stop_reason,
         {
             "continue": "refinement_verification",
-            END: END,
+            "synthesis": "synthesis",
         },
     )
     workflow.add_conditional_edges(
@@ -199,8 +215,10 @@ def build_graph() -> CompiledStateGraph:
         route_by_stop_reason,
         {
             "continue": "sufficiency_check",
-            END: END,
+            "synthesis": "synthesis",
         },
     )
+
+    workflow.add_edge("synthesis", END)
 
     return workflow.compile()

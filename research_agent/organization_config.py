@@ -64,6 +64,7 @@ ORGANIZATION_ALIASES: dict[str, tuple[str, ...]] = {
     "US EIA": ("U.S. EIA", "Energy Information Administration"),
     "IRENA": ("International Renewable Energy Agency",),
     "IDC": ("International Data Corporation",),
+    "Gartner": (),
     "Counterpoint Research": ("Counterpoint", "Counterpoint Technology Market Research"),
     "Cox Automotive": (),
     "World Bank": (),
@@ -90,6 +91,7 @@ ORGANIZATION_DOMAINS: dict[str, tuple[str, ...]] = {
     "US EIA": ("eia.gov",),
     "IRENA": ("irena.org",),
     "IDC": ("idc.com",),
+    "Gartner": ("gartner.com",),
     "Counterpoint Research": ("counterpointresearch.com",),
     "Cox Automotive": ("coxautoinc.com",),
     "World Bank": ("worldbank.org",),
@@ -166,7 +168,9 @@ _ATTRIBUTIONS = (
 _NOT_NAMES = frozenset(
     "the this that these those it they both some most many one another all analysts experts researchers officials "
     "economists sources data reports studies surveys sales shipments estimates figures trackers agencies governments "
-    "government market industry global worldwide ev evs early preliminary official recent".split()
+    "government market industry global worldwide ev evs early preliminary official recent "
+    "january february march april may june july august september october november december "
+    "jan feb mar apr jun jul aug sep sept oct nov dec".split()
 )
 
 
@@ -174,7 +178,7 @@ def attributed_organizations(text: str) -> list[str]:
     """Return every organization a claim names, including ones that are not configured.
 
     An unconfigured name is found only where the claim attributes something to it:
-    "Gartner reported ..." or "... according to Gartner".
+    "Omdia reported ..." or "... according to Omdia".
     """
     names = organizations_named_in(text)
     for pattern in _ATTRIBUTIONS:
@@ -185,6 +189,21 @@ def attributed_organizations(text: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+# TODO(hi/mr): credits in Hindi and Marathi articles are not recognized yet.
+_CREDIT = re.compile(
+    r"\b(?i:according to|reports? (?:by|from)|(?:published|released) by)\s+"
+    r"(?:(?i:an?|the|its|new|latest|annual|recent|report|outlook|study|data|figures|analysis|by|from|published|released)\s+)*"
+    + _PROPER_NAME
+)
+_SPEAKER = re.compile(rf"{_PROPER_NAME}\s+(?:said|says|reported|reports|estimates|estimated)\b")
+
+
+def names_credited_in(text: str) -> list[str]:
+    """Return every capitalized name that text credits with a report or quotes, known or not."""
+    names = [match.group(1).rstrip(".") for pattern in (_CREDIT, _SPEAKER) for match in pattern.finditer(text)]
+    return [name for name in names if not set(name.casefold().split()) <= _NOT_NAMES]
+
+
 def text_names_organization(text: str, organization: str) -> bool:
     """Check for a configured organization by any alias, or for any other name as whole words."""
     if organization in ORGANIZATION_ALIASES:
@@ -192,11 +211,46 @@ def text_names_organization(text: str, organization: str) -> bool:
     return _name_pattern(organization).search(fold(text)) is not None
 
 
+def text_names_source(text: str, source: str) -> bool:
+    """Check for a source as the answer names it: a configured organization, or a whole domain."""
+    if source in ORGANIZATION_ALIASES:
+        return text_names_organization(text, source)
+    return re.search(rf"(?<![\w.-]){re.escape(source)}(?![\w-]|\.\w)", fold(text), re.IGNORECASE) is not None
+
+
 def is_own_site(organization: str, domain: str) -> bool:
-    """Check a configured domain, or for any other name a host label equal to it ("gartner.com")."""
+    """Check a configured domain, or for any other name a host label equal to it ("omdia.com")."""
     if organization in ORGANIZATION_DOMAINS:
         return organization_owns_domain(organization, domain)
     return re.sub(r"\W", "", organization).casefold() in normalize_host(domain).split(".")
+
+
+def _compact(name: str) -> str:
+    return re.sub(r"[\W_]", "", fold(name)).casefold()
+
+
+_COMPACT_NAMES = {_compact(name) for organization, aliases in ORGANIZATION_ALIASES.items() for name in (organization, *aliases)}
+
+
+def without_site_name(text: str, domain: str, organization: str = "") -> str:
+    """Return text without a non-official site's own name, if an organization's name is part of it.
+
+    On iea-analytics.org, "IEA-Analytics" is the site, while "the IEA" and "IEA analytics show"
+    still name the organization. ``organization`` adds a name that is not configured.
+    """
+    if any(organization_owns_domain(owner, domain) for owner in ORGANIZATION_DOMAINS):
+        return text
+    names = _COMPACT_NAMES | ({_compact(organization)} if organization else set())
+    for label in normalize_host(domain).split(".")[:-1]:
+        site = _compact(label)
+        if site not in names and any(name in site for name in names):
+            pattern = re.compile(rf"(?<!\w){r'[\s-]*'.join(map(re.escape, site))}(?!\w)", re.IGNORECASE)
+            # A later word in lower case is an ordinary word, not part of a name.
+            text = pattern.sub(
+                lambda match: match.group(0) if any(w[0].islower() for w in match.group(0).split()[1:]) else " ",
+                fold(text),
+            )
+    return text
 
 
 def categories_named_in(text: str) -> list[str]:

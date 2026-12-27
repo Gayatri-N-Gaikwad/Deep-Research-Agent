@@ -3,7 +3,7 @@
 import concurrent.futures
 import logging
 import time
-from typing import Callable, Optional, Sequence
+from typing import Callable, Collection, Optional, Sequence
 
 from research_agent import refinement_config
 from research_agent.evidence_models import EvidenceInput, EvidenceItem as StoreEvidenceItem, VerificationReport
@@ -115,18 +115,26 @@ def run_refinement_searches(
 def _order_for_cap(
     items: Sequence[RankedEvidenceItem],
     organizations: Sequence[str],
+    stored_urls: Collection[str] = (),
 ) -> tuple[list[RankedEvidenceItem], list[RankedEvidenceItem]]:
     """Order one query's items for its cap: named organizations first, then by semantic score.
 
-    Returns the ordered items and those beyond REFINEMENT_MAX_PER_ORGANIZATION.
+    Pages already in the store come last and use none of an organization's places, so they
+    cannot push out a new page. Returns the ordered items and those beyond
+    REFINEMENT_MAX_PER_ORGANIZATION.
     """
     by_score = sorted(items, key=lambda item: -float(item.get("semantic_score", 0.0)))
     owned: list[RankedEvidenceItem] = []
     others: list[RankedEvidenceItem] = []
+    stored: list[RankedEvidenceItem] = []
     over_cap: list[RankedEvidenceItem] = []
     counts = dict.fromkeys(organizations, 0)
     for item in by_score:
-        domain = extract_domain(normalize_url(item.get("source_url", "")))
+        url = normalize_url(item.get("source_url", ""))
+        if url in stored_urls:
+            stored.append(item)
+            continue
+        domain = extract_domain(url)
         owner = next((org for org in organizations if organization_owns_domain(org, domain)), None)
         if owner is None:
             others.append(item)
@@ -135,7 +143,7 @@ def _order_for_cap(
             owned.append(item)
         else:
             over_cap.append(item)
-    return [*owned, *others], over_cap
+    return [*owned, *others, *stored], over_cap
 
 
 def _rank_new_batch_with_diagnostics(
@@ -144,6 +152,7 @@ def _rank_new_batch_with_diagnostics(
     embedding_model=None,
     bm25_cls=None,
     organizations: Sequence[str] = (),
+    stored_urls: Collection[str] = (),
 ) -> tuple[list[RankedEvidenceItem], list[dict[str, object]]]:
     """Rank, threshold, cap, and interleave new results with per-item diagnostics.
 
@@ -179,7 +188,7 @@ def _rank_new_batch_with_diagnostics(
                 dropped_items.append(_item_score_record(rq.query, item, "below_semantic_threshold"))
             else:
                 eligible.append(item)
-        eligible, over_organization_cap = _order_for_cap(eligible, organizations)
+        eligible, over_organization_cap = _order_for_cap(eligible, organizations, stored_urls)
         dropped_items.extend(
             _item_score_record(rq.query, item, "over_organization_cap") for item in over_organization_cap
         )
@@ -273,10 +282,11 @@ def detect_evidence_changes(
     """Diff store snapshots before/after merge to compute changed E-IDs and counts.
 
     An item counts as changed if it is new (received a new E-ID) or is an
-    existing item that gained a new target_sub_query tag.
+    existing item that gained a new target_sub_query tag or new text.
     """
     before_tags = {item.id: set(item.matched_sub_queries) for item in before_store}
     existing_ids = set(before_tags.keys())
+    before_text = {item.id: item.content for item in before_store}
     target_tags = {rq.target_sub_query for rq in refinement_plan}
 
     items_added = 0
@@ -286,7 +296,7 @@ def detect_evidence_changes(
             items_added += 1
         else:
             gained_targets = (set(item.matched_sub_queries) - before_tags[item.id]) & target_tags
-            if gained_targets:
+            if gained_targets or item.content != before_text[item.id]:
                 items_retagged += 1
 
     last_new_evidence_ids: dict[str, list[str]] = {}
@@ -300,7 +310,7 @@ def detect_evidence_changes(
             elif (
                 rq.target_sub_query in item.matched_sub_queries
                 and rq.target_sub_query not in before_tags[item.id]
-            ):
+            ) or item.content != before_text[item.id]:
                 matching_ids.append(item.id)
         last_new_evidence_ids[rq.query] = matching_ids
 
@@ -358,6 +368,7 @@ def refinement_search(
         organizations=organizations_named_in(
             "\n".join([state.get("raw_query", "") or "", *sub_queries, *(rq.query for rq in refinement_plan)])
         ),
+        stored_urls={item.normalized_url for item in existing_store},
     )
     adapted_items = adapt_deep_results(
         ranked_batch,
