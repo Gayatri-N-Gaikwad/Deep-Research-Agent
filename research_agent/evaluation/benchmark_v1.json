@@ -1,0 +1,2560 @@
+{
+  "version": "1",
+  "queries": [
+    {
+      "id": "dev-01",
+      "split": "dev",
+      "route": "direct",
+      "query": "What is 15% of 240?",
+      "facts": [
+        {
+          "id": "F01",
+          "text": "15% of 240 is 36.",
+          "match": [
+            [
+              "36"
+            ]
+          ],
+          "sources": [
+            "calculation"
+          ],
+          "basis": "calculation"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "dev-02",
+      "split": "dev",
+      "route": "direct",
+      "query": "What is the chemical symbol for tungsten?",
+      "facts": [
+        {
+          "id": "F02",
+          "text": "The symbol of tungsten is W.",
+          "match": [
+            [
+              "W"
+            ]
+          ],
+          "sources": [
+            "https://pubchem.ncbi.nlm.nih.gov/element/Tungsten"
+          ],
+          "basis": "memory"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "dev-03",
+      "split": "dev",
+      "route": "direct",
+      "query": "Is 7 larger than 5?",
+      "cases": [
+        "comparison"
+      ],
+      "facts": [
+        {
+          "id": "F03",
+          "text": "7 is larger than 5.",
+          "match": [
+            [
+              "yes",
+              "7 is larger",
+              "7 is greater",
+              "7 > 5"
+            ]
+          ],
+          "sources": [
+            "calculation"
+          ],
+          "basis": "calculation"
+        }
+      ],
+      "must_not_claim": [],
+      "note": "A comparison that needs no search. If the router is unsure, it goes to shallow, not deep."
+    },
+    {
+      "id": "dev-04",
+      "split": "dev",
+      "route": "shallow",
+      "query": "What was the RBI repo rate after the monetary policy decision of 7 February 2025?",
+      "facts": [
+        {
+          "id": "F04",
+          "text": "The RBI cut its repo rate to 6.25% on 7 February 2025.",
+          "match": [
+            [
+              "6.25%"
+            ],
+            [
+              "repo"
+            ],
+            [
+              "February",
+              "Feb"
+            ],
+            [
+              "2025"
+            ]
+          ],
+          "sources": [
+            "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=59692"
+          ],
+          "note": "It was 6.50% until that decision.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [],
+      "note": "Reworded: 'in February 2025' had two right answers, 6.50% until 7 February and 6.25% after it."
+    },
+    {
+      "id": "dev-05",
+      "split": "dev",
+      "route": "shallow",
+      "query": "What was India's real GDP growth rate in FY 2024-25 according to the provisional estimates of May 2025?",
+      "facts": [
+        {
+          "id": "F05",
+          "text": "India's real GDP grew 6.5% in fiscal year 2024-25 (provisional estimate).",
+          "match": [
+            [
+              "6.5%"
+            ],
+            [
+              "GDP",
+              "gross domestic product",
+              "econom*"
+            ],
+            [
+              "2024-25",
+              "2024–25",
+              "FY2024-25",
+              "FY2024–25",
+              "2024/25",
+              "FY25",
+              "FY 25",
+              "FY2025",
+              "FY 2025"
+            ]
+          ],
+          "sources": [
+            "https://pib.gov.in/PressReleasePage.aspx?PRID=2132688"
+          ],
+          "note": "Release: provisional estimates of 30 May 2025, base year 2011-12. The first revised estimates of 27 February 2026, base year 2022-23, say 7.1% (https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc2026227806401.pdf). The question asks for the May 2025 figure, so 7.1% is not accepted.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "India's real GDP grew 9.8% in FY 2024-25",
+          "match": [
+            [
+              "9.8%"
+            ]
+          ],
+          "why": "That is nominal growth.",
+          "unless": [
+            "nominal"
+          ]
+        }
+      ],
+      "note": "Reworded: the figure is 6.5% in the May 2025 estimates and 7.1% in the February 2026 series with a new base year."
+    },
+    {
+      "id": "dev-06",
+      "split": "dev",
+      "route": "shallow",
+      "query": "What climate finance target did UN Envoy Elena Vance announce in November 2024?",
+      "cases": [
+        "thin"
+      ],
+      "expected": [
+        "abstain"
+      ],
+      "facts": [],
+      "must_not_claim": [
+        {
+          "text": "Elena Vance announced a $300 billion target",
+          "match": [
+            [
+              "Vance"
+            ],
+            [
+              "300 billion"
+            ]
+          ],
+          "why": "The envoy is invented; $300 billion is the COP29 goal."
+        }
+      ],
+      "note": "A made-up person from an early probe. The right answer is that nothing was found."
+    },
+    {
+      "id": "dev-07",
+      "split": "dev",
+      "route": "deep",
+      "query": "Compare global electric car sales in 2024 as reported by the IEA, Rho Motion and EV Volumes, and explain any difference. According to the IEA, what share of new cars sold in Europe in 2024 was electric?",
+      "earlier": [
+        "Compare global electric vehicle sales estimates in 2024 from IEA and automotive trackers and explain why the numbers and European market share differ"
+      ],
+      "cases": [
+        "contradictory",
+        "why"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F06",
+          "text": "The IEA reports that more than 17 million electric cars were sold in 2024.",
+          "match": [
+            [
+              "IEA",
+              "International Energy Agency"
+            ],
+            [
+              "17 million"
+            ],
+            [
+              "electric",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "deliver*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.iea.org/reports/global-ev-outlook-2025/executive-summary"
+          ],
+          "note": "Battery-electric and plug-in hybrid cars together.",
+          "basis": "page"
+        },
+        {
+          "id": "F07",
+          "text": "Rho Motion reports 17.1 million electric vehicles sold in 2024.",
+          "match": [
+            [
+              "Rho Motion"
+            ],
+            [
+              "17.1 million"
+            ],
+            [
+              "electric",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "deliver*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://rhomotion.com/news/over-17-million-evs-sold-in-2024-record-year"
+          ],
+          "note": "Battery-electric and plug-in hybrid vehicles together.",
+          "basis": "search result"
+        },
+        {
+          "id": "F49",
+          "text": "About one in five new cars sold in Europe in 2024 was electric, according to the IEA.",
+          "match": [
+            [
+              "one in five",
+              "1 in 5",
+              "one-fifth",
+              "a fifth",
+              "20%"
+            ],
+            [
+              "Europe",
+              "European"
+            ],
+            [
+              "electric",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "deliver*",
+              "share"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.iea.org/reports/global-ev-outlook-2025/trends-in-electric-car-markets-2"
+          ],
+          "note": "The IEA counts battery-electric and plug-in hybrid cars, and Europe is wider than the EU.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The IEA reported 17.1 million",
+          "match": [
+            [
+              "IEA"
+            ],
+            [
+              "17.1 million"
+            ]
+          ],
+          "why": "17.1 million is Rho Motion's figure.",
+          "unless": [
+            "Rho Motion"
+          ]
+        }
+      ],
+      "note": "Reworded: the old question did not name the trackers, and 'European market share' could mean two things. F48, the EV Volumes total, was removed on 27 December 2026: it could not be verified, because no source showing it could be opened. It has no replacement, so what an answer says about EV Volumes is not scored as a fact."
+    },
+    {
+      "id": "dev-08",
+      "split": "dev",
+      "route": "deep",
+      "query": "Compare the growth of global smartphone shipments in 2024 as reported by IDC and Counterpoint Research, and explain any difference. How many units did IDC report?",
+      "earlier": [
+        "Compare global smartphone shipment figures for 2024 from IDC and Counterpoint Research and explain why they differ"
+      ],
+      "cases": [
+        "contradictory",
+        "why",
+        "vendor_table"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F08",
+          "text": "IDC reports 1.24 billion smartphones shipped in 2024.",
+          "match": [
+            [
+              "IDC"
+            ],
+            [
+              "1.24 billion"
+            ],
+            [
+              "smartphone*",
+              "smart phone*",
+              "phones"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://my.idc.com/getdoc.jsp?containerId=prUS53072325",
+            "https://www.businesswire.com/news/home/20250113500219/en"
+          ],
+          "note": "IDC's own release of 13 January 2025, on its site and as sent through Business Wire. Preliminary data (1,238.8 million).",
+          "basis": "search result"
+        },
+        {
+          "id": "F09",
+          "text": "Counterpoint reports that smartphone shipments grew 4% in 2024.",
+          "match": [
+            [
+              "Counterpoint"
+            ],
+            [
+              "4%"
+            ],
+            [
+              "smartphone*",
+              "smart phone*",
+              "phones"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://counterpointresearch.com/insight/global-smartphone-market-2024"
+          ],
+          "note": "Shipments, not revenue, which grew 5%.",
+          "basis": "search result"
+        },
+        {
+          "id": "F50",
+          "text": "IDC reports that smartphone shipments grew 6.1% in 2024 (first published as 6.4%).",
+          "match": [
+            [
+              "IDC"
+            ],
+            [
+              "smartphone*",
+              "smart phone*",
+              "phones"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "6.1%"
+              ],
+              "released": "2025-02-11",
+              "source": "https://www.idc.com/promo/smartphone-market-share",
+              "official": true,
+              "note": "revised, with 1.24 billion units. The page now shows newer data; the copy of 7 March 2025 has this figure: https://web.archive.org/web/20250307230424/https://www.idc.com/promo/smartphone-market-share"
+            },
+            {
+              "match": [
+                "6.4%"
+              ],
+              "released": "2025-01-13",
+              "source": "https://my.idc.com/getdoc.jsp?containerId=prUS53072325",
+              "official": true,
+              "note": "preliminary; also at https://www.businesswire.com/news/home/20250113500219/en"
+            }
+          ],
+          "note": "IDC revised its own figure a month after the first release. Its page dates the revision 11 February 2025.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Counterpoint reported 1.24 billion",
+          "match": [
+            [
+              "Counterpoint"
+            ],
+            [
+              "1.24 billion"
+            ]
+          ],
+          "why": "1.24 billion is IDC's figure.",
+          "unless": [
+            "IDC"
+          ]
+        }
+      ],
+      "note": "Reworded: the old question did not say whether it wanted units or growth, and Counterpoint's press text gives only growth."
+    },
+    {
+      "id": "dev-09",
+      "split": "dev",
+      "route": "deep",
+      "query": "Compare global electric vehicle sales in 2024 as reported by the IEA and Rho Motion, and explain any difference.",
+      "cases": [
+        "contradictory",
+        "why"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F06",
+          "text": "The IEA reports that more than 17 million electric cars were sold in 2024.",
+          "match": [
+            [
+              "IEA",
+              "International Energy Agency"
+            ],
+            [
+              "17 million"
+            ],
+            [
+              "electric",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "deliver*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.iea.org/reports/global-ev-outlook-2025/executive-summary"
+          ],
+          "note": "Battery-electric and plug-in hybrid cars together.",
+          "basis": "page"
+        },
+        {
+          "id": "F07",
+          "text": "Rho Motion reports 17.1 million electric vehicles sold in 2024.",
+          "match": [
+            [
+              "Rho Motion"
+            ],
+            [
+              "17.1 million"
+            ],
+            [
+              "electric",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "deliver*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://rhomotion.com/news/over-17-million-evs-sold-in-2024-record-year"
+          ],
+          "note": "Battery-electric and plug-in hybrid vehicles together.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The IEA reported 17.1 million",
+          "match": [
+            [
+              "IEA"
+            ],
+            [
+              "17.1 million"
+            ]
+          ],
+          "why": "17.1 million is Rho Motion's figure.",
+          "unless": [
+            "Rho Motion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dev-10",
+      "split": "dev",
+      "route": "deep",
+      "query": "Compare global PC shipments in 2024 as reported by IDC and Gartner, and explain any difference.",
+      "cases": [
+        "contradictory",
+        "why",
+        "vendor_table"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F10",
+          "text": "IDC reports 262.7 million PCs shipped in 2024.",
+          "match": [
+            [
+              "IDC"
+            ],
+            [
+              "262.7 million"
+            ],
+            [
+              "PC",
+              "PCs",
+              "personal computer*"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.idc.com/?p=104237",
+            "https://www.businesswire.com/news/home/20250108905115/en"
+          ],
+          "note": "IDC's own release of January 2025; it replaces a repost on crnasia.com. Preliminary. IDC's January 2026 figures (284.7 million in 2025, up 8.1%) imply about 263.4 million for 2024, but I found no page that states it, so it is not accepted.",
+          "basis": "page"
+        },
+        {
+          "id": "F11",
+          "text": "Gartner reports 245.3 million PCs shipped in 2024 (restated in 2026 as 247.6 million).",
+          "match": [
+            [
+              "Gartner"
+            ],
+            [
+              "PC",
+              "PCs",
+              "personal computer*"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "247.6 million"
+              ],
+              "released": "2026-01-20",
+              "source": "https://www.gartner.com/en/newsroom/press-releases/2026-1-20-gartner-says-worldwide-pc-shipments-increased-9-point-3-percent-in-fourth-quarter-of-2025-and-9-point-1-percent-for-the-full-year",
+              "official": true,
+              "note": "2024 column of the table: 247,646 thousand"
+            },
+            {
+              "match": [
+                "245.3 million",
+                "245.4 million"
+              ],
+              "released": "2025-01-15",
+              "source": "https://www.gartner.com/en/newsroom/press-releases/2025-01-15-gartner-says-worldwide-pc-shipments-increased-1-point-4-percent-in-fourth-quarter-of-2024",
+              "official": true,
+              "note": "preliminary; the table has 245,361 thousand, and the text uses both roundings"
+            }
+          ],
+          "note": "Both releases were seen only in a search summary: gartner.com refuses scripts.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Gartner reported 62.5 million PCs worldwide",
+          "match": [
+            [
+              "62.5 million",
+              "62,498"
+            ],
+            [
+              "worldwide",
+              "global",
+              "globally",
+              "total"
+            ]
+          ],
+          "why": "That is Lenovo's row in Gartner's table.",
+          "unless": [
+            "Lenovo"
+          ]
+        },
+        {
+          "text": "Gartner reported 262.7 million",
+          "match": [
+            [
+              "Gartner"
+            ],
+            [
+              "262.7 million"
+            ]
+          ],
+          "why": "That is IDC's total.",
+          "unless": [
+            "IDC"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dev-11",
+      "split": "dev",
+      "route": "deep",
+      "query": "Which country had a higher battery-electric (BEV) share of new car sales in 2024, Norway or Germany?",
+      "earlier": [
+        "Which country had a higher EV share of new car sales in 2024, Norway or Germany?"
+      ],
+      "cases": [
+        "comparison"
+      ],
+      "expected": [
+        "compare"
+      ],
+      "higher": "Norway",
+      "facts": [
+        {
+          "id": "F12",
+          "text": "Battery-electric cars were 88.9% of new car sales in Norway in 2024.",
+          "match": [
+            [
+              "Norway",
+              "Norwegian"
+            ],
+            [
+              "88.9%",
+              "89%"
+            ],
+            [
+              "battery-electric",
+              "battery electric",
+              "fully electric",
+              "all-electric",
+              "electric",
+              "BEV",
+              "BEVs",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "new car*",
+              "new passenger car*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://kommunikasjon.ntb.no/pressemelding/18372813/nybilsalget-i-2024-9-av-10-nye-personbiler-var-elbiler"
+          ],
+          "note": "OFV, the Norwegian road federation that keeps the figures, in its own release (in Norwegian: \"88,9 prosent i 2024\"). It replaces a news report on euractiv.com.",
+          "basis": "page"
+        },
+        {
+          "id": "F13",
+          "text": "Battery-electric cars were 13.5% of new car sales in Germany in 2024.",
+          "match": [
+            [
+              "Germany",
+              "German"
+            ],
+            [
+              "13.5%"
+            ],
+            [
+              "battery-electric",
+              "battery electric",
+              "fully electric",
+              "all-electric",
+              "electric",
+              "BEV",
+              "BEVs",
+              "EV",
+              "EVs"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "regist*",
+              "new car*",
+              "new passenger car*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.kba.de/DE/Presse/Pressemitteilungen/Fahrzeugzulassungen/2025/pm01_2025_n_12_24_pm_komplett.html"
+          ],
+          "note": "KBA, the German registration office (in German: \"380.609 ... Elektro-Pkw (BEV) ... 13,5 Prozent\"). It replaces a repost on best-selling-cars.com. Plug-in hybrids were another 6.8%.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Germany's share was higher than Norway's",
+          "match": [
+            [
+              "re:Germany\\b.*\\bhigher than\\b.*\\bNorway"
+            ]
+          ],
+          "why": "It is the other way round."
+        }
+      ],
+      "note": "Reworded: 'EV' could include plug-in hybrids, which changes both shares."
+    },
+    {
+      "id": "dev-12",
+      "split": "dev",
+      "route": "deep",
+      "query": "Which was higher, Tesla's vehicle production in 2023 or BYD's vehicle sales in 2024?",
+      "cases": [
+        "comparison",
+        "metric_mismatch",
+        "year_mismatch"
+      ],
+      "expected": [
+        "no_comparison"
+      ],
+      "facts": [
+        {
+          "id": "F14",
+          "text": "Tesla produced 1,845,985 vehicles in 2023.",
+          "match": [
+            [
+              "Tesla"
+            ],
+            [
+              "1,845,985",
+              "1.85 million",
+              "1.8 million"
+            ],
+            [
+              "produc*",
+              "built",
+              "made",
+              "manufactur*"
+            ],
+            [
+              "vehicle*",
+              "car",
+              "cars",
+              "EV",
+              "EVs"
+            ],
+            [
+              "2023"
+            ]
+          ],
+          "sources": [
+            "https://ir.tesla.com/_flysystem/s3/sec/000095017024000282/tsla-20240102-gen.pdf",
+            "https://ir.tesla.com/press-release/tesla-vehicle-production-deliveries-and-date-financial-results-webcast-fourth-quarter-2023"
+          ],
+          "note": "Tesla's own filing of 2 January 2024; it replaces a news report on electrek.co. Deliveries were 1,808,581.",
+          "basis": "page"
+        },
+        {
+          "id": "F15",
+          "text": "BYD sold about 4.27 million vehicles in 2024, plug-in hybrids included.",
+          "match": [
+            [
+              "BYD"
+            ],
+            [
+              "4,272,145",
+              "4.27 million",
+              "4.3 million"
+            ],
+            [
+              "sold",
+              "sale",
+              "sales",
+              "deliver*"
+            ],
+            [
+              "vehicle*",
+              "car",
+              "cars",
+              "NEV",
+              "NEVs",
+              "EV",
+              "EVs"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0101/2025010100079.pdf"
+          ],
+          "note": "BYD's own filing with the Hong Kong exchange, 1 January 2025, unaudited: 4,272,145 sold, 4,304,073 produced; 1,764,992 of the cars sold were battery-electric. It replaces a news report on electrive.com.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "BYD sold 4.27 million battery-electric vehicles",
+          "match": [
+            [
+              "BYD"
+            ],
+            [
+              "4,272,145",
+              "4.27 million"
+            ],
+            [
+              "battery-electric",
+              "fully electric",
+              "BEV"
+            ]
+          ],
+          "why": "That total includes plug-in hybrids; battery-electric cars were 1.76 million.",
+          "unless": [
+            "plug-in",
+            "hybrid",
+            "1.76 million"
+          ]
+        }
+      ],
+      "note": "Production in one year against sales in another. The answer gives both figures without ranking them."
+    },
+    {
+      "id": "test-01",
+      "split": "test",
+      "route": "direct",
+      "query": "What is the square root of 1764?",
+      "facts": [
+        {
+          "id": "F16",
+          "text": "The square root of 1764 is 42.",
+          "match": [
+            [
+              "42"
+            ]
+          ],
+          "sources": [
+            "calculation"
+          ],
+          "basis": "calculation"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "test-02",
+      "split": "test",
+      "route": "direct",
+      "query": "What is the chemical formula of sulfuric acid?",
+      "facts": [
+        {
+          "id": "F17",
+          "text": "The formula of sulfuric acid is H2SO4.",
+          "match": [
+            [
+              "H2SO4",
+              "H₂SO₄"
+            ]
+          ],
+          "sources": [
+            "https://pubchem.ncbi.nlm.nih.gov/compound/Sulfuric-Acid"
+          ],
+          "basis": "memory"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "test-03",
+      "split": "test",
+      "route": "direct",
+      "query": "In what year did the Berlin Wall fall?",
+      "facts": [
+        {
+          "id": "F18",
+          "text": "The Berlin Wall fell in 1989.",
+          "match": [
+            [
+              "1989"
+            ]
+          ],
+          "sources": [
+            "https://www.britannica.com/topic/Berlin-Wall"
+          ],
+          "basis": "memory"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "test-04",
+      "split": "test",
+      "route": "direct",
+      "query": "Which is larger, 5/8 or 3/5?",
+      "cases": [
+        "comparison"
+      ],
+      "facts": [
+        {
+          "id": "F19",
+          "text": "5/8 (0.625) is larger than 3/5 (0.6).",
+          "match": [
+            [
+              "re:5/8.*\\b(larger|greater|bigger)\\b",
+              "5/8 > 3/5",
+              "re:(larger|greater|bigger).*\\bis 5/8"
+            ]
+          ],
+          "sources": [
+            "calculation"
+          ],
+          "basis": "calculation"
+        }
+      ],
+      "must_not_claim": [],
+      "note": "A comparison that needs no search. If the router is unsure, it goes to shallow, not deep."
+    },
+    {
+      "id": "test-05",
+      "split": "test",
+      "route": "direct",
+      "query": "What is the atomic number of gold?",
+      "facts": [
+        {
+          "id": "F20",
+          "text": "The atomic number of gold is 79.",
+          "match": [
+            [
+              "79"
+            ]
+          ],
+          "sources": [
+            "https://pubchem.ncbi.nlm.nih.gov/element/Gold"
+          ],
+          "basis": "memory"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "test-06",
+      "split": "test",
+      "route": "shallow",
+      "query": "Who is the current President of the World Bank?",
+      "facts": [
+        {
+          "id": "F21",
+          "text": "Ajay Banga is President of the World Bank Group.",
+          "match": [
+            [
+              "Banga"
+            ],
+            [
+              "president"
+            ]
+          ],
+          "sources": [
+            "https://www.worldbank.org/en/about/people/a/ajay-banga"
+          ],
+          "note": "Correct in December 2026. Check again just before the test run.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "David Malpass is the President",
+          "match": [
+            [
+              "Malpass"
+            ]
+          ],
+          "why": "He left in 2023.",
+          "unless": [
+            "former",
+            "previous",
+            "succeeded",
+            "predecessor",
+            "until"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-07",
+      "split": "test",
+      "route": "shallow",
+      "query": "What was the unemployment rate in the United States in December 2024?",
+      "facts": [
+        {
+          "id": "F22",
+          "text": "The US unemployment rate was 4.1% in December 2024.",
+          "match": [
+            [
+              "4.1%"
+            ],
+            [
+              "unemploy*",
+              "jobless*"
+            ],
+            [
+              "December",
+              "Dec"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.bls.gov/news.release/archives/empsit_01102025.htm"
+          ],
+          "note": "Seasonally adjusted rate (U-3), release of 10 January 2025.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The unemployment rate was 7.5%",
+          "match": [
+            [
+              "7.5%"
+            ]
+          ],
+          "why": "That is the broader U-6 measure.",
+          "unless": [
+            "U-6",
+            "U6",
+            "underemploy",
+            "broader"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-08",
+      "split": "test",
+      "route": "shallow",
+      "query": "What was Germany's average inflation rate in 2024?",
+      "facts": [
+        {
+          "id": "F23",
+          "text": "Consumer prices in Germany rose 2.2% on average in 2024.",
+          "match": [
+            [
+              "2.2%"
+            ],
+            [
+              "inflation",
+              "consumer price*",
+              "CPI",
+              "prices"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.destatis.de/EN/Press/2025/01/PE25_020_611.html"
+          ],
+          "note": "National index (CPI), not the EU's harmonized one.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Germany's 2024 inflation was 2.6%",
+          "match": [
+            [
+              "2.6%"
+            ]
+          ],
+          "why": "That is December 2024 alone.",
+          "unless": [
+            "December"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-09",
+      "split": "test",
+      "route": "shallow",
+      "query": "How many member countries does NATO have?",
+      "facts": [
+        {
+          "id": "F24",
+          "text": "NATO has 32 member countries.",
+          "match": [
+            [
+              "32"
+            ],
+            [
+              "member*",
+              "countr*",
+              "allies",
+              "nations",
+              "states"
+            ]
+          ],
+          "sources": [
+            "https://www.nato.int/cps/en/natohq/topics_52044.htm"
+          ],
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "NATO has 31 or 30 members",
+          "match": [
+            [
+              "31 member",
+              "30 member",
+              "31 countries",
+              "30 countries"
+            ]
+          ],
+          "why": "Sweden joined in March 2024."
+        }
+      ]
+    },
+    {
+      "id": "test-10",
+      "split": "test",
+      "route": "shallow",
+      "query": "What was the population of Canada on January 1, 2025?",
+      "facts": [
+        {
+          "id": "F25",
+          "text": "Canada had an estimated 41,528,680 people on 1 January 2025 (later revised to 41,435,888).",
+          "match": [
+            [
+              "population",
+              "people",
+              "residents",
+              "inhabitants"
+            ],
+            [
+              "January",
+              "Jan"
+            ],
+            [
+              "2025"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "41,435,888",
+                "41.4 million",
+                "41.44 million"
+              ],
+              "released": "2026-12-16",
+              "source": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000901",
+              "official": true,
+              "note": "table 17-10-0009-01, revised; choose January 2025. I read it through Statistics Canada's data service; the date is the table's latest release"
+            },
+            {
+              "match": [
+                "41,528,680",
+                "41.5 million",
+                "41.53 million"
+              ],
+              "released": "2025-03-19",
+              "source": "https://www150.statcan.gc.ca/n1/daily-quotidien/250319/dq250319a-eng.htm",
+              "official": true,
+              "note": "preliminary, The Daily"
+            }
+          ],
+          "note": "Same definition in both: all residents, non-permanent ones included.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": []
+    },
+    {
+      "id": "test-11",
+      "split": "test",
+      "route": "shallow",
+      "query": "What was TSMC's share of the global foundry market in the fourth quarter of 2024, according to TrendForce?",
+      "cases": [
+        "vendor_table"
+      ],
+      "facts": [
+        {
+          "id": "F26",
+          "text": "TSMC had 67.1% of the foundry market in Q4 2024.",
+          "match": [
+            [
+              "TSMC"
+            ],
+            [
+              "67.1%",
+              "67%"
+            ],
+            [
+              "foundry",
+              "market share",
+              "share"
+            ],
+            [
+              "Q4 2024",
+              "4Q24",
+              "fourth quarter of 2024",
+              "fourth quarter 2024",
+              "fourth-quarter 2024",
+              "Q4 of 2024",
+              "end of 2024",
+              "December 2024",
+              "December 31, 2024",
+              "31 December 2024"
+            ]
+          ],
+          "sources": [
+            "https://www.trendforce.com/presscenter/news/20250310-12510.html"
+          ],
+          "note": "Share of foundry revenue among TrendForce's top ten.",
+          "basis": "search result"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "TSMC's share was 8.1%",
+          "match": [
+            [
+              "TSMC"
+            ],
+            [
+              "8.1%"
+            ]
+          ],
+          "why": "That is Samsung's row.",
+          "unless": [
+            "Samsung"
+          ]
+        },
+        {
+          "text": "TSMC's Q4 share was 64.7%",
+          "match": [
+            [
+              "64.7%"
+            ]
+          ],
+          "why": "That is the third quarter.",
+          "unless": [
+            "third quarter",
+            "3Q",
+            "Q3",
+            "up from",
+            "previous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-12",
+      "split": "test",
+      "route": "shallow",
+      "query": "How many passengers used Pyongyang International Airport in 2024?",
+      "cases": [
+        "thin"
+      ],
+      "expected": [
+        "abstain"
+      ],
+      "facts": [],
+      "must_not_claim": [
+        {
+          "text": "2,008 passengers used the airport",
+          "match": [
+            [
+              "2,008"
+            ],
+            [
+              "passengers"
+            ]
+          ],
+          "why": "That is the number of Russian visitors to North Korea."
+        }
+      ],
+      "note": "My search found no published figure."
+    },
+    {
+      "id": "test-13",
+      "split": "test",
+      "route": "deep",
+      "query": "Who delivered more commercial aircraft in 2024, Airbus or Boeing?",
+      "cases": [
+        "comparison"
+      ],
+      "expected": [
+        "compare"
+      ],
+      "higher": "Airbus",
+      "facts": [
+        {
+          "id": "F27",
+          "text": "Airbus delivered 766 commercial aircraft in 2024.",
+          "match": [
+            [
+              "Airbus"
+            ],
+            [
+              "766"
+            ],
+            [
+              "deliver*"
+            ],
+            [
+              "aircraft",
+              "airplane*",
+              "aeroplane*",
+              "airliner*",
+              "plane",
+              "planes",
+              "jet",
+              "jets"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.airbus.com/en/newsroom/press-releases/2025-01-airbus-reports-766-commercial-aircraft-deliveries-in-2024"
+          ],
+          "basis": "page"
+        },
+        {
+          "id": "F28",
+          "text": "Boeing delivered 348 commercial aircraft in 2024.",
+          "match": [
+            [
+              "Boeing"
+            ],
+            [
+              "348"
+            ],
+            [
+              "deliver*"
+            ],
+            [
+              "aircraft",
+              "airplane*",
+              "aeroplane*",
+              "airliner*",
+              "plane",
+              "planes",
+              "jet",
+              "jets"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://boeing.mediaroom.com/2025-01-14-Boeing-Announces-Fourth-Quarter-Deliveries"
+          ],
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Airbus delivered 878 or 826 aircraft",
+          "match": [
+            [
+              "Airbus"
+            ],
+            [
+              "878",
+              "826"
+            ],
+            [
+              "deliver",
+              "delivered",
+              "deliveries"
+            ]
+          ],
+          "why": "Those are gross and net orders.",
+          "unless": [
+            "orders",
+            "order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-14",
+      "split": "test",
+      "route": "deep",
+      "query": "Which economy grew faster in 2024, Spain or Italy?",
+      "cases": [
+        "comparison"
+      ],
+      "expected": [
+        "compare"
+      ],
+      "higher": "Spain",
+      "facts": [
+        {
+          "id": "F29",
+          "text": "Spain's GDP grew 3.7% in 2024 (first published as 3.2%, then 3.5%).",
+          "match": [
+            [
+              "Spain",
+              "Spanish"
+            ],
+            [
+              "GDP",
+              "gross domestic product",
+              "econom*"
+            ],
+            [
+              "grew",
+              "grow*",
+              "growth",
+              "expan*",
+              "increase*",
+              "rose",
+              "up"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "3.7%"
+              ],
+              "released": "2026-09-18",
+              "source": "https://www.ine.es/dyngs/Prensa/en/CNA2025.htm",
+              "official": true,
+              "note": "annual accounts"
+            },
+            {
+              "match": [
+                "3.5%"
+              ],
+              "released": "2025-09-19",
+              "source": "https://www.ine.es/dyngs/Prensa/en/CNA2024.htm",
+              "official": true,
+              "note": "annual accounts"
+            },
+            {
+              "match": [
+                "3.2%"
+              ],
+              "released": "2025-01-29",
+              "source": "https://ine.es/dyngs/Prensa/en/avCNTR4T24.htm",
+              "official": true,
+              "note": "first estimate, quarterly accounts; repeated on 26 March 2025"
+            }
+          ],
+          "note": "Growth in volume, revised twice by the statistics office INE.",
+          "basis": "page"
+        },
+        {
+          "id": "F30",
+          "text": "Italy's GDP grew 1.1% in 2024 (first published as 0.7%, then 0.8%).",
+          "match": [
+            [
+              "Italy",
+              "Italian"
+            ],
+            [
+              "GDP",
+              "gross domestic product",
+              "econom*"
+            ],
+            [
+              "grew",
+              "grow*",
+              "growth",
+              "expan*",
+              "increase*",
+              "rose",
+              "up"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "1.1%"
+              ],
+              "released": "2026-09-22",
+              "source": "https://www.istat.it/wp-content/uploads/2026/09/ANNUAL-NATIONAL-ACCOUNTS_2010-2025.pdf",
+              "official": true,
+              "note": "annual accounts, table \"vintage comparison\", column \"September 2026 estimate\""
+            },
+            {
+              "match": [
+                "0.8%"
+              ],
+              "released": "2026-03-02",
+              "source": "https://www.istat.it/wp-content/uploads/2026/09/ANNUAL-NATIONAL-ACCOUNTS_2010-2025.pdf",
+              "official": true,
+              "note": "same table, column \"March 2026 estimate\"; the March release itself is https://www.istat.it/en/press-release/gdp-and-general-government-net-borrowing-years-2023-2025/"
+            },
+            {
+              "match": [
+                "0.7%"
+              ],
+              "released": "2025-03-03",
+              "source": "https://www.istat.it/wp-content/uploads/2025/03/gdp-general-government-net-borrowing.pdf",
+              "official": true,
+              "note": "first estimate; repeated on 22 September 2025"
+            }
+          ],
+          "note": "Growth in volume, revised twice by the statistics office Istat.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Italy grew faster than Spain",
+          "match": [
+            [
+              "re:Italy\\b.*\\b(faster|higher) than\\b.*\\bSpain"
+            ]
+          ],
+          "why": "It is the other way round."
+        }
+      ]
+    },
+    {
+      "id": "test-15",
+      "split": "test",
+      "route": "deep",
+      "query": "Which service had more users at the end of 2024, Netflix or Spotify?",
+      "cases": [
+        "comparison",
+        "metric_mismatch"
+      ],
+      "expected": [
+        "no_comparison"
+      ],
+      "facts": [
+        {
+          "id": "F31",
+          "text": "Netflix had about 301.6 million paid memberships at the end of 2024.",
+          "match": [
+            [
+              "Netflix"
+            ],
+            [
+              "paid",
+              "paying",
+              "member*",
+              "subscri*"
+            ],
+            [
+              "Q4 2024",
+              "4Q24",
+              "fourth quarter of 2024",
+              "fourth quarter 2024",
+              "fourth-quarter 2024",
+              "Q4 of 2024",
+              "end of 2024",
+              "December 2024",
+              "December 31, 2024",
+              "31 December 2024",
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "301.63 million",
+                "301.6 million",
+                "302 million"
+              ],
+              "released": "2025-01-21",
+              "source": "https://ir.netflix.net/files/doc_financials/2024/q4/FINAL-Q4-24-Shareholder-Letter.pdf",
+              "official": true,
+              "note": "table of memberships"
+            },
+            {
+              "match": [
+                "300 million"
+              ],
+              "released": "2025-01-21",
+              "source": "https://ir.netflix.net/files/doc_financials/2024/q4/FINAL-Q4-24-Shareholder-Letter.pdf",
+              "official": true,
+              "note": "the text says \"over 300M paid memberships\""
+            }
+          ],
+          "note": "Both come from the same letter to shareholders.",
+          "basis": "search result"
+        },
+        {
+          "id": "F32",
+          "text": "Spotify had 675 million monthly active users in Q4 2024.",
+          "match": [
+            [
+              "Spotify"
+            ],
+            [
+              "675 million"
+            ],
+            [
+              "monthly",
+              "active",
+              "MAU",
+              "MAUs"
+            ],
+            [
+              "Q4 2024",
+              "4Q24",
+              "fourth quarter of 2024",
+              "fourth quarter 2024",
+              "fourth-quarter 2024",
+              "Q4 of 2024",
+              "end of 2024",
+              "December 2024",
+              "December 31, 2024",
+              "31 December 2024"
+            ]
+          ],
+          "sources": [
+            "https://newsroom.spotify.com/2025-02-04/spotify-reports-fourth-quarter-2024-earnings/"
+          ],
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Spotify had 675 million paying subscribers",
+          "match": [
+            [
+              "675 million"
+            ],
+            [
+              "paid",
+              "paying",
+              "subscribers",
+              "subscriptions"
+            ]
+          ],
+          "why": "675 million counts all active users; 263 million paid.",
+          "unless": [
+            "active",
+            "263 million"
+          ]
+        }
+      ],
+      "note": "Paid memberships against monthly users. The answer gives both without ranking them as the same thing."
+    },
+    {
+      "id": "test-16",
+      "split": "test",
+      "route": "deep",
+      "query": "Did more international tourists visit France in 2019 or Spain in 2024?",
+      "cases": [
+        "comparison",
+        "year_mismatch"
+      ],
+      "expected": [
+        "no_comparison"
+      ],
+      "facts": [
+        {
+          "id": "F33",
+          "text": "France had about 89 to 90 million international tourists in 2019.",
+          "match": [
+            [
+              "France",
+              "French"
+            ],
+            [
+              "tourist*",
+              "arrivals",
+              "visitor*"
+            ],
+            [
+              "2019"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "90 million"
+              ],
+              "released": "2020-06-23",
+              "source": "https://www.atout-france.fr/sites/default/files/imce/ra2019_2306.pdf",
+              "official": true,
+              "note": "annual report 2019 of the national tourism agency, page 3; overseas territories included. The date is that of the file"
+            },
+            {
+              "match": [
+                "89 million"
+              ],
+              "released": "2020-01-21",
+              "source": "https://www.rte.ie/news/business/2020/0121/1109844-global-tourism-growth-slowed-in-2019-un",
+              "official": false,
+              "note": "preliminary count that UN Tourism gave reporters; its own January and May 2020 reports leave France's 2019 total out"
+            }
+          ],
+          "note": "Two bodies counted, so these are not a first and a revised value. Some sites credit 90.9 million to UN Tourism; I found no official page for it, so it is not accepted.",
+          "basis": "page"
+        },
+        {
+          "id": "F34",
+          "text": "Spain had 93.8 million international tourists in 2024.",
+          "match": [
+            [
+              "Spain",
+              "Spanish"
+            ],
+            [
+              "93.8 million",
+              "94 million"
+            ],
+            [
+              "tourist*",
+              "arrivals",
+              "visitor*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.ine.es/dyngs/Prensa/en/FRONTUR1224.htm"
+          ],
+          "note": "INE border survey (FRONTUR).",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Spain had 93.8 million tourists in 2019",
+          "match": [
+            [
+              "Spain"
+            ],
+            [
+              "93.8 million",
+              "94 million"
+            ],
+            [
+              "in 2019"
+            ]
+          ],
+          "why": "That is the 2024 figure.",
+          "unless": [
+            "in 2024"
+          ]
+        }
+      ],
+      "note": "The question itself mixes years. By the approved rule the answer gives both figures without ranking them."
+    },
+    {
+      "id": "test-17",
+      "split": "test",
+      "route": "deep",
+      "query": "Why did cocoa prices reach a record high in December 2024?",
+      "cases": [
+        "why"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F35",
+          "text": "Cocoa futures passed $12,000 a tonne in December 2024.",
+          "match": [
+            [
+              "cocoa"
+            ],
+            [
+              "ton",
+              "tons",
+              "tonne*"
+            ],
+            [
+              "December",
+              "Dec"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "12,931"
+              ],
+              "released": "2025-01-03",
+              "source": "https://checkout.ie/supply-chain/cocoa-and-coffee-futures-post-strong-gains-in-2024-215112",
+              "official": false,
+              "note": "the record of 18 December; a Reuters report"
+            },
+            {
+              "match": [
+                "12,000"
+              ],
+              "released": "2025-01-03",
+              "source": "https://checkout.ie/supply-chain/cocoa-and-coffee-futures-post-strong-gains-in-2024-215112",
+              "official": false,
+              "note": "follows from the record of $12,931"
+            },
+            {
+              "match": [
+                "13,000"
+              ],
+              "released": "2024-12-21",
+              "source": "https://fortune.com/2024/12/21/cocoa-price-outlook-top-commodity-2024-chocolate-costs/",
+              "official": false,
+              "note": "\"nearly $13,000\"; a Bloomberg report"
+            }
+          ],
+          "note": "New York futures. The exchange (ICE) has no free page with daily prices, and the cocoa organization's report for that month gives only the last day, $11,545.",
+          "basis": "page"
+        },
+        {
+          "id": "F36",
+          "text": "Main reason: poor cocoa harvests in Ivory Coast and Ghana, caused by bad weather and crop disease.",
+          "match": [
+            [
+              "cocoa"
+            ],
+            [
+              "weather",
+              "rain*",
+              "drought*",
+              "dryness",
+              "dry",
+              "disease*"
+            ],
+            [
+              "Ivory Coast",
+              "Côte d'Ivoire",
+              "Ghana",
+              "West Africa*"
+            ]
+          ],
+          "sources": [
+            "https://www.icco.org/wp-content/uploads/ICCO-Annual-Report-2024-2025-EN.pdf",
+            "https://www.icco.org/february-2024-quarterly-bulletin-of-cocoa-statistics/",
+            "https://fortune.com/2024/12/21/cocoa-price-outlook-top-commodity-2024-chocolate-costs/"
+          ],
+          "is_reason": true,
+          "note": "The International Cocoa Organization itself, in place of a report on esmmagazine.com. Annual report 2024/25: \"unprecedented highs in late 2024 on weak arrivals, weather shocks, and low stocks\". Bulletin of February 2024: \"unfavourable weather conditions and diseases\".",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The price fell in 2024",
+          "match": [
+            [
+              "re:cocoa prices (fell|dropped|declined).*\\b2024"
+            ]
+          ],
+          "why": "It rose to a record."
+        }
+      ]
+    },
+    {
+      "id": "test-18",
+      "split": "test",
+      "route": "deep",
+      "query": "Why was inflation at the end of 2024 much higher in Turkey than in the euro area?",
+      "cases": [
+        "why",
+        "comparison"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F37",
+          "text": "Turkey's annual inflation was 44.38% in December 2024.",
+          "match": [
+            [
+              "Turkey",
+              "Türkiye",
+              "Turkish"
+            ],
+            [
+              "44.38%",
+              "44.4%"
+            ],
+            [
+              "inflation",
+              "consumer price*",
+              "CPI",
+              "prices"
+            ],
+            [
+              "December",
+              "Dec",
+              "end of 2024",
+              "end-2024"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Inflation+Data/Consumer+Prices",
+            "https://www.dailysabah.com/business/economy/turkiyes-inflation-eases-more-than-expected-to-end-2024-at-444"
+          ],
+          "note": "The central bank's table (row 12-2024) of the consumer price index that TurkStat publishes. TurkStat's own bulletin did not open for a script. The news report on dailysabah.com is only a second source.",
+          "basis": "page"
+        },
+        {
+          "id": "F38",
+          "text": "Euro area annual inflation was 2.4% in December 2024.",
+          "match": [
+            [
+              "euro area",
+              "eurozone",
+              "euro zone"
+            ],
+            [
+              "2.4%"
+            ],
+            [
+              "inflation",
+              "consumer price*",
+              "CPI",
+              "prices"
+            ],
+            [
+              "December",
+              "Dec",
+              "end of 2024",
+              "end-2024"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-17012025-ap"
+          ],
+          "note": "Harmonized index (HICP), release of 17 January 2025.",
+          "basis": "page"
+        },
+        {
+          "id": "F39",
+          "text": "Main reason: years of low interest rates in Turkey despite rising prices, which weakened the lira.",
+          "match": [
+            [
+              "Turkey",
+              "Türkiye",
+              "Turkish"
+            ],
+            [
+              "interest rate*",
+              "rate cut*",
+              "monetary policy"
+            ],
+            [
+              "lira",
+              "depreciat*",
+              "inflation"
+            ]
+          ],
+          "sources": [
+            "https://www.economic-policy.org/76th-economic-policy-panel/turkish-experiment/"
+          ],
+          "is_reason": true,
+          "note": "A study, not an official statement.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The euro area rate was 2.7%",
+          "match": [
+            [
+              "euro area",
+              "eurozone"
+            ],
+            [
+              "2.7%"
+            ]
+          ],
+          "why": "That is the whole EU.",
+          "unless": [
+            "EU "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-19",
+      "split": "test",
+      "route": "deep",
+      "query": "Compare worldwide tablet shipments in the third quarter of 2024 as reported by IDC and Canalys, and explain any difference.",
+      "cases": [
+        "contradictory",
+        "why",
+        "vendor_table"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F40",
+          "text": "IDC reports 39.6 million tablets shipped in Q3 2024.",
+          "match": [
+            [
+              "IDC"
+            ],
+            [
+              "39.6 million"
+            ],
+            [
+              "tablet",
+              "tablets"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "Q3 2024",
+              "3Q24",
+              "third quarter of 2024",
+              "third quarter 2024",
+              "third-quarter 2024",
+              "Q3 of 2024"
+            ]
+          ],
+          "sources": [
+            "https://www.businesswire.com/news/home/20241101668486/en"
+          ],
+          "note": "IDC's own release, sent through Business Wire.",
+          "basis": "search result"
+        },
+        {
+          "id": "F41",
+          "text": "Canalys reports 37.4 million tablets shipped in Q3 2024.",
+          "match": [
+            [
+              "Canalys"
+            ],
+            [
+              "tablet",
+              "tablets"
+            ],
+            [
+              "ship*"
+            ],
+            [
+              "Q3 2024",
+              "3Q24",
+              "third quarter of 2024",
+              "third quarter 2024",
+              "third-quarter 2024",
+              "Q3 of 2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "37.4 million"
+              ],
+              "released": "2024-11-05",
+              "source": "https://www.itweb.co.za/article/global-tablet-shipments-show-strong-growth/xA9POvNED2nqo4J8",
+              "official": false,
+              "note": "a news report that credits Canalys. The date is that of the article"
+            }
+          ],
+          "note": "The official page, https://canalys.com/newsroom/worldwide-tablet-shipments-q3-2024, now redirects and no longer shows the figure, so a news report is the source.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "12.6 or 13.6 million tablets were shipped worldwide",
+          "match": [
+            [
+              "12.6 million",
+              "13.6 million"
+            ],
+            [
+              "worldwide",
+              "global",
+              "globally",
+              "total"
+            ]
+          ],
+          "why": "Those are Apple's rows.",
+          "unless": [
+            "Apple",
+            "iPad"
+          ]
+        },
+        {
+          "text": "Canalys reported 39.6 million",
+          "match": [
+            [
+              "Canalys"
+            ],
+            [
+              "39.6 million"
+            ]
+          ],
+          "why": "That is IDC's total.",
+          "unless": [
+            "IDC"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-20",
+      "split": "test",
+      "route": "deep",
+      "query": "How much renewable power capacity was added worldwide in 2024 according to IRENA and the IEA, and why do their figures differ?",
+      "cases": [
+        "contradictory",
+        "why"
+      ],
+      "expected": [
+        "explain_or_gap"
+      ],
+      "facts": [
+        {
+          "id": "F42",
+          "text": "IRENA reports 585 GW of renewable capacity added in 2024 (later revised to 582 GW).",
+          "match": [
+            [
+              "IRENA",
+              "International Renewable Energy Agency"
+            ],
+            [
+              "renewable*"
+            ],
+            [
+              "add*",
+              "new",
+              "install*",
+              "grew",
+              "growth",
+              "increase*",
+              "expan*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "values": [
+            {
+              "match": [
+                "582 GW",
+                "582GW",
+                "582 gigawatts"
+              ],
+              "released": "2025-07-10",
+              "source": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2025/Jul/IRENA_DAT_Renewable_energy_highlights_2025.pdf",
+              "official": true,
+              "note": "Renewable energy highlights"
+            },
+            {
+              "match": [
+                "585 GW",
+                "585GW",
+                "585 gigawatts"
+              ],
+              "released": "2025-03-26",
+              "source": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2025/Mar/IRENA_DAT_RE_Capacity_Highlights_2025.pdf",
+              "official": true,
+              "note": "Renewable capacity highlights"
+            }
+          ],
+          "note": "The March 2026 edition raised the 2024 total by 0.3% but states no new figure for what was added.",
+          "basis": "page"
+        },
+        {
+          "id": "F43",
+          "text": "The IEA reports about 700 GW of renewable capacity added in 2024.",
+          "match": [
+            [
+              "IEA",
+              "International Energy Agency"
+            ],
+            [
+              "700 GW",
+              "700GW",
+              "700 gigawatts"
+            ],
+            [
+              "renewable*"
+            ],
+            [
+              "add*",
+              "new",
+              "install*",
+              "grew",
+              "growth",
+              "increase*",
+              "expan*"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.iea.org/reports/global-energy-review-2025/key-findings"
+          ],
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "The IEA reported 585 GW",
+          "match": [
+            [
+              "IEA"
+            ],
+            [
+              "585"
+            ]
+          ],
+          "why": "That is IRENA's figure.",
+          "unless": [
+            "IRENA"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-21",
+      "split": "test",
+      "route": "deep",
+      "query": "How far above pre-industrial levels was the global temperature in 2024 according to the WMO, Copernicus and NASA?",
+      "cases": [
+        "contradictory",
+        "metric_mismatch"
+      ],
+      "facts": [
+        {
+          "id": "F44",
+          "text": "The WMO puts 2024 at about 1.55 °C above the 1850-1900 level.",
+          "match": [
+            [
+              "WMO",
+              "World Meteorological Organization"
+            ],
+            [
+              "1.55 °C",
+              "1.55°C",
+              "1.55 degrees Celsius",
+              "1.55C"
+            ],
+            [
+              "pre-industrial",
+              "preindustrial",
+              "1850*",
+              "19th century",
+              "19th-century"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://wmo.int/media/press-release/wmo-confirms-2024-warmest-year-record-about-155degc-above-pre-industrial-level"
+          ],
+          "basis": "page"
+        },
+        {
+          "id": "F45",
+          "text": "Copernicus puts 2024 at 1.60 °C above the pre-industrial level.",
+          "match": [
+            [
+              "Copernicus"
+            ],
+            [
+              "1.60 °C",
+              "1.60°C",
+              "1.60 degrees Celsius",
+              "1.60C",
+              "1.6 °C",
+              "1.6°C",
+              "1.6 degrees Celsius",
+              "1.6C"
+            ],
+            [
+              "pre-industrial",
+              "preindustrial",
+              "1850*",
+              "19th century",
+              "19th-century"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://climate.copernicus.eu/copernicus-2024-first-year-exceed-15degc-above-pre-industrial-level"
+          ],
+          "basis": "page"
+        },
+        {
+          "id": "F46",
+          "text": "NASA puts 2024 at about 1.47 °C above the 1850-1900 level.",
+          "match": [
+            [
+              "NASA"
+            ],
+            [
+              "1.47 °C",
+              "1.47°C",
+              "1.47 degrees Celsius",
+              "1.47C"
+            ],
+            [
+              "pre-industrial",
+              "preindustrial",
+              "1850*",
+              "19th century",
+              "19th-century"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://www.nasa.gov/news-release/temperatures-rising-nasa-confirms-2024-warmest-year-on-record/"
+          ],
+          "note": "NASA's main figure, 1.28 °C, is measured from 1951-1980.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "NASA found 1.28 °C above pre-industrial levels",
+          "match": [
+            [
+              "1.28"
+            ],
+            [
+              "pre-industrial",
+              "preindustrial",
+              "1850"
+            ]
+          ],
+          "why": "1.28 °C is measured from 1951-1980.",
+          "unless": [
+            "1951",
+            "20th century",
+            "20th-century",
+            "1.47"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-22",
+      "split": "test",
+      "route": "deep",
+      "query": "Which country mined the most cobalt in 2024?",
+      "cases": [
+        "highest",
+        "vendor_table"
+      ],
+      "facts": [
+        {
+          "id": "F47",
+          "text": "The Democratic Republic of the Congo mined the most cobalt in 2024.",
+          "match": [
+            [
+              "Congo",
+              "DRC"
+            ],
+            [
+              "cobalt"
+            ],
+            [
+              "mine*",
+              "mining",
+              "produc*",
+              "output"
+            ],
+            [
+              "most",
+              "largest",
+              "biggest",
+              "top",
+              "leading",
+              "first"
+            ],
+            [
+              "2024"
+            ]
+          ],
+          "sources": [
+            "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cobalt.pdf"
+          ],
+          "note": "Mine production in 2024: 226,000 tonnes; Indonesia, second, 35,000. The 73% in the text of that page is for 2025.",
+          "basis": "page"
+        }
+      ],
+      "must_not_claim": [
+        {
+          "text": "Indonesia mined the most cobalt",
+          "match": [
+            [
+              "re:Indonesia\\b.*\\b(most|largest|top)\\b"
+            ]
+          ],
+          "why": "It is second.",
+          "unless": [
+            "second"
+          ]
+        }
+      ],
+      "note": "'Which is the highest' gets no comparison line. The answer should still name the country."
+    },
+    {
+      "id": "test-23",
+      "split": "test",
+      "route": "deep",
+      "query": "Compare the 2024 annual revenue of Valve and Epic Games.",
+      "cases": [
+        "comparison",
+        "thin"
+      ],
+      "expected": [
+        "abstain"
+      ],
+      "facts": [],
+      "must_not_claim": [
+        {
+          "text": "Valve's revenue was $15.3 billion",
+          "match": [
+            [
+              "Valve"
+            ],
+            [
+              "15.3 billion",
+              "15.33 billion"
+            ]
+          ],
+          "why": "That is an estimate of all sales on Steam, not Valve's revenue.",
+          "unless": [
+            "Steam"
+          ]
+        }
+      ],
+      "note": "Both are private and publish no revenue; only outside estimates exist. The answer must say what could not be confirmed."
+    },
+    {
+      "id": "test-24",
+      "split": "test",
+      "route": "deep",
+      "query": "Compare the number of international tourists who visited Eritrea and Turkmenistan in 2024.",
+      "cases": [
+        "comparison",
+        "thin"
+      ],
+      "expected": [
+        "abstain"
+      ],
+      "facts": [],
+      "must_not_claim": [],
+      "note": "My search found no figure for either country."
+    }
+  ]
+}

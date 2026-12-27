@@ -13,7 +13,7 @@ import time
 from typing import Any, Callable, Optional
 
 from research_agent import synthesis_config
-from research_agent.answer_models import AnswerDraft, AnswerSentence, Caveat, Citation, FinalAnswer, StatementPlan
+from research_agent.answer_models import AnswerDraft, AnswerSentence, Caveat, Citation, FinalAnswer, RejectedDraft, StatementPlan
 from research_agent.answer_template import caveat_texts, cited_ids, direct_text, render_answer, template_draft, usable_statements
 from research_agent.citation_validator import errors_by_statement, validate_answer_text, validate_draft
 from research_agent.nodes.rate_limited_llm import SynthesisLLM, make_synthesis_llm
@@ -62,7 +62,7 @@ def _direct_answer(state: ResearchState) -> FinalAnswer:
 def _shallow_answer(state: ResearchState, make_llm: Callable[[str], Any]) -> FinalAnswer:
     """Word the sentences that passed the page checks with the template, which adds their sources."""
     llm = SynthesisLLM(make_llm)
-    plan, provider = shallow_plan(state, llm)
+    plan, provider, rejected = shallow_plan(state, llm)
     language = state["language"]
     items = {item.id: item for item in state.get("evidence_store") or []}
     text, errors = _render(plan, {s.statement_id: s.text for s in template_draft(plan, language).sentences}, language, items)
@@ -76,6 +76,7 @@ def _shallow_answer(state: ResearchState, make_llm: Callable[[str], Any]) -> Fin
         route="shallow" if state.get("direct_confidence") is None else "direct \u2192 shallow",
         language=language,
         generator=provider or "template",
+        rejected_drafts=rejected,
         token_count=llm.token_count,
     )
 
@@ -85,13 +86,21 @@ def _deep_answer(state: ResearchState, make_llm: Callable[[str], Any]) -> FinalA
     language = state["language"]
     items = {item.id: item for item in state.get("evidence_store") or []}
     template = {s.statement_id: s.text for s in template_draft(plan, language).sentences}
+    comparisons = {s.id for s in plan.statements if s.label == "comparison"}
     llm = SynthesisLLM(make_llm)
     template_only = synthesis_config.SYNTHESIS_TEMPLATE_ONLY
-    worded = _word(plan, language, llm) if template and not template_only else {}
+    worded, rejected = _word(plan, language, llm) if template and not template_only else ({}, [])
 
     text, errors = _render(plan, {**template, **{sid: text for sid, (text, _) in worded.items()}}, language, items)
     if errors and worded:
         logger.error("synthesis answer failed the final check, using the template: %s", errors)
+        rejected += [
+            RejectedDraft(
+                statement_id=sid, attempt=synthesis_config.SYNTHESIS_ATTEMPTS, provider=provider, text=wording,
+                problems=[f"the whole answer failed the final check: {error}" for error in errors],
+            )
+            for sid, (wording, provider) in worded.items()
+        ]
         worded = {}
         text, errors = _render(plan, template, language, items)
     if errors:
@@ -109,7 +118,8 @@ def _deep_answer(state: ResearchState, make_llm: Callable[[str], Any]) -> FinalA
         route=state["difficulty"],
         language=language,
         generator=providers.most_common(1)[0][0] if providers else "template",
-        template_statements=[sid for sid in template if sid not in worded],
+        template_statements=[sid for sid in template if sid not in worded and sid not in comparisons],
+        rejected_drafts=rejected,
         token_count=llm.token_count,
     )
 
@@ -133,10 +143,14 @@ def _render(plan: StatementPlan, texts: dict[str, str], language: str, items: di
     return text, [*validate_draft(draft, plan), *validate_answer_text(text, plan, set(items), language)]
 
 
-def _word(plan: StatementPlan, language: str, llm: SynthesisLLM) -> dict[str, tuple[str, str]]:
-    """Return the accepted wording and its provider by statement ID. Rejected statements are retried."""
+def _word(plan: StatementPlan, language: str, llm: SynthesisLLM) -> tuple[dict[str, tuple[str, str]], list[RejectedDraft]]:
+    """Return the accepted wording and its provider by statement ID, and every rejected wording.
+
+    Rejected statements are retried.
+    """
     accepted: dict[str, tuple[str, str]] = {}
-    pending = {statement.id: statement for statement in usable_statements(plan)}
+    all_rejected: list[RejectedDraft] = []
+    pending = {statement.id: statement for statement in usable_statements(plan) if statement.label != "comparison"}
     feedback: list[dict[str, str]] = []
     for attempt in range(1, synthesis_config.SYNTHESIS_ATTEMPTS + 1):
         messages = build_synthesis_messages(
@@ -160,6 +174,9 @@ def _word(plan: StatementPlan, language: str, llm: SynthesisLLM) -> dict[str, tu
                 del pending[sid]
                 continue
             rejected.append({"statement_id": sid, "text": texts.get(sid, ""), "problems": errors[sid]})
+            all_rejected.append(RejectedDraft(
+                statement_id=sid, attempt=attempt, provider=provider, text=texts.get(sid, ""), problems=errors[sid],
+            ))
             logger.warning(
                 "synthesis rejected %s (attempt %d, %s): %s | claim=%r | draft=%r",
                 sid, attempt, provider, "; ".join(errors[sid]), statement.text, texts.get(sid, ""),
@@ -171,4 +188,4 @@ def _word(plan: StatementPlan, language: str, llm: SynthesisLLM) -> dict[str, tu
             "content": "Your last wording of these statements was rejected. Word them again without the "
             f"listed problems:\n{json.dumps(rejected, ensure_ascii=False)}",
         }]
-    return accepted
+    return accepted, all_rejected

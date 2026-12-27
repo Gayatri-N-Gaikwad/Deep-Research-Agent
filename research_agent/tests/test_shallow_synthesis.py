@@ -20,7 +20,7 @@ OLD = _item(3, "b.com", "In 2019, 2 million electric cars were sold.")
 JUNK = _item(4, "reddit.com", "I think 17 million electric cars were sold in 2024.")
 STORE = [IEA, BLOG, OLD]
 EXCEEDED = ("Electric car sales exceeded 17 million in 2024.", {"E1": "Electric car sales exceeded 17 million in 2024"})
-NO_ANSWER = "We could not find a checked answer to this question."
+NO_ANSWER = "We could not confirm an answer to this question."
 
 
 def _draft(*sentences):
@@ -97,7 +97,7 @@ def test_unsupported_sentences_are_retried_and_then_left_out(run, bad):
     answer, llms = run(_draft(bad), _draft(bad))
     assert len(llms["groq"].calls) == 2
     assert answer.text == NO_ANSWER and answer.citations == {} and answer.confidence == "low"
-    assert "We left out a claim because its cited page does not support it." in answer.caveats
+    assert "We left out a claim because we could not confirm it on its cited page." in answer.caveats
 
 
 def test_a_year_missing_from_the_page_is_refused_when_the_question_names_none(run):

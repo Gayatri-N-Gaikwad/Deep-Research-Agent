@@ -25,12 +25,12 @@ def _gap(reason, text, sub_query=SQ, question=LIVE):
 
 
 @pytest.mark.parametrize(("reason", "text", "expected"), [
-    ("missing_figure", "IEA", "We could not find the IEA's actual full-year figure for 2024."),
-    ("missing_figure", "Rho Motion", "We could not find Rho Motion's actual full-year figure for 2024."),
-    ("missing_figure", "automotive trackers", "We could not find automotive trackers' actual full-year figure for 2024."),
-    ("missing_organization", "IEA", "We could not find anything usable from the IEA."),
+    ("missing_figure", "IEA", "We could not confirm the IEA's actual full-year figure for 2024."),
+    ("missing_figure", "Rho Motion", "We could not confirm Rho Motion's actual full-year figure for 2024."),
+    ("missing_figure", "automotive trackers", "We could not confirm automotive trackers' actual full-year figure for 2024."),
+    ("missing_organization", "IEA", "We could not confirm anything from the IEA."),
     ("forecast_only", "2024", "We could not confirm an actual figure for 2024."),
-    ("unanswered_part", LIVE, "We could not find a checked explanation for the difference."),
+    ("unanswered_part", LIVE, "We could not confirm an explanation for the difference."),
     ("uncovered", SQ, "We could not answer the part about Rho Motion."),
     ("all_withheld", SQ, "We could not confirm an answer to the part about Rho Motion."),
     ("nothing_researched", LIVE, "We could not complete any research for this question."),
@@ -49,7 +49,7 @@ def test_only_names_from_the_users_question_are_used():
 
 def test_a_question_about_reasons_other_than_a_difference():
     question = "Why did EV sales fall in Germany in 2024?"
-    assert _gap("unanswered_part", question, question=question) == "We could not find a checked explanation of the reasons."
+    assert _gap("unanswered_part", question, question=question) == "We could not confirm an explanation of the reasons."
 
 
 def test_equal_gap_lines_are_shown_once():
@@ -65,19 +65,19 @@ def _withheld(support, *claims, question=LIVE):
 
 def test_withheld_claims_name_only_the_organization_that_is_not_credited():
     assert _withheld({"IEA": "misattributed"}, "The IEA counted 17 million sales in 2024") == [
-        "We left out a claim about the IEA because its source does not clearly credit the IEA."
+        "We left out a claim about the IEA because we could not confirm that it comes from the IEA."
     ]
     assert _withheld({"IEA": "primary", "Gartner": "misattributed"}, "The IEA and Gartner counted 17 million in 2024") == [
-        "We left out a claim because its source does not clearly credit the organization it names."
+        "We left out a claim because we could not confirm that it comes from the organization it names."
     ]
 
 
 def test_every_withheld_claim_is_counted():
     assert _withheld({}, "Sales reached 99 million in 2024") == [
-        "We left out a claim because its figure does not appear in the cited source."
+        "We left out a claim because we could not confirm its figure in the cited source."
     ]
     assert _withheld({}, "Sales reached 99 million in 2024", "Sales reached 98 million in 2024") == [
-        "We left out 2 claims because their figures do not appear in the cited sources."
+        "We left out 2 claims because we could not confirm their figures in the cited sources."
     ]
 
 

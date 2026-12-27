@@ -9,9 +9,11 @@ import re
 from typing import Collection
 
 from research_agent.answer_models import AnswerDraft, Statement, StatementPlan
-from research_agent.answer_template import cited_ids, gap_lines, usable_statements
+from research_agent.answer_template import cited_ids, comparison_texts, gap_lines, usable_statements
 from research_agent.data_basis import split_sentences
 from research_agent.direction_check import direction_errors
+from research_agent.electric_wording import electric_kind
+from research_agent.explanation_quotes import gives_reason_text, names_giving_reason
 from research_agent.figures import missing_figures
 from research_agent.indic_text import fold
 from research_agent.organization_config import (
@@ -59,6 +61,8 @@ def errors_by_statement(draft: AnswerDraft, plan: StatementPlan) -> dict[str, li
 def _sentence_errors(text: str, statement: Statement, known_names: set[str]) -> list[str]:
     if not text.strip():
         return ["the text is empty"]
+    if statement.label == "comparison":
+        return [] if text in comparison_texts(statement) else ["code writes the comparison; remove it"]
     is_conflict = statement.label == "conflict"
     sources = [*statement.sources, *statement.opposing_sources]
     allowed = "\n".join([statement.text, *(statement.passages.values() if is_conflict else ())])
@@ -78,6 +82,9 @@ def _sentence_errors(text: str, statement: Statement, known_names: set[str]) -> 
     errors.extend(f"the year {y} is not in the statement" for y in sorted(stated_years(bare) - stated_years(allowed)))
     errors.extend(f"leaves out {y}" for y in sorted(stated_years(statement.text) - stated_years(text)))
 
+    if not is_conflict and (electric_kind(text) == "battery") != (electric_kind(statement.text) == "battery"):
+        errors.append("keep 'electric' exactly as specific as the statement has it, such as 'battery-electric'")
+
     opposing = "\n".join(statement.passages[eid] for eid in statement.contradicting_ids) if is_conflict else None
     errors.extend(direction_errors(bare, _without_sources(statement.text, sources), opposing))
 
@@ -93,6 +100,13 @@ def _sentence_errors(text: str, statement: Statement, known_names: set[str]) -> 
     errors.extend(
         f"leaves out {name}" for name in _names(statement.text, known_names) if not _has_name(name, words)
     )
+
+    if gives_reason_text(statement.text):
+        errors.extend(
+            f"{name} did not give this reason; do not write that it says so" for name in names_giving_reason(text)
+            if name not in names_giving_reason(statement.text)
+            and not any(name.casefold() == source.casefold() or is_own_site(name, source) for source in sources)
+        )
 
     if is_conflict and not statement.contradicting_ids:
         errors.extend(f"name the source {s}" for s in sources if not text_names_source(text, s))

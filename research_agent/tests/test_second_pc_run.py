@@ -12,7 +12,7 @@ from research_agent.tests.live_replay import PC_SECOND, load_run, replay_run, ve
 
 QUESTION = "Compare global PC shipments in 2024 as reported by IDC and Gartner, and explain any difference."
 METHOD = "methodology differences between IDC and Gartner personal computer shipment tracking"
-EXPLANATION_GAP = "We could not find a checked explanation for the difference."
+EXPLANATION_GAP = "We could not confirm an explanation for the difference."
 PART_GAP = "We could not answer the part about IDC and Gartner."
 
 

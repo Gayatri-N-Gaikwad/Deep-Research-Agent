@@ -1,0 +1,578 @@
+{
+ "split": "dev",
+ "notes": "Live run of 2026-12-26 23:21, routed deep by G2. Plan, searches and verifier responses are the saved originals; the evidence list was rebuilt offline from them and gives the saved shown and pinned IDs in both rounds.",
+ "raw_query": "Which country had a higher EV share of new car sales in 2024, Norway or Germany?",
+ "sub_queries": [
+  "Norway electric vehicle share of new car sales 2024 statistics",
+  "Germany electric vehicle share of new car sales 2024 statistics",
+  "comparative EV market share Norway versus Germany 2024"
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "url": "https://fortune.com/europe/2025/01/21/plunging-german-ev-sales-europe-electric-vehicles-2024",
+   "domain": "fortune.com",
+   "title": "Plunging German EV sales hampered Europe's shift to electric vehicles in 2024 | Fortune",
+   "content": "According to ACEA data, overall car sales edged 0.9 percent higher in Europe — including Britain, Iceland, Norway and Switzerland, to just shy of 13 million.\n\n“Battery-electric cars remained the third-most-popular choice for buyers in 2024,” the ACEA said in its monthly report on sales figures. [...] EV sales plunged by 27.4 percent in Germany last year as government incentives ended at the end of 2023.\n\nBut they jumped by 21.4 percent in Britain last year to make it Europe’s top EV market by volume, with just under 382,000 sold last year, thanks in part to sales targets on automakers.\n\nNorway continued to have the highest EV market share, accounting for nearly nine out of 10 new vehicles sold last year, ahead of a ban on sales of ICE vehicles entered into force in 2025.",
+   "matched_sub_queries": [
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 0,
+   "rank": 1
+  },
+  {
+   "id": "E2",
+   "url": "https://www.best-selling-cars.com/germany/2024-full-year-germany-best-selling-electric-cars-by-brand-and-model",
+   "domain": "best-selling-cars.com",
+   "title": "2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model - Car Sales Statistics",
+   "content": "# 2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model\n2024 (January to December 2024): Battery-electric car sales in Germany contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023. Volkswagen was again the largest electric car brand in Germany in 2024 but BMW sold more electric cars than Tesla. The Tesla Model Y was Germany’s favorite battery-electric car but volumes were sharply down. [...] \n## New Electric Car Sales in Germany in 2024 (Full Year)\n|  |  |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| – | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 |\n| Total German Car Market | 2,817,331 | 2,844,609 | 2,651,357 | 2,622,132 | 2,917,678 | 3,607,258 | 3,435,778 |\n| All Electric Cars Sold | 380,609 | 524,219 | 470,559 | 355,961 | 194,163 | 63,281 | 36,062 |\n| % Share Electric Cars | 13.5% | 18.4% | 17.7% | 13.6% | 6.65% | 1.75% | 1.05% | [...] \nIn 2024, new battery-electric passenger vehicle registrations in Germany contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023 and 17.7% in 2022.\n\nElectric car sales were at the lowest volume in Germany since 2021 while BEV sales had the lowest market share of new passenger vehicle registrations since 2020.",
+   "matched_sub_queries": [
+    "Germany electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 2
+  },
+  {
+   "id": "E3",
+   "url": "https://gtaic.ai/market-reports/norway-ev-import-market-2024",
+   "domain": "gtaic.ai",
+   "title": "Norway’s EV Import Market in 2024: Trends, Top Exporters & Electrification Insights",
+   "content": "# Norway’s EV Import Market in 2024: A Global Benchmark in Electrification and Trade Potential\n## 4. Top EV Exporters to Norway: Country Rankings and Market Dynamics\nThe top EV exporters to Norway in 2024 include:\n| Rank | Country | Import Value (USD) | Market Share (%) |\n|---|---|---|---|\n| 1 | Germany | USD 2.18 billion | 45.48% |\n| 2 | China | USD 1.03 billion | 21.39% |\n| 3 | Japan | USD 581.1 million | 12.1% |\n| 4 | Czechia | USD 305.8 million | 6.37% |\n| 5 | South Korea | USD 160.5 million | 3.34% | [...] \nThese five nations account for over 97.9% of Norway’s total EV import value. Germany retained its leadership with brands like Volkswagen and BMW, while China and Japan posted the highest growth rates—gaining ground through competitive pricing and expanding model portfolios.\n\nIn terms of volume growth, Sweden, Belgium, and Switzerland emerged as new players, with Sweden increasing its EV export volume to Norway by nearly 400% year-over-year. [...] \n## 9. Key Takeaways\n✔️ The Norway EV import market now constitutes over 90% of all car imports  \n✔️ Market value stood at USD 4.8B, with 245.6 Ktons imported in 2024  \n✔️ Germany, China, and Japan dominate the landscape, with 80% share  \n✔️ Norway’s EV pricing trends remain globally competitive  \n✔️ Though Norway EV production capacity is low, innovation in battery tech is growing  \n✔️ A rebound in H2 2024 points to renewed growth into 2025",
+   "matched_sub_queries": [
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 0,
+   "rank": 3
+  },
+  {
+   "id": "E4",
+   "url": "https://www.electrive.com/2025/01/02/norway-achieves-89-per-cent-ev-share-in-2024",
+   "domain": "electrive.com",
+   "title": "Norway achieves 89 per cent EV share in 2024 - electrive.com",
+   "content": "# Norway achieves 89 per cent EV share in 2024\nThe VW ID.4 only missed out on the podium by seven vehicles, with 7,222 new registrations, the German electric SUV in fourth place, followed by the Toyota bZ4X (6,007), Skoda Enyaq (4,610), Nissan Ariya (3,772) and VW ID.3 (3,634), which are all purely electrically powered models. The Toyota Yaris is the only hybrid model to make the top ten with 3,523 new registrations, just ahead of the Audi Q4 e-tron (3,449). That also means that three MEB SUVs from the Volkswagen Group are in the top ten. [...] If one adds the registrations of the ID.4, Enyaq and Q4 e-tron, demand is almost as high as for the Model Y at 15,281 units.\n\nWith its wider range of models, the VW Group can even overtake Tesla with 27,557 new registrations – but only from a Group perspective. In the brand ranking, Tesla is ahead with 24,259 sales in Norway, ahead of the VW brand with 14,000 new registrations. [...] Let’s take a quick look at the other German brands: BMW lands in 5th place with 6,952 sales, Audi in 8th place with 5,501 units. Mercedes just missed out on the top ten in eleventh place with 4,021 new cars; Porsche almost tripled its 2023 result and landed in 18th place with 1,523 new registrations. Chinese manufacturers are slowly gaining relevance in Norway: MG, BYD and Xpeng all surpassed their 2023 results and, in the case of MG, even broke into the top ten for the first time.",
+   "matched_sub_queries": [
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 0,
+   "rank": 4
+  },
+  {
+   "id": "E5",
+   "url": "https://www.portal.hr/en/novosti/trisedma/89339-u-norveskoj-gotovo-svi-novi-automobili-prodani-2024-bili-su-potpuno-elektricni",
+   "domain": "portal.hr",
+   "title": "In Norway, almost all new cars sold in 2024 were fully electric",
+   "content": "# In Norway, almost all new cars sold in 2024 were fully electric\n:   Hina\n\nNine out of ten new cars sold in Norway last year were fully electric, registration data showed on Thursday, helping the country meet its goal of adding only electric cars to the road by 2025.\n\nFully electric vehicles accounted for 88,9 percent of new car sales in 2024, according to data from the Norwegian Road Association (OFV). [...] \"We only need another 10 percent to reach the goal for 2025,\" the OFV announced in a statement.\n\nTEXT CONTINUES BELOW ADVERTISEMENT\n\nOf the 128.691 newly registered cars last year, 114.400 were electric, the highest share of any major car market and up from 82 percent in 2023.\n\nDespite being a major oil and gas producer, Norway aims for all new cars sold to be \"zero emissions\" starting in 2025, 10 years ahead of the target of the European Union, of which Norway is not a member.",
+   "matched_sub_queries": [
+    "Norway electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 5
+  },
+  {
+   "id": "E6",
+   "url": "https://www.bignewsnetwork.com/news/274907564/evs-dominate-norway-039-s-new-car-market-in-2024",
+   "domain": "bignewsnetwork.com",
+   "title": "EVs dominate Norway's new car market in 2024",
+   "content": "# EVs dominate Norway's new car market in 2024\nAccording to statistics released by the Norwegian Road Federation (OFV) on Thursday, electric vehicles accounted for 88.9 percent of new car sales, a significant increase from 82.4 percent in 2023.\n\nOSLO, Jan. 2 (Xinhua) -- Nine out of ten new passenger cars sold in Norway in 2024 were electric, marking another milestone in the country's transition toward zero-emission vehicles.",
+   "matched_sub_queries": [
+    "Norway electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 6
+  },
+  {
+   "id": "E7",
+   "url": "https://www.linkedin.com/posts/bh-freelance-photographer_evs-account-for-9-out-of-10-new-passenger-activity-7286378320680607744-7TeR",
+   "domain": "linkedin.com",
+   "title": "EVs account for 9 out of 10 new passenger car sales in Norway in 2024 | Bill H.",
+   "content": "Even though new car sales in #Norway barely topped the numbers seen in 2023, electric vehicles (#EVs) nevertheless continued to dominate, accounting for 89 per cent of all new passenger car sales throughout 2024. New figures published earlier this month by the Opplysningsrådet for veitrafikken (#OFV), Norway’s Road Traffic Information Council, revealed that sales of new passenger vehicles in 2024 hit 128,691, only 1.4 per cent up on 2023. [...] Of these, however, 114,400 were #electriccars, or around 88.9 per cent, up from 82.4 per cent in 2023. Its important to note that these numbers are for fully electric vehicles, with hybrid and plug-in hybrids reported separately with 5.3 per cent and 2.7 per cent of all new passenger car sales in Norway for 2024. Combining all electrified vehicles, then, works out to 96.9 per cent of all new car sales. [...] Unsurprisingly, American EV darling #Tesla remained the most favoured car brand, with its Model Y selling 16,858 units in 2024, accounting for 13.1 per cent. This was followed by the Tesla Model 3, the #Volvo EX30, #Volkswagen ID.4, and #Toyota bZ4X. Tesla therefore remained the leading brand in Norway, with a total of 24,259 models sold in 2024, accounting for 18.9 per cent of all new passenger cars sold.",
+   "matched_sub_queries": [
+    "Norway electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 7
+  },
+  {
+   "id": "E8",
+   "url": "https://anystat.ai/stats/316/countries-by-electric-vehicle-market-share-2024",
+   "domain": "anystat.ai",
+   "title": "Countries by Electric Vehicle New Car Market Share 2024 · ANYSTAT",
+   "content": "# Countries by Electric Vehicle New Car Market Share 2024\n## Key Findings\nNorwayleads in\n\nBEV + PHEV Share of New Car Sales (%)with\n\n92in 2024.\n\nBEV + PHEV Share of New Car Sales (%)in 2024:\n\n51.88· median:\n\n49.\n\nNorwayis\n\n4.6×larger than\n\nGermany.\n\n## About This Dataset\n\nCountries by Electric Vehicle New Car Market Share 2024 [...] Norway leads this selection at 92%, followed by Sweden at 58% and Denmark at 56%. Norway’s lead over Sweden is 34 percentage points. Finland is at 50%, while China and the Netherlands are tied at 48%. Iceland records 43% and Germany 20%. Four of the eight countries have electric shares of at least 50%. These shares include plug-in hybrids, so they should not be presented as battery-electric-only adoption. The Norway–Germany difference is 72 percentage points.",
+   "matched_sub_queries": [
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 0,
+   "rank": 8
+  },
+  {
+   "id": "E9",
+   "url": "https://www.best-selling-cars.com/germany/2024-full-year-germany-car-market-overview-and-analysis",
+   "domain": "best-selling-cars.com",
+   "title": "2024 (Full Year) Germany: Car Market Overview and Analysis - Car Sales Statistics",
+   "content": "In full year 2024, the German new car market contracted by 1% to 2.8 million new passenger vehicle registrations in Germany with battery electric car sales sharply down.\n\nIn full year 2024, the German new car market contracted by 1% to 2.8 million new passenger vehicle registrations in Germany with battery electric car sales sharply down.\n\nNew passenger vehicle registrations in Germany in 2024 were 1% lower than in 2023 with only 2,817,331 cars sold. [...] \n# German Passenger Car Market in 2024 (Full Year)\nIn 2024, the popularity of petrol-engined cars increased — largely due to the cancelation of subsidies for plug-in hybrids and electric cars — with sales up 1.4% and a market share of 35.2% compared to 34.3% in 2023. Diesel sales were only 0.7% lower allowing the market share to increase to 17.2% [...] The sales of battery-electric cars in Germany in 2024 were sharply down. BEV sales contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023 and 17.7% in 2022. The UK overtook Germany as the largest market for battery-electric cars in Europe in 2024, if only by 1361 cars.",
+   "matched_sub_queries": [
+    "Germany electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 9
+  },
+  {
+   "id": "E10",
+   "url": "https://tadviser.com/index.php/Article:Electric_vehicles_(German_market)",
+   "domain": "tadviser.com",
+   "title": "Electric vehicles (German market)",
+   "content": "# 2024\n## Electric vehicle sales down 27.4% to 380,609\n### The share of Chinese electric vehicles - 4% of the sold 578 thousand units\n\nIn 2024, 380,609 new all-electric passenger cars were sold in Germany. This is 27.4% less than the previous year. Such data in early January 2024 was published by the German Federal Administration of Road Transport (KVA). [...] According to the results of 2024, the share of electric vehicles amounted to 13.5% in the total volume of new passenger cars sold in the country.\n\nAt the same time, sales of hybrids in Germany rose by 12.7% to 947,398 units. This is 33.6% of the total volume of all new cars sold. Including sales of hybrids with the ability to charge from the electric network on an annualized basis increased by 9.2% with a final result of 191,905 units: this corresponds to a share of 6.8%. [...] Petrol-powered cars remain the most common in Germany, with 991,948 such vehicles sold in 2024 (plus 1.4% year-on-year), with their share at 35.2%. Sales of diesel cars decreased by 0.7% - to 483,261 units, which is 17.2% of the total mass of sales. In addition, 13,711 cars were sold (plus 4.3% year-on-year) running on gas: their share is estimated at 0.5%.",
+   "matched_sub_queries": [
+    "Germany electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 10
+  },
+  {
+   "id": "E11",
+   "url": "https://techxplore.com/news/2025-01-ev-sales-europe-stable-car.html",
+   "domain": "techxplore.com",
+   "title": "EV sales slip in Europe in 2024 in overall stable car market",
+   "content": "# EV sales slip in Europe in 2024 in overall stable car market\nIn 2024, electric vehicle (EV) sales in Europe decreased by 1.3% to 1.99 million units, marking a stall in growth amid a stable overall car market. EVs accounted for 13.6% of total car sales, down from 14.6% in 2023. While EV sales in Germany dropped significantly due to the end of government incentives, the UK saw a 21.4% increase, becoming the largest EV market by volume. Norway maintained the highest EV market share, driven by high taxes on internal combustion engine vehicles.",
+   "matched_sub_queries": [
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 0,
+   "rank": 11
+  },
+  {
+   "id": "E12",
+   "url": "https://www.euractiv.com/news/in-norway-nearly-all-new-cars-sold-in-2024-were-fully-electric",
+   "domain": "euractiv.com",
+   "title": "In Norway, nearly all new cars sold in 2024 were fully electric | Rapporteur",
+   "content": "# In Norway, nearly all new cars sold in 2024 were fully electric\nFully electric cars account for more than 28% of all cars driven in the Nordic country as of December, according to Public Road Administration data.\n\nNine out of ten new cars sold in Norway last year were powered by battery only, registration data showed on Thursday (2 January), placing the country within reach of its target of only adding cars that are electric on the road by 2025. [...] Fully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed.\n\nTop-selling brands were Tesla, followed by Volkswagen and Toyota. Chinese EVs now account for almost 10% of new car sales.\n\n“Norway will be the first country in the world to pretty much erase petrol and diesel engine cars from the new car market,” said Christina Bu, head of the Norwegian EV association.",
+   "matched_sub_queries": [
+    "Norway electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 12
+  },
+  {
+   "id": "E13",
+   "url": "https://www.best-selling-cars.com?p=11797",
+   "domain": "best-selling-cars.com",
+   "title": "2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model - Car Sales Statistics",
+   "content": "# New Electric Car Sales in Germany in 2024 (Full Year)\n|  |  |  |  |  |  |  |  |\n|---|---|---|---|---|---|---|---|\n| – | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 |\n| Total German Car Market | 2,817,331 | 2,844,609 | 2,651,357 | 2,622,132 | 2,917,678 | 3,607,258 | 3,435,778 |\n| All Electric Cars Sold | 380,609 | 524,219 | 470,559 | 355,961 | 194,163 | 63,281 | 36,062 |\n| % Share Electric Cars | 13.5% | 18.4% | 17.7% | 13.6% | 6.65% | 1.75% | 1.05% | [...] \n# Best-Selling Electric Car Models in Germany in 2024\nThe 20 best-selling electric car models in Germany in the full-year 2024 according to the KBA were:\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| BRAND | MODEL | BEV SALES 2024 | % MS | TOTAL SALES 2024 |  |\n| TOTAL MARKET | – | 380,609 | 100.0 | 2,817,331 |  |\n| 1 | TESLA | MODEL Y | 29,896 | 79.6 | 29,896 |\n| 2 | SKODA | ENYAQ | 25,262 | 99.8 | 25,263 |\n| 3 | VW | ID.4, ID.5 | 21,611 | 34.8 | 21,611 |",
+   "matched_sub_queries": [
+    "Germany electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 13
+  },
+  {
+   "id": "E14",
+   "url": "https://www.rfi.fr/en/international-news/20250106-lost-year-germany-electric-car-sales-go-into-reverse",
+   "domain": "rfi.fr",
+   "title": "'Lost year': Germany electric car sales go into reverse",
+   "content": "# 'Lost year': Germany electric car sales go into reverse\nBerlin (AFP) – Sales of new electric vehicles in Germany plunged last year, official figures showed Monday, as a slow switch to battery-powered cars deepened the woes of the country's flagship auto industry.\n\nIssued on:\n\nJust 380,609 EVs were registered in 2024 in Europe's largest auto market, 27.4 percent fewer than in the previous year, the KBA federal transport authority said. [...] \n## Industry struggles\nA BYD SEAL car by Chinese car manufacturer BYD is on display at Germany's Essen Motor Show on December 4, 2024\n\nThe overall slump in electric car sales in Germany saw battery-powered vehicles lose market share relative to traditional combustion engines and hybrid cars.\n\nElectric cars made up 13.5 percent of sales in 2024, down from 18.4 percent in the previous year.",
+   "matched_sub_queries": [
+    "Germany electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 14
+  },
+  {
+   "id": "E15",
+   "url": "https://www.business-standard.com/industry/auto/in-norway-nine-out-of-ten-new-cars-sold-in-2024-were-fully-electric-125010200634_1.html",
+   "domain": "business-standard.com",
+   "title": "In Norway, nine out of ten new cars sold in 2024 were fully electric | Auto - Business Standard",
+   "content": "# In Norway, nine out of ten new cars sold in 2024 were fully electric\n## Fully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed\n\nTesla Model S\n\nTop-selling brands were Tesla, followed by Volkswagen and Toyota\n\nReutersOSLO [...] \n\n#### Listen to This Article\n\nNine out of ten new cars sold in Norway last year were powered by battery only, registration data showed on Thursday, placing the country within reach of its target of only adding cars that are electric on the road by 2025. \n\nFully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed. Top-selling brands were Tesla, followed by Volkswagen and Toyota.",
+   "matched_sub_queries": [
+    "Norway electric vehicle share of new car sales 2024 statistics"
+   ],
+   "batch_index": 0,
+   "rank": 15
+  },
+  {
+   "id": "E16",
+   "url": "https://www.rinnovabili.net/business/mobility-transportation-business/norways-e-mobility-9-out-of-10-cars-sold-are-electric-in-2024",
+   "domain": "rinnovabili.net",
+   "title": "Norway’s E-Mobility: 9 Out of 10 Cars Sold Are Electric in 2024",
+   "content": "In Norway, the share of electric vehicles (EVs) among new car registrations increased from 82.4% in 2023 to an impressive 88.9% in 2024.\n\nNorway’s E-Mobility: 9 Out of 10 Cars Sold Are Electric in 2024 [...] \n# A Record-Breaking Year for E-Mobility in Norway\nThis remarkable trend stands out even more when compared to the broader European market, where new car registrations remained stable or even declined in key countries like France (-3.7%), Germany (-0.4%), and Italy (-0.2%). [...] \n## A Unique Success Story Driven by Government Support\nThese measures have paid off handsomely, with electric vehicles surpassing internal combustion engines in new car registrations as early as 2017. That same year, Norway set an ambitious goal: to sell only zero-emission vehicles by 2025.\n\nWhile the target hasn’t been fully achieved yet, Norway is closer than ever. In 2024, EVs accounted for 88.9% of all newly registered cars, totaling 114,400 fully electric vehicles out of 128,691. Including hybrids, the figure climbs above 96%.\n\nOFV",
+   "matched_sub_queries": [
+    "2024 percentage of new car registrations that are electric in Norway and Germany",
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 1,
+   "rank": 1
+  },
+  {
+   "id": "E17",
+   "url": "https://www.pveurope.eu/e-mobility/nordics-e-car-boom-norway",
+   "domain": "pveurope.eu",
+   "title": "Nordics - E-car boom in Norway",
+   "content": "While sales of electric cars are currently rather sluggish in Germany, the picture is different in Norway: around 84 percent of new cars registered on Norwegian roads in the first half of 2024 (new cars and imported used cars) were electric cars. This is according to statistics from Statistics Norway (SSB).",
+   "matched_sub_queries": [
+    "2024 percentage of new car registrations that are electric in Norway and Germany",
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 1,
+   "rank": 2
+  },
+  {
+   "id": "E18",
+   "url": "https://www.motor1.com/news/746127/norway-2024-best-selling-cars",
+   "domain": "motor1.com",
+   "title": "Norway: 89 per cent of new cars are electric",
+   "content": "# Norway: 89 per cent of new cars are electric\n## Best-selling electric cars in 2024\nThe Tesla Model Y still leads the way as in previous years. The electric SUV recorded 16,858 new registrations (the market share is thus 13.1 per cent). However, it must be said that the Model Y lost some ground compared to 2023 (23,088 new registrations and a market share of 18.2 per cent). The Model 3, thanks to its Highland restyling, took second place with 7,264 new registrations and 5.6 per cent market share. [...] In third place was the Volvo EX30, with 7,229 new registrations, followed by the Volkswagen ID.4 (7,222 units) and the Toyota bZ4X (6,007). Next are the Skoda Enyaq (4,610), Nissan Ariya (3,772) and Volkswagen ID.3 (3,634).\n\nThe only hybrid car in the 2024 Top Ten best-selling cars in Norway was the Toyota Yaris (3,523 new registrations), just ahead of the Audi Q4 e-tron (3,449). [...] \n## The 2024 ranking by brands\nLooking at the Germans, BMW placed fifth with 6,952 sales, Audi eighth with 5,501 units and Mercedes eleventh with 4,021 new cars; Porsche almost tripled its 2023 result and placed 18th with 1,523 new registrations.",
+   "matched_sub_queries": [
+    "2024 percentage of new car registrations that are electric in Norway and Germany",
+    "comparative EV market share Norway versus Germany 2024"
+   ],
+   "batch_index": 1,
+   "rank": 3
+  }
+ ],
+ "rounds": [
+  {
+   "shown_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E9",
+    "E10"
+   ],
+   "pinned_ids": [],
+   "response": {
+    "claims": [
+     {
+      "claim": "In 2024, electric vehicles accounted for 88.9% of new car sales in Norway.",
+      "sub_query": "Norway electric vehicle share of new car sales 2024 statistics",
+      "supporting_ids": [
+       "E5",
+       "E6",
+       "E7"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [
+       {
+        "evidence_id": "E5",
+        "text": "Fully electric vehicles accounted for 88,9 percent of new car sales in 2024, according to data from the Norwegian Road Association (OFV)."
+       }
+      ],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "In 2024, electric vehicles accounted for 13.5% of new car sales in Germany.",
+      "sub_query": "Germany electric vehicle share of new car sales 2024 statistics",
+      "supporting_ids": [
+       "E2"
+      ],
+      "contradicting_ids": [],
+      "status": "single_source",
+      "note": "Only best-selling-cars.com provides this figure.",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "Norway's 2024 EV share (88.9%) was higher than Germany's 2024 EV share (13.5%).",
+      "sub_query": "comparative EV market share Norway versus Germany 2024",
+      "supporting_ids": [
+       "E5",
+       "E2"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "explanation",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "high",
+    "summary": "Evidence shows Norway had an 88.9% EV share of new car sales in 2024, while Germany's share was 13.5%, making Norway's share considerably higher.",
+    "warnings": []
+   }
+  },
+  {
+   "shown_ids": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E9",
+    "E10",
+    "E16",
+    "E17"
+   ],
+   "pinned_ids": [
+    "E2",
+    "E16",
+    "E17"
+   ],
+   "response": {
+    "claims": [
+     {
+      "claim": "In 2024, electric vehicles accounted for 88.9% of new car sales in Norway.",
+      "sub_query": "Norway electric vehicle share of new car sales 2024 statistics",
+      "supporting_ids": [
+       "E5",
+       "E6"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "In 2024, electric vehicles accounted for 13.5% of new car sales in Germany.",
+      "sub_query": "Germany electric vehicle share of new car sales 2024 statistics",
+      "supporting_ids": [
+       "E2",
+       "E9"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "figure",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     },
+     {
+      "claim": "Norway's EV share of new car sales in 2024 was higher than Germany's.",
+      "sub_query": "comparative EV market share Norway versus Germany 2024",
+      "supporting_ids": [
+       "E5",
+       "E2"
+      ],
+      "contradicting_ids": [],
+      "status": "consistent",
+      "note": "",
+      "primary_item_id": null,
+      "source_kind": "none",
+      "data_basis": "actual",
+      "answer_type": "explanation",
+      "quotes": [],
+      "organization_support": {},
+      "question_year": null
+     }
+    ],
+    "conflicts": [],
+    "uncovered_sub_queries": [],
+    "overall_reliability": "high",
+    "summary": "Evidence shows Norway had an 88.9% EV share and Germany 13.5% in 2024, making Norway's share higher. Multiple independent sources confirm each figure.",
+    "warnings": []
+   }
+  }
+ ],
+ "refinement_plan": [
+  {
+   "query": "2024 percentage of new car registrations that are electric in Norway and Germany",
+   "trigger": "uncovered",
+   "target": "comparative EV market share Norway versus Germany 2024",
+   "target_sub_query": "comparative EV market share Norway versus Germany 2024",
+   "strategy": "reformulate",
+   "rationale": "different phrasing to locate comparative 2024 EV share data"
+  }
+ ],
+ "search_results": {
+  "Norway electric vehicle share of new car sales 2024 statistics": [
+   {
+    "url": "https://www.euractiv.com/news/in-norway-nearly-all-new-cars-sold-in-2024-were-fully-electric",
+    "title": "In Norway, nearly all new cars sold in 2024 were fully electric | Rapporteur",
+    "score": 0.84156543,
+    "content": "# In Norway, nearly all new cars sold in 2024 were fully electric\nFully electric cars account for more than 28% of all cars driven in the Nordic country as of December, according to Public Road Administration data.\n\nNine out of ten new cars sold in Norway last year were powered by battery only, registration data showed on Thursday (2 January), placing the country within reach of its target of only adding cars that are electric on the road by 2025. [...] Fully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed.\n\nTop-selling brands were Tesla, followed by Volkswagen and Toyota. Chinese EVs now account for almost 10% of new car sales.\n\n“Norway will be the first country in the world to pretty much erase petrol and diesel engine cars from the new car market,” said Christina Bu, head of the Norwegian EV association.",
+    "raw_content": null,
+    "id": "63275b-00"
+   },
+   {
+    "url": "https://www.bignewsnetwork.com/news/274907564/evs-dominate-norway-039-s-new-car-market-in-2024",
+    "title": "EVs dominate Norway's new car market in 2024",
+    "score": 0.83004373,
+    "content": "# EVs dominate Norway's new car market in 2024\nAccording to statistics released by the Norwegian Road Federation (OFV) on Thursday, electric vehicles accounted for 88.9 percent of new car sales, a significant increase from 82.4 percent in 2023.\n\nOSLO, Jan. 2 (Xinhua) -- Nine out of ten new passenger cars sold in Norway in 2024 were electric, marking another milestone in the country's transition toward zero-emission vehicles.",
+    "raw_content": null,
+    "id": "1cad0b-01"
+   },
+   {
+    "url": "https://www.linkedin.com/posts/bh-freelance-photographer_evs-account-for-9-out-of-10-new-passenger-activity-7286378320680607744-7TeR",
+    "title": "EVs account for 9 out of 10 new passenger car sales in Norway in 2024 | Bill H.",
+    "score": 0.8290773,
+    "content": "Even though new car sales in #Norway barely topped the numbers seen in 2023, electric vehicles (#EVs) nevertheless continued to dominate, accounting for 89 per cent of all new passenger car sales throughout 2024. New figures published earlier this month by the Opplysningsrådet for veitrafikken (#OFV), Norway’s Road Traffic Information Council, revealed that sales of new passenger vehicles in 2024 hit 128,691, only 1.4 per cent up on 2023. [...] Of these, however, 114,400 were #electriccars, or around 88.9 per cent, up from 82.4 per cent in 2023. Its important to note that these numbers are for fully electric vehicles, with hybrid and plug-in hybrids reported separately with 5.3 per cent and 2.7 per cent of all new passenger car sales in Norway for 2024. Combining all electrified vehicles, then, works out to 96.9 per cent of all new car sales. [...] Unsurprisingly, American EV darling #Tesla remained the most favoured car brand, with its Model Y selling 16,858 units in 2024, accounting for 13.1 per cent. This was followed by the Tesla Model 3, the #Volvo EX30, #Volkswagen ID.4, and #Toyota bZ4X. Tesla therefore remained the leading brand in Norway, with a total of 24,259 models sold in 2024, accounting for 18.9 per cent of all new passenger cars sold.",
+    "raw_content": null,
+    "id": "aa85a2-02"
+   },
+   {
+    "url": "https://www.portal.hr/en/novosti/trisedma/89339-u-norveskoj-gotovo-svi-novi-automobili-prodani-2024-bili-su-potpuno-elektricni",
+    "title": "In Norway, almost all new cars sold in 2024 were fully electric",
+    "score": 0.8262917,
+    "content": "# In Norway, almost all new cars sold in 2024 were fully electric\n:   Hina\n\nNine out of ten new cars sold in Norway last year were fully electric, registration data showed on Thursday, helping the country meet its goal of adding only electric cars to the road by 2025.\n\nFully electric vehicles accounted for 88,9 percent of new car sales in 2024, according to data from the Norwegian Road Association (OFV). [...] \"We only need another 10 percent to reach the goal for 2025,\" the OFV announced in a statement.\n\nTEXT CONTINUES BELOW ADVERTISEMENT\n\nOf the 128.691 newly registered cars last year, 114.400 were electric, the highest share of any major car market and up from 82 percent in 2023.\n\nDespite being a major oil and gas producer, Norway aims for all new cars sold to be \"zero emissions\" starting in 2025, 10 years ahead of the target of the European Union, of which Norway is not a member.",
+    "raw_content": null,
+    "id": "f2f92f-03"
+   },
+   {
+    "url": "https://www.business-standard.com/industry/auto/in-norway-nine-out-of-ten-new-cars-sold-in-2024-were-fully-electric-125010200634_1.html",
+    "title": "In Norway, nine out of ten new cars sold in 2024 were fully electric | Auto - Business Standard",
+    "score": 0.82587075,
+    "content": "# In Norway, nine out of ten new cars sold in 2024 were fully electric\n## Fully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed\n\nTesla Model S\n\nTop-selling brands were Tesla, followed by Volkswagen and Toyota\n\nReutersOSLO [...] \n\n#### Listen to This Article\n\nNine out of ten new cars sold in Norway last year were powered by battery only, registration data showed on Thursday, placing the country within reach of its target of only adding cars that are electric on the road by 2025. \n\nFully electric vehicles accounted for 88.9% of new cars sold in 2024, up from 82.4% in 2023, data from the Norwegian Road Federation (OFV) showed. Top-selling brands were Tesla, followed by Volkswagen and Toyota.",
+    "raw_content": null,
+    "id": "14c291-04"
+   }
+  ],
+  "Germany electric vehicle share of new car sales 2024 statistics": [
+   {
+    "url": "https://tadviser.com/index.php/Article:Electric_vehicles_(German_market)",
+    "title": "Electric vehicles (German market)",
+    "score": 0.8288003,
+    "content": "# 2024\n## Electric vehicle sales down 27.4% to 380,609\n### The share of Chinese electric vehicles - 4% of the sold 578 thousand units\n\nIn 2024, 380,609 new all-electric passenger cars were sold in Germany. This is 27.4% less than the previous year. Such data in early January 2024 was published by the German Federal Administration of Road Transport (KVA). [...] According to the results of 2024, the share of electric vehicles amounted to 13.5% in the total volume of new passenger cars sold in the country.\n\nAt the same time, sales of hybrids in Germany rose by 12.7% to 947,398 units. This is 33.6% of the total volume of all new cars sold. Including sales of hybrids with the ability to charge from the electric network on an annualized basis increased by 9.2% with a final result of 191,905 units: this corresponds to a share of 6.8%. [...] Petrol-powered cars remain the most common in Germany, with 991,948 such vehicles sold in 2024 (plus 1.4% year-on-year), with their share at 35.2%. Sales of diesel cars decreased by 0.7% - to 483,261 units, which is 17.2% of the total mass of sales. In addition, 13,711 cars were sold (plus 4.3% year-on-year) running on gas: their share is estimated at 0.5%.",
+    "raw_content": null,
+    "id": "82ee19-00"
+   },
+   {
+    "url": "https://www.best-selling-cars.com/germany/2024-full-year-germany-best-selling-electric-cars-by-brand-and-model",
+    "title": "2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model - Car Sales Statistics",
+    "score": 0.8059378,
+    "content": "# 2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model\n2024 (January to December 2024): Battery-electric car sales in Germany contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023. Volkswagen was again the largest electric car brand in Germany in 2024 but BMW sold more electric cars than Tesla. The Tesla Model Y was Germany’s favorite battery-electric car but volumes were sharply down. [...] \n## New Electric Car Sales in Germany in 2024 (Full Year)\n|  |  |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| – | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 |\n| Total German Car Market | 2,817,331 | 2,844,609 | 2,651,357 | 2,622,132 | 2,917,678 | 3,607,258 | 3,435,778 |\n| All Electric Cars Sold | 380,609 | 524,219 | 470,559 | 355,961 | 194,163 | 63,281 | 36,062 |\n| % Share Electric Cars | 13.5% | 18.4% | 17.7% | 13.6% | 6.65% | 1.75% | 1.05% | [...] \nIn 2024, new battery-electric passenger vehicle registrations in Germany contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023 and 17.7% in 2022.\n\nElectric car sales were at the lowest volume in Germany since 2021 while BEV sales had the lowest market share of new passenger vehicle registrations since 2020.",
+    "raw_content": null,
+    "id": "bc0ec2-01"
+   },
+   {
+    "url": "https://www.best-selling-cars.com?p=11797",
+    "title": "2024 (Full Year) Germany: Best-Selling Electric Cars by Brand and Model - Car Sales Statistics",
+    "score": 0.79597545,
+    "content": "# New Electric Car Sales in Germany in 2024 (Full Year)\n|  |  |  |  |  |  |  |  |\n|---|---|---|---|---|---|---|---|\n| – | 2024 | 2023 | 2022 | 2021 | 2020 | 2019 | 2018 |\n| Total German Car Market | 2,817,331 | 2,844,609 | 2,651,357 | 2,622,132 | 2,917,678 | 3,607,258 | 3,435,778 |\n| All Electric Cars Sold | 380,609 | 524,219 | 470,559 | 355,961 | 194,163 | 63,281 | 36,062 |\n| % Share Electric Cars | 13.5% | 18.4% | 17.7% | 13.6% | 6.65% | 1.75% | 1.05% | [...] \n# Best-Selling Electric Car Models in Germany in 2024\nThe 20 best-selling electric car models in Germany in the full-year 2024 according to the KBA were:\n|  |  |  |  |  |  |\n|---|---|---|---|---|---|\n| BRAND | MODEL | BEV SALES 2024 | % MS | TOTAL SALES 2024 |  |\n| TOTAL MARKET | – | 380,609 | 100.0 | 2,817,331 |  |\n| 1 | TESLA | MODEL Y | 29,896 | 79.6 | 29,896 |\n| 2 | SKODA | ENYAQ | 25,262 | 99.8 | 25,263 |\n| 3 | VW | ID.4, ID.5 | 21,611 | 34.8 | 21,611 |",
+    "raw_content": null,
+    "id": "6b46e5-02"
+   },
+   {
+    "url": "https://www.rfi.fr/en/international-news/20250106-lost-year-germany-electric-car-sales-go-into-reverse",
+    "title": "'Lost year': Germany electric car sales go into reverse",
+    "score": 0.7602949,
+    "content": "# 'Lost year': Germany electric car sales go into reverse\nBerlin (AFP) – Sales of new electric vehicles in Germany plunged last year, official figures showed Monday, as a slow switch to battery-powered cars deepened the woes of the country's flagship auto industry.\n\nIssued on:\n\nJust 380,609 EVs were registered in 2024 in Europe's largest auto market, 27.4 percent fewer than in the previous year, the KBA federal transport authority said. [...] \n## Industry struggles\nA BYD SEAL car by Chinese car manufacturer BYD is on display at Germany's Essen Motor Show on December 4, 2024\n\nThe overall slump in electric car sales in Germany saw battery-powered vehicles lose market share relative to traditional combustion engines and hybrid cars.\n\nElectric cars made up 13.5 percent of sales in 2024, down from 18.4 percent in the previous year.",
+    "raw_content": null,
+    "id": "1566c9-03"
+   },
+   {
+    "url": "https://www.best-selling-cars.com/germany/2024-full-year-germany-car-market-overview-and-analysis",
+    "title": "2024 (Full Year) Germany: Car Market Overview and Analysis - Car Sales Statistics",
+    "score": 0.7592254,
+    "content": "In full year 2024, the German new car market contracted by 1% to 2.8 million new passenger vehicle registrations in Germany with battery electric car sales sharply down.\n\nIn full year 2024, the German new car market contracted by 1% to 2.8 million new passenger vehicle registrations in Germany with battery electric car sales sharply down.\n\nNew passenger vehicle registrations in Germany in 2024 were 1% lower than in 2023 with only 2,817,331 cars sold. [...] \n# German Passenger Car Market in 2024 (Full Year)\nIn 2024, the popularity of petrol-engined cars increased — largely due to the cancelation of subsidies for plug-in hybrids and electric cars — with sales up 1.4% and a market share of 35.2% compared to 34.3% in 2023. Diesel sales were only 0.7% lower allowing the market share to increase to 17.2% [...] The sales of battery-electric cars in Germany in 2024 were sharply down. BEV sales contracted by 27.4% to only 380,609 electric cars for a market share of only 13.5% compared to 18.4% in 2023 and 17.7% in 2022. The UK overtook Germany as the largest market for battery-electric cars in Europe in 2024, if only by 1361 cars.",
+    "raw_content": null,
+    "id": "482f8d-04"
+   }
+  ],
+  "comparative EV market share Norway versus Germany 2024": [
+   {
+    "url": "https://anystat.ai/stats/316/countries-by-electric-vehicle-market-share-2024",
+    "title": "Countries by Electric Vehicle New Car Market Share 2024 · ANYSTAT",
+    "score": 0.77321637,
+    "content": "# Countries by Electric Vehicle New Car Market Share 2024\n## Key Findings\nNorwayleads in\n\nBEV + PHEV Share of New Car Sales (%)with\n\n92in 2024.\n\nBEV + PHEV Share of New Car Sales (%)in 2024:\n\n51.88· median:\n\n49.\n\nNorwayis\n\n4.6×larger than\n\nGermany.\n\n## About This Dataset\n\nCountries by Electric Vehicle New Car Market Share 2024 [...] Norway leads this selection at 92%, followed by Sweden at 58% and Denmark at 56%. Norway’s lead over Sweden is 34 percentage points. Finland is at 50%, while China and the Netherlands are tied at 48%. Iceland records 43% and Germany 20%. Four of the eight countries have electric shares of at least 50%. These shares include plug-in hybrids, so they should not be presented as battery-electric-only adoption. The Norway–Germany difference is 72 percentage points.",
+    "raw_content": null,
+    "id": "715e94-00"
+   },
+   {
+    "url": "https://www.electrive.com/2025/01/02/norway-achieves-89-per-cent-ev-share-in-2024",
+    "title": "Norway achieves 89 per cent EV share in 2024 - electrive.com",
+    "score": 0.66104823,
+    "content": "# Norway achieves 89 per cent EV share in 2024\nThe VW ID.4 only missed out on the podium by seven vehicles, with 7,222 new registrations, the German electric SUV in fourth place, followed by the Toyota bZ4X (6,007), Skoda Enyaq (4,610), Nissan Ariya (3,772) and VW ID.3 (3,634), which are all purely electrically powered models. The Toyota Yaris is the only hybrid model to make the top ten with 3,523 new registrations, just ahead of the Audi Q4 e-tron (3,449). That also means that three MEB SUVs from the Volkswagen Group are in the top ten. [...] If one adds the registrations of the ID.4, Enyaq and Q4 e-tron, demand is almost as high as for the Model Y at 15,281 units.\n\nWith its wider range of models, the VW Group can even overtake Tesla with 27,557 new registrations – but only from a Group perspective. In the brand ranking, Tesla is ahead with 24,259 sales in Norway, ahead of the VW brand with 14,000 new registrations. [...] Let’s take a quick look at the other German brands: BMW lands in 5th place with 6,952 sales, Audi in 8th place with 5,501 units. Mercedes just missed out on the top ten in eleventh place with 4,021 new cars; Porsche almost tripled its 2023 result and landed in 18th place with 1,523 new registrations. Chinese manufacturers are slowly gaining relevance in Norway: MG, BYD and Xpeng all surpassed their 2023 results and, in the case of MG, even broke into the top ten for the first time.",
+    "raw_content": null,
+    "id": "ac241b-01"
+   },
+   {
+    "url": "https://techxplore.com/news/2025-01-ev-sales-europe-stable-car.html",
+    "title": "EV sales slip in Europe in 2024 in overall stable car market",
+    "score": 0.64097303,
+    "content": "# EV sales slip in Europe in 2024 in overall stable car market\nIn 2024, electric vehicle (EV) sales in Europe decreased by 1.3% to 1.99 million units, marking a stall in growth amid a stable overall car market. EVs accounted for 13.6% of total car sales, down from 14.6% in 2023. While EV sales in Germany dropped significantly due to the end of government incentives, the UK saw a 21.4% increase, becoming the largest EV market by volume. Norway maintained the highest EV market share, driven by high taxes on internal combustion engine vehicles.",
+    "raw_content": null,
+    "id": "fd5d8b-02"
+   },
+   {
+    "url": "https://fortune.com/europe/2025/01/21/plunging-german-ev-sales-europe-electric-vehicles-2024",
+    "title": "Plunging German EV sales hampered Europe's shift to electric vehicles in 2024 | Fortune",
+    "content": "According to ACEA data, overall car sales edged 0.9 percent higher in Europe — including Britain, Iceland, Norway and Switzerland, to just shy of 13 million.\n\n“Battery-electric cars remained the third-most-popular choice for buyers in 2024,” the ACEA said in its monthly report on sales figures. [...] EV sales plunged by 27.4 percent in Germany last year as government incentives ended at the end of 2023.\n\nBut they jumped by 21.4 percent in Britain last year to make it Europe’s top EV market by volume, with just under 382,000 sold last year, thanks in part to sales targets on automakers.\n\nNorway continued to have the highest EV market share, accounting for nearly nine out of 10 new vehicles sold last year, ahead of a ban on sales of ICE vehicles entered into force in 2025.",
+    "score": 0.624637,
+    "raw_content": null,
+    "id": "c5f5b8-03"
+   },
+   {
+    "url": "https://gtaic.ai/market-reports/norway-ev-import-market-2024",
+    "title": "Norway’s EV Import Market in 2024: Trends, Top Exporters & Electrification Insights",
+    "score": 0.5992507,
+    "content": "# Norway’s EV Import Market in 2024: A Global Benchmark in Electrification and Trade Potential\n## 4. Top EV Exporters to Norway: Country Rankings and Market Dynamics\nThe top EV exporters to Norway in 2024 include:\n| Rank | Country | Import Value (USD) | Market Share (%) |\n|---|---|---|---|\n| 1 | Germany | USD 2.18 billion | 45.48% |\n| 2 | China | USD 1.03 billion | 21.39% |\n| 3 | Japan | USD 581.1 million | 12.1% |\n| 4 | Czechia | USD 305.8 million | 6.37% |\n| 5 | South Korea | USD 160.5 million | 3.34% | [...] \nThese five nations account for over 97.9% of Norway’s total EV import value. Germany retained its leadership with brands like Volkswagen and BMW, while China and Japan posted the highest growth rates—gaining ground through competitive pricing and expanding model portfolios.\n\nIn terms of volume growth, Sweden, Belgium, and Switzerland emerged as new players, with Sweden increasing its EV export volume to Norway by nearly 400% year-over-year. [...] \n## 9. Key Takeaways\n✔️ The Norway EV import market now constitutes over 90% of all car imports  \n✔️ Market value stood at USD 4.8B, with 245.6 Ktons imported in 2024  \n✔️ Germany, China, and Japan dominate the landscape, with 80% share  \n✔️ Norway’s EV pricing trends remain globally competitive  \n✔️ Though Norway EV production capacity is low, innovation in battery tech is growing  \n✔️ A rebound in H2 2024 points to renewed growth into 2025",
+    "raw_content": null,
+    "id": "b7dad3-04"
+   }
+  ],
+  "2024 percentage of new car registrations that are electric in Norway and Germany": [
+   {
+    "url": "https://www.pveurope.eu/e-mobility/nordics-e-car-boom-norway",
+    "title": "Nordics - E-car boom in Norway",
+    "score": 0.7440989,
+    "content": "While sales of electric cars are currently rather sluggish in Germany, the picture is different in Norway: around 84 percent of new cars registered on Norwegian roads in the first half of 2024 (new cars and imported used cars) were electric cars. This is according to statistics from Statistics Norway (SSB).",
+    "raw_content": null,
+    "id": "196312-00"
+   },
+   {
+    "url": "https://www.motor1.com/news/746127/norway-2024-best-selling-cars",
+    "title": "Norway: 89 per cent of new cars are electric",
+    "score": 0.72301626,
+    "content": "# Norway: 89 per cent of new cars are electric\n## Best-selling electric cars in 2024\nThe Tesla Model Y still leads the way as in previous years. The electric SUV recorded 16,858 new registrations (the market share is thus 13.1 per cent). However, it must be said that the Model Y lost some ground compared to 2023 (23,088 new registrations and a market share of 18.2 per cent). The Model 3, thanks to its Highland restyling, took second place with 7,264 new registrations and 5.6 per cent market share. [...] In third place was the Volvo EX30, with 7,229 new registrations, followed by the Volkswagen ID.4 (7,222 units) and the Toyota bZ4X (6,007). Next are the Skoda Enyaq (4,610), Nissan Ariya (3,772) and Volkswagen ID.3 (3,634).\n\nThe only hybrid car in the 2024 Top Ten best-selling cars in Norway was the Toyota Yaris (3,523 new registrations), just ahead of the Audi Q4 e-tron (3,449). [...] \n## The 2024 ranking by brands\nLooking at the Germans, BMW placed fifth with 6,952 sales, Audi eighth with 5,501 units and Mercedes eleventh with 4,021 new cars; Porsche almost tripled its 2023 result and placed 18th with 1,523 new registrations.",
+    "raw_content": null,
+    "id": "2eb184-01"
+   },
+   {
+    "url": "https://www.electrive.com/2025/01/02/norway-achieves-89-per-cent-ev-share-in-2024",
+    "title": "Norway achieves 89 per cent EV share in 2024 - electrive.com",
+    "score": 0.7199747,
+    "content": "# Norway achieves 89 per cent EV share in 2024\nIn December, 11,668 new electric cars hit the roads, according to the Norwegian Road Information Authority (OFV). Compared to December 2023, that represents an increase of 30.3 per cent. In the year as a whole, there were 114,409 new electric cars, an increase of 9.4 per cent. As the OFV registered a total of 128,691 new registrations, this corresponds to an EV share of 88.9 per cent of the new car market. In 2023, it was still 82.4 per cent. [...] The VW ID.4 only missed out on the podium by seven vehicles, with 7,222 new registrations, the German electric SUV in fourth place, followed by the Toyota bZ4X (6,007), Skoda Enyaq (4,610), Nissan Ariya (3,772) and VW ID.3 (3,634), which are all purely electrically powered models. The Toyota Yaris is the only hybrid model to make the top ten with 3,523 new registrations, just ahead of the Audi Q4 e-tron (3,449). That also means that three MEB SUVs from the Volkswagen Group are in the top ten. [...] Let’s take a quick look at the other German brands: BMW lands in 5th place with 6,952 sales, Audi in 8th place with 5,501 units. Mercedes just missed out on the top ten in eleventh place with 4,021 new cars; Porsche almost tripled its 2023 result and landed in 18th place with 1,523 new registrations. Chinese manufacturers are slowly gaining relevance in Norway: MG, BYD and Xpeng all surpassed their 2023 results and, in the case of MG, even broke into the top ten for the first time.",
+    "raw_content": null,
+    "id": "4e969b-02"
+   },
+   {
+    "url": "https://www.rinnovabili.net/business/mobility-transportation-business/norways-e-mobility-9-out-of-10-cars-sold-are-electric-in-2024",
+    "title": "Norway’s E-Mobility: 9 Out of 10 Cars Sold Are Electric in 2024",
+    "score": 0.67405045,
+    "content": "In Norway, the share of electric vehicles (EVs) among new car registrations increased from 82.4% in 2023 to an impressive 88.9% in 2024.\n\nNorway’s E-Mobility: 9 Out of 10 Cars Sold Are Electric in 2024 [...] \n# A Record-Breaking Year for E-Mobility in Norway\nThis remarkable trend stands out even more when compared to the broader European market, where new car registrations remained stable or even declined in key countries like France (-3.7%), Germany (-0.4%), and Italy (-0.2%). [...] \n## A Unique Success Story Driven by Government Support\nThese measures have paid off handsomely, with electric vehicles surpassing internal combustion engines in new car registrations as early as 2017. That same year, Norway set an ambitious goal: to sell only zero-emission vehicles by 2025.\n\nWhile the target hasn’t been fully achieved yet, Norway is closer than ever. In 2024, EVs accounted for 88.9% of all newly registered cars, totaling 114,400 fully electric vehicles out of 128,691. Including hybrids, the figure climbs above 96%.\n\nOFV",
+    "raw_content": null,
+    "id": "d3856b-03"
+   },
+   {
+    "url": "https://assets.ctfassets.net/pn8wbiqtnzw9/2LJLkItrkY3VGUIy6o3DSS/52e9d89014a01d2e86a51d232a49cc3c/Emobility_in_Europe__June_2024_.pdf",
+    "title": "https://assets.ctfassets.net/pn8wbiqtnzw9/2LJLkItrkY3VGUIy6o3DSS/52e9d89014a01d2e86a51d232a49cc3c/Emobility_in_Europe__June_2024_.pdf",
+    "score": 0.6156079,
+    "content": "EVs (thousands) New registrations of EVs % of total EV unit sales (thousands) EV sales revenue (billions) % BEV of total EVs sold (units) Germany €104 €1,237 824 32% 878 €49 58% Spain €98 €1,848 80 9% 83 €4.5 41% France €62 €913 339 21% 337 €20 62% Italy €55 €935 115 9% 124 €6.9 43% Netherlands €48 €5,428 105 35% 113 €6.5 69% Norway €13 €4,860 154 89% 160 €9.2 90% Key data points summary (1) 6 SECTION 1 France, Italy and Spain could present opportunities for alternative fuel buses and trucks. %",
+    "raw_content": null,
+    "id": "424606-04"
+   }
+  ]
+ }
+}

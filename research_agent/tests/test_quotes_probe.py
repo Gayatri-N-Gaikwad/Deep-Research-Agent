@@ -27,7 +27,9 @@ def _report(quotes):
 GOOD = _report([
     Quote(evidence_id="E1", text="The IEA counts passenger cars only"),
     Quote(evidence_id="E2", text="Our totals include passenger cars and light-duty vans"),
+    Quote(evidence_id="E2", text="Our total is higher than the IEA's because it also counts vans"),
 ])
+METHODS_ONLY = _report(GOOD.claims[0].quotes[:2])
 INVENTED = _report([Quote(evidence_id="E1", text="The IEA uses its own secret model for this")])
 
 
@@ -88,6 +90,7 @@ def test_a_missing_key_stops_before_any_call(run, monkeypatch):
 def test_the_pipelines_own_check_judges_the_quotes():
     assert probe.judge(GOOD, CONTROL)["reasons"] == [{"claim": GOOD.claims[0].claim, "quotes": [q.model_dump() for q in GOOD.claims[0].quotes], "kept": True}]
     assert probe.judge(INVENTED, CONTROL)["reasons"][0]["kept"] is False
+    assert probe.judge(METHODS_ONLY, CONTROL)["reasons"][0]["kept"] is False  # no passage states a cause
 
 
 def test_failures_are_reported_and_do_not_stop_the_other_calls(run):

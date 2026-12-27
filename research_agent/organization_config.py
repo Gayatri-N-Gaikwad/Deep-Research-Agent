@@ -168,7 +168,9 @@ _ATTRIBUTIONS = (
 _NOT_NAMES = frozenset(
     "the this that these those it they both some most many one another all analysts experts researchers officials "
     "economists sources data reports studies surveys sales shipments estimates figures trackers agencies governments "
-    "government market industry global worldwide ev evs early preliminary official recent".split()
+    "government market industry global worldwide ev evs early preliminary official recent "
+    "january february march april may june july august september october november december "
+    "jan feb mar apr jun jul aug sep sept oct nov dec".split()
 )
 
 

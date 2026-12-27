@@ -14,8 +14,10 @@ from research_agent.data_basis import (
     gives_full_year_figure,
     is_past_forecast,
 )
+from research_agent.data_basis import split_sentences
 from research_agent.evidence_models import Claim, VerificationReport
 from research_agent.indic_text import DEVANAGARI, fold
+from research_agent.measures import kinds_asked, kinds_given
 from research_agent.organization_config import (
     ORGANIZATION_CATEGORIES,
     categories_named_in,
@@ -91,6 +93,32 @@ def _present_organizations(claims: Sequence[Claim]) -> set[str]:
     }
 
 
+def _figure_claims(claims: Sequence[Claim], needs: QueryRequirements) -> list[Claim]:
+    """Return the claims that may give the figures asked for: for one full year, only its actual ones."""
+    if not needs.figure_year:
+        return list(claims)
+    return [
+        claim for claim in claims
+        if gives_full_year_figure(claim, needs.figure_year) and (needs.asks_forecast or not is_past_forecast(claim))
+    ]
+
+
+def missing_measures(claims: Sequence[Claim], raw_query: str) -> dict[str, list[str]]:
+    """Return, by organization, the figures a sentence of the question asks of it but no claim gives.
+
+    A share of the European market does not answer for a global total. The values are the reason
+    codes that word the gap.
+    """
+    usable = _figure_claims(claims, query_requirements(raw_query))
+    missing: dict[str, list[str]] = {}
+    for sentence in split_sentences(raw_query):
+        for organization in organizations_named_in(sentence):
+            given = set().union(*(kinds_given(c.claim) for c in usable if organization in _present_organizations([c])))
+            for kind in sorted(kinds_asked(sentence) - given):
+                missing.setdefault(organization, []).append(f"missing_{kind}")
+    return {organization: list(dict.fromkeys(codes)) for organization, codes in missing.items()}
+
+
 def _sub_query_naming(organizations: Sequence[str], sub_queries: Sequence[str]) -> str:
     """Return the first sub-query that names one of the organizations, else the first one."""
     return next(
@@ -113,13 +141,8 @@ def requirement_issues(
         return []
     needs = query_requirements(raw_query)
     present = _present_organizations(report.claims)
-    with_figure = present
-    if needs.figure_year:
-        with_figure = _present_organizations([
-            claim for claim in report.claims
-            if gives_full_year_figure(claim, needs.figure_year)
-            and (needs.asks_forecast or not is_past_forecast(claim))
-        ])
+    with_figure = _present_organizations(_figure_claims(report.claims, needs))
+    missing = missing_measures(report.claims, raw_query)
     no_figure = f"No actual full-year {needs.figure_year} figure"
     issues: list[UnresolvedIssue] = []
 
@@ -133,6 +156,14 @@ def requirement_issues(
                     f"{no_figure} from {organization} was found." if organization in present
                     else f"No claim comes from {organization} or reports what it says."
                 ),
+            ))
+        elif organization in missing:
+            wanted = " or ".join(code.removeprefix("missing_").replace("_", " ") for code in missing[organization])
+            issues.append(UnresolvedIssue(
+                type="missing_organization",
+                sub_query=_sub_query_naming([organization], sub_queries),
+                target=organization,
+                detail=f"{no_figure if needs.figure_year else 'No figure'} from {organization} was found for its {wanted}.",
             ))
     for category in needs.categories:
         members = ORGANIZATION_CATEGORIES[category].members

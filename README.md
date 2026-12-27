@@ -121,6 +121,25 @@ pytest -m integration -v --durations=0
 
 ---
 
+## 📊 Evaluation
+
+`research_agent/evaluation/benchmark_v1.json` holds 36 questions: 12 for tuning (dev) and 24 for one final run (test). No question or subject used in development may be in the test split; a test checks this.
+
+1. **Check the facts.** Tick each correct fact in `research_agent/evaluation/reference_checklist.md`. Questions with an unticked fact are refused. An answer has recalled a fact only when one line has its figure, year, unit and metric; a right number without its year does not count. Where a figure was revised, the checklist gives the release date and source of every accepted value, and the report shows which one each answer matched.
+2. **Run the dev questions** in batches. A later run continues where the last one stopped. Without `--confirm-live` it only prints the plan.
+   ```bash
+   python scripts/run_live_evaluation.py --split dev --output D:/evaluation --confirm-live --limit 4
+   ```
+3. **Write the report** and a sheet for grading up to 15 answers by hand. This makes no calls.
+   ```bash
+   python scripts/run_live_evaluation.py --split dev --output D:/evaluation --report
+   ```
+4. **Run the test split once**, after all tuning, with `--split test --tuning-finished`.
+
+Four rates must be 100%: valid citations, every sentence cited, every figure found in its cited page, and every conflict shown. No answer may make a claim on its question's "must not say" list. The same gates run offline on the saved runs in the normal test command.
+
+---
+
 ## 🔍 Structured-Output Compatibility Probe
 
 A diagnostic CLI tool is included to test structured output across any candidate provider against all Pydantic schemas in the pipeline:
@@ -161,6 +180,7 @@ Deep-Research-Agent/
 │   ├── explanation_quotes.py       # Stage 6: a reason needs a quote found on the cited page
 │   ├── redaction.py                # Removes API keys and account IDs from logs and records
 │   ├── synthesis_config.py         # Stage 8: limits, provider order, template-only switch
+│   ├── evaluation/                 # Stage 8: benchmark questions, fact checklist and metrics
 │   ├── nodes/
 │   │   ├── llm_providers.py        # Multi-provider LLM registry & factory
 │   │   ├── query_understanding.py  # Stage 1: Intent & entity extraction (Groq)
@@ -182,21 +202,37 @@ Deep-Research-Agent/
     ├── probe_embedding_model.py
     ├── probe_structured_output.py  # Diagnostic compatibility probe tool
     ├── probe_synthesis_schema.py   # Synthesis prompt probe (live only with --confirm-live)
+    ├── run_live_evaluation.py      # Benchmark run and report (live only with --confirm-live)
     └── probe_verifier_quotes.py    # Verifier quote schema probe (live only with --confirm-live)
 ```
 
 ## Known limitations
 
-- **Superseded forecasts:** a past forecast can still be shown, marked "forecast", beside the actual figure from the same organization.
+- **Superseded forecasts:** a past forecast can still be shown, marked "forecast", beside the actual figure from the same organization. Only a forecast with the same metric, year and figures as an actual is left out.
 - **Chinese number units:** 万 and 亿 are not read, so "2.453亿" does not match "245.3 million" and that page is not cited for the figure. To be handled together with the Hindi and Marathi units.
 - **Organizations not in `organization_config.py`:** their own pages are not pinned for the verifier, and a missing figure from them is not reported.
 - **Vendor figure or total:** a verifier may take one row of a table for its total. In the second PC run it claimed "Gartner reported 62.5 million PCs worldwide", which is Lenovo's row. That claim was not used, because the page writes 62,498 thousand, but a row quoted exactly would pass the figure check.
 - **Shallow answers:** they rest on one search and one matching quote, without a cross-check. Their confidence is never above medium.
+- **Shallow page slots:** pages are ordered by site, not by whether they answer the question. Pages on official domains that lack the answer can take most of the four slots and push out a page that has it.
+- **Comparisons:** a comparison goes deep only if the router says so or query understanding labels it comparative. If both miss it, it stays shallow. One that the router calls "direct", such as "Is 7 larger than 5?", falls back to the shallow route when the model is unsure, not to the deep one.
+- **Which is the highest:** such a question gets no comparison line. The answer only lists the figures it could check.
+- **Which is higher:** code compares two named sides, only for one shared year, unit and metric. It checks electric vehicles for battery-electric versus plug-in hybrids included; other differences in definition are found only through a fixed word list. Questions about more than two sides get no comparison line.
+- **Which electric vehicles:** the wording comes from the page's sentence closest to the claim. If only another sentence defines it, the answer says that we could not confirm it.
 - **Independent sources:** when no known organization is cited or named for a figure, two sites still count as independent unless they are visibly copies of one story.
 - **Timing test:** `test_search_tracks_runs_concurrently` allows 0.35 s and can fail when the computer is busy, for example when test files run in parallel. Rerun `test_search_tracks.py` alone to check.
 - **Period of a reason:** a reason about another year is dropped. If its page does not show which year it means, it is kept with the note "we could not confirm this applies to 2024" and does not count as answering the question.
 - **Verifier prompt size:** input is estimated (2 to 5% above three measured Groq calls) and held to 5,200 tokens by shortening low-tier and then unpinned pages. Pinned pages can still push it over, and the output length is not controlled.
-- **Quoted reasons:** code checks that a quote is really on the cited page and is about the right organization. Whether it supports the reason is still the verifier's judgement.
+- **Quoted reasons:** code checks that a quote is really on the cited page, is about the right organization, and that one quoted sentence states a cause for what the question compares. This uses a fixed English word list, so a cause worded differently is dropped. Two descriptions of a method are not a cause. Whether the quoted cause is the claim's own is still the verifier's judgement.
+- **Missing figures:** the answer says which total, growth rate or share it did not find for a named organization. It knows only sales, registrations, deliveries, shipments and production, and it does not check that a share is for the region asked about.
+- **Less precise later rounds:** a later round may replace a figure with a vaguer one, such as "17.1 million" with "exceeded 17 million". The earlier claim is kept only when it adds a figure, not when the same figure is more precise.
+- **Totals in official tables:** a total that stands only in a table row, such as 247,646 thousand on Gartner's page, may not be read. The answer then says that the figure was not found.
+- **Tracking links:** an official page reached through a newsletter or tracking link, such as `sendgrid.net`, is not recognized as the organization's own page and gets no priority.
+- **Rejected wording that was correct:** the checks may refuse "European" for "Europe", or "International Energy Agency" for "IEA". The template sentence is used instead, so the answer stays correct but reads less smoothly.
+- **Quarterly totals:** the verifier may read a quarter's total as the full year's, for example 331.7 million for IDC's smartphone shipments in 2024. This is caught only when the figure check fails; a page that writes the figure in the same form would pass.
+- **Softened limits:** the verifier or the wording may turn "could reach up to 25%" into "could represent 25%". The checks compare figures, years, names and direction, not words such as "up to".
+- **Results vary between runs:** the models and the search results differ from run to run, so the same question can be answered fully once and with gaps the next time. Compare runs by several questions, not by one.
+- **Slow local ranking:** the pages are ranked by a model on this computer. In two runs of the same questions this step took 2 to 14 seconds and then 23 to 69 seconds per first pass. The likely reason is a busy or slowed-down computer.
+- **"Why" questions in the benchmark:** no reference reasons are written down, so the evaluation cannot score whether a reason is right. It only shows whether one was given. These answers need grading by hand.
 
 ## Stage 7 stop reasons
 

@@ -9,6 +9,7 @@ from research_agent.nodes.sufficiency_check import sufficiency_check
 from research_agent.tests.test_stage7_signoff import _LLM, _state
 
 LIVE_RUNS = Path(__file__).parent / "fixtures" / "live_runs"
+NORWAY = "norway_germany_2024.json"
 EV_SECOND, PC, PC_SECOND = "iea_rho_motion_2024_second.json", "idc_gartner_2024.json", "idc_gartner_2024_second.json"
 
 

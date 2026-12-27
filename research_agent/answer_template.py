@@ -10,6 +10,7 @@ from research_agent.answer_models import AnswerDraft, AnswerSentence, Statement,
 from research_agent.data_basis import figure_year
 from research_agent.figures import figures_in
 from research_agent.organization_config import organizations_named_in, text_names_organization, text_names_source
+from research_agent.query_requirements import query_requirements
 from research_agent.year_scope import target_years
 
 # TODO(hi/mr): add Hindi and Marathi words when that wording is added.
@@ -24,11 +25,14 @@ WORDING: dict[str, dict[str, Any]] = {
         "opposing_side": "{source}: \u201c{passage}\u201d",
         "conflict_unknown_sides": "Sources disagree ({sources}): {text}",
         "forecast": "forecast",
+        "higher": "Based on these figures, {names[0]} ({figures[0]}) was higher than {names[1]} ({figures[1]}) in {year}{scope}",
+        "equal": "Based on these figures, {names[0]} and {names[1]} had the same figure ({figures[0]}) in {year}{scope}",
+        "battery_only": ", counting only battery-electric vehicles",
         "from_model": "From model knowledge, not checked against sources:\n{text}",
         "notes": {
             "weak_sources": "source quality not established",
             "secondhand": "reported second-hand",
-            "year_not_in_source": "the source does not state this year",
+            "year_not_in_source": "we could not confirm the year in the source",
             "wrong_period": "the source discusses a different period",
             "period_unknown": "we could not confirm this applies to {years}",
             "possible_conflict": "another source may disagree",
@@ -36,6 +40,8 @@ WORDING: dict[str, dict[str, Any]] = {
             "disputed_figure": "this figure is disputed",
             "same_origin": "these sites repeat one original report",
             "independence_unknown": "we could not confirm that these sites are independent",
+            "metric_unclear": "we could not confirm whether plug-in hybrids are included",
+            "includes_plug_ins": "includes plug-in hybrids",
             "different_metrics": "the sources may measure different things",
             "publisher_differs": "the same publisher also gives a different forecast",
             "publisher_older_differs": "an older forecast by the same publisher differs",
@@ -45,39 +51,55 @@ WORDING: dict[str, dict[str, Any]] = {
         # {part} is one of the two "part" texts, and {name} an organization with its article.
         "gaps": {
             "uncovered": "We could not answer {part}.",
-            "missing_organization": "We could not find anything usable from {name}.",
-            "missing_figure": "We could not find {owner} actual full-year figure{for_year}.",
-            "unanswered_part": "We could not find a checked explanation {reason}.",
+            "missing_organization": "We could not confirm anything from {name}.",
+            "missing_figure": "We could not confirm {owner} actual full-year figure{for_year}.",
+            "missing_total": "We could not confirm {owner} {actual}total{for_year}.",
+            "missing_global_total": "We could not confirm {owner} {actual}global total{for_year}.",
+            "missing_growth": "We could not confirm {owner} {actual}growth figure{for_year}.",
+            "missing_share": "We could not confirm {owner} {actual}share figure{for_year}.",
+            "unanswered_part": "We could not confirm an explanation {reason}.",
             "forecast_only": "We could not confirm an actual figure for {text}.",
             "all_withheld": "We could not confirm an answer to {part}.",
+            "compare_missing": "We could not compare {sides} because we could not confirm a figure for {missing}.",
+            "compare_unmatched": "We could not compare {sides} because it is not clear which figures belong together.",
+            "compare_unit": "We could not compare {sides} because the figures have different units.",
+            "compare_metric": "We could not compare {sides} because the sources measure different things.",
+            "compare_unclear": "We could not compare {sides} because it is not clear whether both figures include plug-in hybrids.",
+            "compare_year": "We could not compare {sides} because the figures are not clearly for the same year.",
+            "compare_conflict": "We could not compare {sides} because the sources give conflicting figures.",
             "nothing_researched": "We could not complete any research for this question.",
-            "not_answered": "We could not find a checked answer to this question.",
+            "not_answered": "We could not confirm an answer to this question.",
         },
         "asked_period": "the period asked about",
         "part": "the part about {names}",
         "part_unnamed": "one part of the question",
+        "actual": "actual ",
         "for_year": " for {year}",
         "reason_difference": "for the difference",
         "reason_other": "of the reasons",
         "with_article": ("IEA", "IMF", "OECD", "RBI", "NPCI", "ICCT", "EAFO", "US EIA", "World Bank"),
         # One claim, then several.
         "withheld": {
+            "comparison_unchecked": (
+                "We left out a comparison because we could not check it against two matching figures.",
+                "We left out {n} comparisons because we could not check them against two matching figures.",
+            ),
             "not_on_page": (
-                "We left out a claim because its cited page does not support it.",
-                "We left out {n} claims because their cited pages do not support them.",
+                "We left out a claim because we could not confirm it on its cited page.",
+                "We left out {n} claims because we could not confirm them on their cited pages.",
             ),
             "figure_not_in_source": (
-                "We left out a claim because its figure does not appear in the cited source.",
-                "We left out {n} claims because their figures do not appear in the cited sources.",
+                "We left out a claim because we could not confirm its figure in the cited source.",
+                "We left out {n} claims because we could not confirm their figures in the cited sources.",
             ),
             "misattributed": (
-                "We left out a claim about {names} because its source does not clearly credit {names}.",
-                "We left out {n} claims about {names} because their sources do not clearly credit {names}.",
+                "We left out a claim about {names} because we could not confirm that it comes from {names}.",
+                "We left out {n} claims about {names} because we could not confirm that they come from {names}.",
             ),
         },
         "misattributed_unnamed": (
-            "We left out a claim because its source does not clearly credit the organization it names.",
-            "We left out {n} claims because their sources do not clearly credit the organizations they name.",
+            "We left out a claim because we could not confirm that it comes from the organization it names.",
+            "We left out {n} claims because we could not confirm that they come from the organizations they name.",
         ),
         "withheld_conflict": "Sources also disagree on this.",
         "stopped": {
@@ -130,7 +152,17 @@ def template_draft(plan: StatementPlan, language: str) -> AnswerDraft:
     ])
 
 
+def comparison_texts(statement: Statement) -> list[str]:
+    """Return the only wordings a comparison may have, one per language."""
+    return [_sentence(statement, words) for words in WORDING.values()]
+
+
 def _sentence(statement: Statement, words: dict[str, Any]) -> str:
+    if statement.comparison:
+        found = statement.comparison
+        return words["equal" if found.is_equal else "higher"].format(
+            names=found.names, figures=found.figures, year=found.year, scope=words["battery_only"] if found.battery_only else "",
+        )
     text = _without_end(statement.text)
     sources = words["and"].join(statement.sources)
     if statement.label == "conflict":
@@ -164,7 +196,8 @@ def render_answer(plan: StatementPlan, draft: AnswerDraft, language: str) -> str
     for statement in usable_statements(plan):
         citations = "".join(f"[{eid}]" for eid in cited_ids(statement))
         notes = [words["forecast"]] if statement.is_forecast else []
-        notes += [words["notes"][reason].format(years=years) for reason in statement.reasons if reason in words["notes"]]
+        reasons = [r for r in [*statement.reasons, statement.metric_note] if r in words["notes"]]
+        notes += [words["notes"][reason].format(years=years) for reason in reasons]
         note = f" ({'; '.join(notes)})" if notes else ""
         lines.append(f"{_without_end(texts[statement.id])} {citations}{note}{words['end']}")
     return "\n".join([*lines, *gap_lines(plan, language)])
@@ -180,7 +213,9 @@ def gap_lines(plan: StatementPlan, language: str) -> list[str]:
             year = figure_year(_question(plan))
             name = _with_article(statement.text, words)
             lines.append(words["gaps"][statement.reasons[0]].format(
+                sides=words["and"].join(statement.compared), missing=words["and"].join(statement.missing_sides),
                 text=statement.text, name=name, owner=f"{name}'" if name.endswith("s") else f"{name}'s",
+                actual="" if query_requirements(_question(plan)).asks_forecast else words["actual"],
                 part=words["part"].format(names=names) if names else words["part_unnamed"],
                 for_year=words["for_year"].format(year=year) if year else "",
                 reason=words["reason_difference" if _ASKS_ABOUT_DIFFERENCE.search(_question(plan)) else "reason_other"],

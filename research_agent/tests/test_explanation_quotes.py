@@ -13,12 +13,12 @@ from research_agent.tests.live_replay import EV_SECOND, PC, load_run, replay_run
 from research_agent.tests.test_stage7_signoff import _LLM, _state
 from research_agent.nodes.cross_verification import cross_verification
 
-IEA_TEXT = "The IEA counts battery electric and plug-in hybrid cars, using national registration data. Data for 2024."
+IEA_TEXT = "The IEA total differs because it counts battery electric and plug-in hybrid cars, using national registration data. Data for 2024."
 RHO_TEXT = "Our monthly database also covers light-duty vans. Global sales were 17.1 million in 2024."
 RAW = "Compare global electric vehicle sales in 2024 as reported by the IEA and Rho Motion, and explain any difference."
 SUB = "why IEA and Rho Motion figures differ"
 REASON = "The IEA counts cars from registration data, while Rho Motion also includes light-duty vans."
-QUOTES = [("E1", "The IEA counts battery electric and plug-in hybrid cars"), ("E2", "Our monthly database also covers light-duty vans.")]
+QUOTES = [("E1", "The IEA total differs because it counts battery electric and plug-in hybrid cars"), ("E2", "Our monthly database also covers light-duty vans.")]
 
 
 def _item(item_id, domain, content):
@@ -166,7 +166,7 @@ def test_the_live_runs_now_say_that_no_explanation_was_found(run, invented):
     plan = build_statement_plan(state)
     answer = render_answer(plan, template_draft(plan, "en"), "en")
     assert invented not in answer
-    assert "We could not find a checked explanation for the difference." in answer
+    assert "We could not confirm an explanation for the difference." in answer
 
 
 def test_the_live_claim_stays_out_even_with_a_real_quote_for_only_one_side():

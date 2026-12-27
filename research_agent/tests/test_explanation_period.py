@@ -7,7 +7,7 @@ import pytest
 
 from research_agent import refinement_config
 from research_agent.answer_template import render_answer, template_draft
-from research_agent.evidence_models import EvidenceItem, Quote, VerificationReport
+from research_agent.evidence_models import Claim, EvidenceItem, Quote, VerificationReport
 from research_agent.explanation_quotes import quote_period
 from research_agent.nodes.cross_verification import cross_verification
 from research_agent.nodes.sufficiency_check import sufficiency_check
@@ -70,22 +70,44 @@ def test_the_live_2025_explanation_is_dropped():
     plan, answer = _answer(state)
     assert "E5" not in answer and "workstations" not in answer
     assert any(w.startswith("reason dropped, E5 is about 2025, 2026, not 2024: ") for w in state["verification_report"].warnings)
-    assert "We could not find a checked explanation for the difference." in answer
+    assert "We could not confirm an explanation for the difference." in answer
 
 
-def test_the_live_undated_explanation_is_kept_with_a_note_but_does_not_answer_the_question():
+def test_the_live_explanation_that_only_could_be_true_is_dropped():
+    """The page says the difference "could be explained by" Chromebooks; the claim said that it is."""
     state = _replay("pc", "groq")
+    _, answer = _answer(state)
+    assert "E19" not in answer
+    assert any("no quoted sentence states a cause" in w and "Chromebook" in w for w in state["verification_report"].warnings)
+    assert "We could not confirm an explanation for the difference." in answer
+
+
+def test_an_undated_explanation_is_kept_with_a_note_but_does_not_answer_the_question():
+    case = CASES["pc"]
+    quote = "The shipment figures of IDC and Gartner differ because IDC includes Chromebooks"
+    page = EvidenceItem(
+        id="E1", url="https://a.com/1", normalized_url="https://a.com/1", domain="a.com", title="PC market",
+        content=f"{quote}.", rank=1, retrieved_at="now",
+    )
+    report = VerificationReport(claims=[Claim(
+        claim=f"{quote}.", sub_query=case.sub_queries[0], supporting_ids=["E1"], status="single_source", note="",
+        answer_type="explanation", quotes=[Quote(evidence_id="E1", text=quote)],
+    )], overall_reliability="medium", summary="")
+    state = _state([page], case.raw_query, case.sub_queries, iteration_count=1)
+    state = sufficiency_check(
+        cross_verification(state, llm=_LLM(report, report), selected_items=[page]), clock=lambda: 0.0
+    )
     plan, answer = _answer(state)
-    statement = next(s for s in plan.statements if s.evidence_ids == ["E19"])
+    statement = next(s for s in plan.statements if s.evidence_ids == ["E1"])
     assert statement.label == "hedged" and "period_unknown" in statement.reasons
     assert NOTE in answer and "does not state this year" not in answer
-    assert "We could not find a checked explanation for the difference." in answer
+    assert "We could not confirm an explanation for the difference." in answer
 
 
 @pytest.mark.parametrize("provider", ["groq", "gemini"])
-def test_the_control_explanation_is_kept_without_a_note(provider):
+def test_two_descriptions_of_a_method_are_not_a_stated_cause(provider):
+    """In the saved control runs the models quoted what each side counts, but no sentence with a cause."""
     state = _replay("control", provider)
-    plan, answer = _answer(state)
-    statement = next(s for s in plan.statements if s.evidence_ids == ["E1", "E2"])
-    assert statement.label == "attributed" and statement.reasons == []
-    assert state["stop_reason"] == "sufficient" and "could not confirm" not in answer
+    _, answer = _answer(state)
+    assert any("no quoted sentence states a cause" in w for w in state["verification_report"].warnings)
+    assert "We could not confirm an explanation for the difference." in answer

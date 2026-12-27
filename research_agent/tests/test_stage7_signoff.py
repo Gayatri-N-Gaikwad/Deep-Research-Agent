@@ -287,7 +287,7 @@ def test_later_round_with_a_misattributed_claim_does_not_replace_a_clean_one():
 def test_resolved_contradiction_never_leaves_its_sub_query_empty():
     """Round 0 has only a contradiction; round 1 resolves it with a claim that has its own gap."""
     disputed = _claim("Trackers differ on hybrids", REASONS, ("E7",), "contradicted", ("E3",), answer_type="explanation", quotes=REASON.quotes)
-    later = _claim("The IEA says trackers count hybrids", REASONS, ("E7",), answer_type="explanation", quotes=REASON.quotes)
+    later = _claim("Trackers count hybrids and the IEA does not", REASONS, ("E7",), answer_type="explanation", quotes=REASON.quotes)
     out = _second_round([IEA_ACTUAL, disputed], [IEA_ACTUAL, later])
     assert [c.claim for c in out["verification_report"].claims if c.sub_query == REASONS] == [later.claim]
     assert out["report_source_rounds"][REASONS] == 1
@@ -564,7 +564,8 @@ def test_live_ev_run_no_longer_stops_as_sufficient():
         _item(1, "elektrikliotomobil.org", "The IEA figures include plug-in hybrids."),
         _item(2, "iea.org", "The market share could reach up to 25% in Europe in 2024."),
         _item(3, "iea.org", "Electric car sales exceeded 17 million in 2024. In Europe about one in five cars sold was electric."),
-        _item(4, "axis-intelligence.com", "IEA scope: BEV and PHEV. BNEF counts only highway-capable passenger EVs."),
+        _item(4, "axis-intelligence.com", "IEA scope: BEV and PHEV. BNEF counts only highway-capable passenger EVs. "
+              "The sales estimates differ because BNEF leaves out other EVs."),
         _item(11, "fi-magazine.com", "Global EV sales jumped last year by 25% to 17 million units, according to London-based "
                                      "Rho Motion. Cox Automotive predicts they will set new records."),
         _item(12, "energymusings.substack.com", "BloombergNEF predicted that 16.9 million EVs would be sold globally."),
@@ -577,7 +578,7 @@ def test_live_ev_run_no_longer_stops_as_sufficient():
         _claim("Cox Automotive reports global EV sales jumped 25% to 17 million units in 2024.", trackers, ("E11",), data_basis="actual"),
         _claim("IEA counts both battery-electric and plug-in hybrid vehicles, while BloombergNEF counts only highway-capable "
                "passenger EVs.", methods, ("E1", "E4"), "consistent", answer_type="explanation",
-               quotes=_quotes(E1="The IEA figures include plug-in hybrids", E4="BNEF counts only highway-capable passenger EVs")),
+               quotes=_quotes(E1="The IEA figures include plug-in hybrids", E4="BNEF counts only highway-capable passenger EVs. The sales estimates differ because BNEF leaves out other EVs")),
     ]
     out = _gate(claims, store, raw_query=raw, sub_queries=(iea, trackers, methods))
     assert out["stop_reason"] is None
@@ -670,14 +671,14 @@ def test_completed_smartphone_run_is_sufficient():
     ],
 )
 def test_named_organization_needs_a_full_year_figure(text, missing):
-    out = _gate([_claim(text, data_basis="actual")], STORE, raw_query="What were the IEA's 2024 EV sales?",
+    out = _gate([_claim(text, data_basis="actual")], STORE, raw_query="What was the IEA's 2024 EV share?",
                 sub_queries=(FIGURES,), iteration_count=1)
     assert ("missing_organization" in _types(out) or "uncovered" in _types(out)) is missing
 
 
 @pytest.mark.parametrize(
     "raw_query",
-    ["What were the IEA's EV sales in Q3 2024?", "What were the IEA's EV sales in 2023 and 2024?", "How does the IEA define an EV?"],
+    ["What was the IEA's EV share in Q3 2024?", "What was the IEA's EV share in 2023 and 2024?", "How does the IEA define an EV?"],
 )
 def test_full_year_figure_is_needed_only_when_the_question_asks_for_one_year(raw_query):
     out = _gate([_claim("The IEA reports a 20% share in Q3 2024", data_basis="actual")], STORE,

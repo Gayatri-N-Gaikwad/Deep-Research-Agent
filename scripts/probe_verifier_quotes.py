@@ -73,6 +73,7 @@ def _control_case() -> Case:
         ("E1", "iea.org", "Methodology", "The IEA counts passenger cars only, both battery electric and plug-in hybrid. "
                                          "Electric car sales exceeded 17 million in 2024."),
         ("E2", "rhomotion.com", "2024 sales", "Our totals include passenger cars and light-duty vans. "
+                                              "Our total is higher than the IEA's because it also counts vans. "
                                               "Rho Motion counted 17.1 million units sold in 2024."),
     ]
     return Case(
@@ -122,7 +123,7 @@ def judge(report: VerificationReport, case: Case, limits: Optional[dict[str, int
         "missed_actuals": verifier._missed_actuals(attempt, items, limits or {}, case.raw_query),
         "reasons": [
             {"claim": claim.claim, "quotes": [q.model_dump() for q in claim.quotes], "kept": claim.claim in kept_texts}
-            for claim in attempt.claims if gives_reason(claim)
+            for claim in attempt.claims if gives_reason(claim, case.raw_query)
         ],
     }
 

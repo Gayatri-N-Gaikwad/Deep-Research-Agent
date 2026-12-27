@@ -383,7 +383,7 @@ def _claims_worth_adding(
             sub_query = normalize_sub_query(claim.sub_query)
             if claim.status == "contradicted" or chosen.get(sub_query, n) == n:
                 continue
-            if gives_reason(claim) and not claim.quotes:
+            if gives_reason(claim, raw_query) and not claim.quotes:
                 continue
             is_first_forecast = is_past_forecast(claim) and not any(
                 is_past_forecast(other) and normalize_sub_query(other.sub_query) == sub_query for other in kept

@@ -9,12 +9,15 @@ import re
 from typing import Optional, Sequence
 
 from research_agent.answer_models import Caveat, Confidence, Statement, StatementPlan
-from research_agent.comparability import forecasts_differ, measures_differ
-from research_agent.data_basis import publication_date, split_sentences
+from research_agent.comparability import forecasts_differ, measures_differ, metrics_in
+from research_agent.comparison import asks_same_comparison, claim_sides, compare, figure_sentence, is_comparison, question_sides
+from research_agent.data_basis import claim_years, publication_date, split_sentences
+from research_agent.electric_wording import electric_kind, kind_in_sources, with_source_wording
 from research_agent.evidence_models import Claim, EvidenceItem, VerificationReport
-from research_agent.explanation_quotes import quote_period
+from research_agent.explanation_quotes import cause_ids, gives_reason, quote_period
 from research_agent.figures import figures_in, missing_figures, same_figure
 from research_agent.indic_text import DEVANAGARI, fold
+from research_agent.measures import kinds_given
 from research_agent.nodes.cross_verification import (
     _NO_CONTRADICTING_NOTE,
     _check_explanation_periods,
@@ -28,7 +31,7 @@ from research_agent.organization_config import (
     is_own_site,
     organization_owns_domain,
 )
-from research_agent.query_requirements import _present_organizations
+from research_agent.query_requirements import _figure_claims, _present_organizations, missing_measures, query_requirements
 from research_agent.refinement_models import UnresolvedIssue
 from research_agent.source_origins import count_figure_origins
 from research_agent.source_tiers import SourceTier, source_tier
@@ -50,23 +53,29 @@ def build_statement_plan(state: ResearchState) -> StatementPlan:
         raise ValueError("ResearchState 'verification_report' is missing; cannot plan statements.")
     items = {item.id: item for item in state.get("evidence_store") or []}
     raw_query = state.get("raw_query", "") or ""
+    # Code compares figures itself, so the verifier's own comparisons are not repeated.
+    compared = [c for c in report.claims if is_comparison(c.claim) and not gives_reason(c, raw_query)]
+    report = report.model_copy(update={"claims": [c for c in report.claims if c not in compared]})
     sub_queries = state.get("sub_queries") or []
     years = target_years([raw_query, *(state.get("constraints") or []), *sub_queries])
     carried = [_original_claim(issue, state) for issue in state.get("carried_conflicts") or []]
     carried_keys = {_key(claim) for claim, _ in carried}
 
     statements: list[Statement] = []
+    shown: list[Claim] = []  # the claims that are not withheld
+    forecasts: list[tuple[Claim, Statement]] = []
     for sub_query in dict.fromkeys([*sub_queries, *(claim.sub_query for claim in report.claims)]):
         key = normalize_sub_query(sub_query)
         disputes = [claim for claim, _ in carried if normalize_sub_query(claim.sub_query) == key]
         disputed_text = _disputed_text(
             [c for c in report.claims if c.status == "contradicted" and normalize_sub_query(c.sub_query) == key], items
         )
-        found = [
-            _statement(claim, items, years, disputes, disputed_text)
-            for claim in report.claims
-            if normalize_sub_query(claim.sub_query) == key and _key(claim) not in carried_keys
-        ]
+        found = []
+        for claim in report.claims:
+            if normalize_sub_query(claim.sub_query) == key and _key(claim) not in carried_keys:
+                found.append(_statement(claim, items, years, disputes, disputed_text))
+                shown += [claim] if found[-1].label != "withheld" else []
+                forecasts += [(claim, found[-1])] if found[-1].is_forecast and found[-1].label != "conflict" else []
         for claim, sides_known in carried:
             if normalize_sub_query(claim.sub_query) == key:
                 statement = _statement(claim, items, years)
@@ -79,9 +88,16 @@ def build_statement_plan(state: ResearchState) -> StatementPlan:
                         "passages": {eid: _passage(claim.claim, items[eid]) for eid in both},
                     })
                 found.append(statement)
+                shown += [claim] if statement.label != "withheld" else []
         if found and all(statement.label == "withheld" for statement in found):
             found.append(_gap(sub_query, sub_query, "all_withheld"))
         statements.extend(found)
+
+    repeated = [s for claim, s in forecasts if any(_repeats_actual(claim, other) for other in shown)]
+    statements = [s for s in statements if not any(s is other for other in repeated)]
+
+    asked = question_sides(raw_query)
+    statements.extend(_comparisons(asked, compared, statements, items, raw_query))
 
     gaps = dict.fromkeys(
         (issue.type, issue.target, issue.sub_query)
@@ -89,10 +105,22 @@ def build_statement_plan(state: ResearchState) -> StatementPlan:
     )
     statements = _with_forecast_notes(statements, items)
     present = _present_organizations(report.claims)
+    missing = missing_measures(shown, raw_query)
+    with_figure = _present_organizations(_figure_claims(shown, query_requirements(raw_query)))
+    gapped = {target for kind, target, _ in gaps if kind == "missing_organization"}
     for kind, target, sub_query in gaps:
+        if kind == "uncovered" and asked and asks_same_comparison(sub_query, raw_query, asked):
+            continue  # the comparison, or the reason why there is none, already answers this part
+        if kind == "missing_organization" and target in missing and target in with_figure:
+            continue  # said below, with the figure that is missing
         if kind == "missing_organization" and present & _members(target):
             kind = "missing_figure"  # the organization is cited, but not for the figure asked about
         statements.append(_gap(target, sub_query, kind))
+    statements.extend(
+        _gap(organization, raw_query, code)
+        for organization, codes in missing.items() if organization in with_figure or organization in present - gapped
+        for code in codes
+    )
     if not statements:
         statements.append(_gap(raw_query, raw_query, "nothing_researched"))
     return StatementPlan(
@@ -117,6 +145,50 @@ def decide_confidence(plan: StatementPlan, reliability: str) -> Confidence:
         cap = "high"
     rating: Confidence = "low" if reliability == "unverified" else reliability  # type: ignore[assignment]
     return min(cap, rating, key=_CONFIDENCE_ORDER.index)
+
+
+def _comparisons(
+    asked: Sequence[str],
+    compared: Sequence[Claim],
+    statements: Sequence[Statement],
+    items: dict[str, EvidenceItem],
+    question: str,
+) -> list[Statement]:
+    """Return the comparison the question asks for, and those the verifier made, redone in code.
+
+    One that the user did not ask for and that fails is only counted among the claims left out.
+    """
+    found = [compare(asked, statements, items, question)] if asked else []
+    done = {frozenset(asked)}
+    for claim in compared:
+        sides = claim_sides(claim.claim)
+        if sides and frozenset(sides) in done:
+            continue
+        done.add(frozenset(sides or ()))
+        result = compare(sides, statements, items, question) if sides else None
+        if result is None or result.label != "comparison":
+            result = Statement(
+                id="", label="withheld", text=_clean(claim.claim), sub_query=claim.sub_query, reasons=["comparison_unchecked"]
+            )
+        found.append(result)
+        same_part = [s for s in [*statements, *found] if s.sub_query == claim.sub_query]
+        if all(s.label == "withheld" for s in same_part) and result in same_part:
+            found.append(_gap(claim.sub_query, claim.sub_query, "all_withheld"))
+    return found
+
+
+def _repeats_actual(forecast: Claim, actual: Claim) -> bool:
+    """Return True when an actual claim gives the same organization, metric, year and figures."""
+    figures, others = figures_in(forecast.claim), figures_in(actual.claim)
+    organizations = set(attributed_organizations(forecast.claim))
+    return (
+        actual.data_basis == "actual"
+        and bool(organizations) and organizations == set(attributed_organizations(actual.claim))
+        and metrics_in(forecast.claim) == metrics_in(actual.claim)
+        and claim_years(forecast) == claim_years(actual)
+        and kinds_given(forecast.claim) <= kinds_given(actual.claim)
+        and bool(figures) and all(any(same_figure(figure, other) for other in others) for figure in figures)
+    )
 
 
 def _key(claim: Claim) -> tuple[str, str]:
@@ -173,7 +245,6 @@ def _statement(
     used_ids, corroborating = _usable_evidence(claim, items)
     named = attributed_organizations(claim.claim)
     used_ids.sort(key=lambda eid: not any(is_own_site(name, items[eid].domain) for name in named or ORGANIZATION_DOMAINS))
-    origins, origins_known = count_figure_origins(claim.claim, corroborating)
     opposing = list(claim.contradicting_ids)
     disputed = False
     for dispute in disputes:
@@ -184,6 +255,20 @@ def _statement(
         else:
             disputed = True
     conflict = ["contradicted"] if claim.status == "contradicted" or opposing else []
+
+    text, metric_note = _clean(claim.claim), None
+    if figures_in(text) and not conflict and not withheld:
+        sentences = {eid: figure_sentence(text, items[eid]) for eid in used_ids}
+        kind = kind_in_sources(text, list(sentences.values()))
+        if kind == "battery":  # keep that wording, and cite only the pages that have it
+            used_ids = [eid for eid in used_ids if electric_kind(sentences[eid]) == "battery"]
+            corroborating = [item for item in corroborating if item.id in used_ids]
+            text = with_source_wording(text, [sentences[eid] for eid in used_ids])
+        elif kind == "plug_in" and electric_kind(text) == "battery":
+            withheld.append("figure_not_in_source")
+        elif kind:
+            metric_note = "metric_unclear" if kind == "unclear" else "includes_plug_ins"
+    origins, origins_known = count_figure_origins(claim.claim, corroborating)
 
     hedges = _hedge_reasons(claim.model_copy(update={"supporting_ids": used_ids}), items, years)
     if disputed:
@@ -213,13 +298,15 @@ def _statement(
         claim.claim, "\n".join(passages[eid] for eid in used_ids), "\n".join(passages[eid] for eid in opposing)
     ):
         conflict.append("different_metrics")
+    # Only a page that states the cause may be named for a reason; the others stay cited.
+    speakers = [eid for eid in used_ids if eid in cause_ids(claim)] or used_ids
     return Statement(
-        id="", label=label, text=_clean(claim.claim), sub_query=claim.sub_query,
+        id="", label=label, text=text, sub_query=claim.sub_query,
         reasons=[*withheld, *conflict, *hedges], is_forecast=is_forecast,
-        sources=_source_names(used_ids, items), opposing_sources=_source_names(opposing, items),
+        sources=_source_names(speakers, items), opposing_sources=_source_names(opposing, items),
         uncredited=[org for org, support in claim.organization_support.items() if support == "misattributed"],
         evidence_ids=used_ids, contradicting_ids=opposing,
-        passages=passages,
+        passages=passages, metric_note=metric_note,
     )
 
 

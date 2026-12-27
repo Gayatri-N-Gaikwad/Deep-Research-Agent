@@ -206,8 +206,9 @@ def test_code_writes_the_citations_and_notes():
     plan = _plan(FACT, HEDGED, _c("The IEA sees sales of 17 million in 2024", data_basis="forecast",
                                  organization_support={"IEA": "primary"}))
     assert _answer(plan).splitlines() == [
-        "Electric car sales reached 17 million in 2024 [E1][E2].",
-        "According to a.com: Buyers took 17 million electric cars in 2024 [E3] (source quality not established).",
+        "Electric car sales reached 17 million in 2024 [E1][E2] (we could not confirm whether plug-in hybrids are included).",
+        "According to a.com: Buyers took 17 million electric cars in 2024 [E3] "
+        "(source quality not established; we could not confirm whether plug-in hybrids are included).",
         "The IEA sees sales of 17 million in 2024 [E1] (forecast).",
     ]
     assert _check(_answer(plan), plan) == []
@@ -300,8 +301,8 @@ def test_carried_conflict_with_unknown_sides_names_every_source():
 def test_cited_organization_is_only_missing_its_figure():
     text = _answer(build_statement_plan(FIXTURES["smartphones"]()))
     assert "Counterpoint Research reported" in text
-    assert "We could not find Counterpoint Research's actual full-year figure for 2024." in text
-    assert "anything usable" not in text
+    assert "We could not confirm Counterpoint Research's actual full-year figure for 2024." in text
+    assert "anything from" not in text
 
 
 # --- Caveats and wording ---
@@ -325,7 +326,9 @@ def test_general_caveats_name_the_undated_sources_and_the_stop_reason():
 @pytest.mark.parametrize("language", WORDING)
 def test_every_code_has_wording(language):
     words = WORDING[language]
-    assert set(get_args(ReasonCode)) == {*words["notes"], *words["gaps"], *words["withheld"], "contradicted"}
+    assert set(get_args(ReasonCode)) == {
+        *words["notes"], *words["gaps"], *words["withheld"], "contradicted",
+    } - {"metric_unclear", "includes_plug_ins"}  # notes about the metric, which Statement.metric_note holds
     assert set(get_args(CaveatCode)) == set(words["caveats"])
 
 

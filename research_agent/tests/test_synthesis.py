@@ -75,7 +75,7 @@ def _calls(llms):
 def test_valid_first_draft_becomes_the_answer(run):
     answer, llms, _ = run(_state([FACT, IEA]), groq=[_draft(*GOOD)])
     assert answer.text.splitlines() == [
-        "In 2024, electric car sales reached 17 million [E1][E2].",
+        "In 2024, electric car sales reached 17 million [E1][E2] (we could not confirm whether plug-in hybrids are included).",
         "Sales were above 17 million in 2024, the IEA reports [E1].",
     ]
     assert (answer.generator, answer.token_count, answer.template_statements) == ("groq", 100, [])
@@ -96,7 +96,7 @@ def test_only_the_rejected_statement_is_sent_again(run, caplog):
 def test_statement_rejected_twice_uses_its_template_sentence_only(run, caplog):
     answer, _, _ = run(_state([FACT, IEA]), groq=[_draft(GOOD[0], REVERSED), _draft(REVERSED, start=2)])
     assert answer.text.splitlines() == [
-        "In 2024, electric car sales reached 17 million [E1][E2].",
+        "In 2024, electric car sales reached 17 million [E1][E2] (we could not confirm whether plug-in hybrids are included).",
         "The IEA reports that sales exceeded 17 million in 2024 [E1].",
     ]
     assert (answer.generator, answer.template_statements) == ("groq", ["S2"])
@@ -234,7 +234,7 @@ def test_frozen_runs_give_a_complete_answer(run, name):
     state = _replay(name, iteration_count=1)
     good = template_draft(build_statement_plan(state), "en")
     answer, _, _ = run(state, groq=[good])
-    assert answer.generator == "groq" and answer.confidence == "low" and "We could not find" in answer.text
+    assert answer.generator == "groq" and answer.confidence == "low" and "We could not confirm" in answer.text
 
 
 # --- Limits ---

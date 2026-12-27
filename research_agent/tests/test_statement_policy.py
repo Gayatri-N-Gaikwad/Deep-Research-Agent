@@ -316,8 +316,9 @@ def test_frozen_ev_run():
 
 def test_frozen_smartphone_run():
     _, plan = _frozen("smartphones_2024.json")
-    assert [s.label for s in plan.statements] == ["attributed"] * 3 + ["not_found"] * 3
-    assert (plan.statements[4].text, plan.statements[4].reasons) == ("Counterpoint Research", ["missing_figure"])
+    assert [s.label for s in plan.statements] == ["attributed"] * 2 + ["not_found"] * 3
+    assert not any(s.is_forecast for s in plan.statements)  # IDC's forecast repeats its actual 1.24 billion
+    assert (plan.statements[3].text, plan.statements[3].reasons) == ("Counterpoint Research", ["missing_figure"])
 
 
 @pytest.mark.parametrize("name", ["ev_2024.json", "smartphones_2024.json"])
