@@ -51,43 +51,52 @@ flowchart TD
 
 ## 📦 Getting Started
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Gayatri-N-Gaikwad/Deep-Research-Agent.git
-cd Deep-Research-Agent
-```
+  ### Prerequisites
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+  Before running the project, make sure you have:
 
-### 3. Environment Variables
-Copy the template `.env.example` to `.env`:
-```bash
-cp .env.example .env
-```
+  - Python 3.12.x (recommended: Python 3.12.2)
+  - Git
+  - API keys for Groq, NVIDIA, Google Gemini and Tavily.
 
-Add your API keys to `.env`:
-```env
-# Active Providers
-GROQ_API_KEY=gsk_...
-NVIDIA_API_KEY=nvapi-...
-GOOGLE_API_KEY=AIzaSy...
-TAVILY_API_KEY=tvly-...
+  ### 1. Clone the Repository
 
-# Optional / Reserve Providers
-OPENROUTER_API_KEY=sk-or-...
-```
+  ```bash
+    git clone https://github.com/Gayatri-N-Gaikwad/Deep-Research-Agent.git
+    cd Deep-Research-Agent
+  ```
 
----
+  ### 2. Create and Activate Virtual Environment
 
-## 🚀 Running the Pipeline
+  **Windows (PowerShell):**
 
-Launch the interactive research CLI:
-```bash
-python main.py
-```
+  ```powershell
+    py -3.12 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+  ```
+
+  ### 3. Install Dependencies
+
+  ```bash
+    python -m pip install --upgrade pip
+    pip install -r requirements.txt
+  ```
+
+  ### 4. Configure Environment Variables
+
+  Copy the template `.env.example` to `.env`:
+
+  ```powershell
+    Copy-Item .env.example .env
+  ```
+
+  Add your API keys to the `.env` file.
+
+  ### 5. Run the Project
+
+  ```bash
+  python main.py
+  ```
 
 ### Example Queries
 - **Deep Research Query (Full Pipeline):**
